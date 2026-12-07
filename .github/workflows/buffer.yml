@@ -1,0 +1,46 @@
+name: buffer
+
+# Schedules an episode's clips to Instagram, TikTok and YouTube Shorts via Buffer.
+# Manual only: run it from the Actions tab after the dry run has been approved.
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: "Episode number"
+        required: true
+      dry_run:
+        description: "Dry run only"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write   # writes Buffer post ids back to episode.yaml
+
+jobs:
+  schedule:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Schedule
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          EPISODE: ${{ inputs.episode }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          [[ "$EPISODE" =~ ^[0-9]+$ ]] || { echo "episode must be a number"; exit 2; }
+          if [ "$DRY_RUN" = "true" ]; then flag=--dry-run; else flag=; fi
+          python3 scripts/buffer_post.py create "$EPISODE" $flag
+      - name: Commit post ids
+        if: ${{ !inputs.dry_run }}
+        env:
+          EPISODE: ${{ inputs.episode }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add episodes/
+          git diff --cached --quiet || git commit -m "buffer: episode $EPISODE post ids"
+          git push

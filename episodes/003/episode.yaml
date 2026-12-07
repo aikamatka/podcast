@@ -1,0 +1,77 @@
+numero: 3
+otsikko: Digitaalinen itsenäisyys ja USA:n tekoälyrajoitukset
+julkaistu: null
+kuvaus: AI-kamatkan kolmannessa jaksossa Santeri Leinonen ja Lauri Lavanti keskustelevat itsenäisyydestä
+  ja digitaalisesta itsenäisyydestä. Lähtökohtana on uutinen siitä, että Yhdysvallat on rajoittanut Anthropicin
+  ja OpenAI:n uusimpien tekoälymallien saatavuutta maan ulkopuolella. Lauri kertoo digitaalista itsenäisyyttä
+  koskevasta kansalaisaloitteesta, ja Santeri avaa Yhdysvaltojen tekoälystrategiaa ja luottamuksen merkitystä
+  kansainvälisessä politiikassa. Jaksossa vertaillaan suljettuja ja avoimia tekoälymalleja, oman tekoälylaitteiston
+  kustannuksia sekä Yhdysvaltojen, Kiinan ja Euroopan vahvuuksia, kuten hollantilaisen ASML:n asemaa.
+  Lopuksi pohditaan keskisuurten valtioiden yhteistyötä ja sitä, millä Eurooppa voisi erottua.
+luvut:
+- aika: 0:00
+  otsikko: Alkupala ja tunnari
+- aika: 0:53
+  otsikko: Yhdysvallat rajoittaa uusimpia tekoälymalleja
+- aika: '3:33'
+  otsikko: Mitä digitaalinen itsenäisyys tarkoittaa?
+- aika: '6:25'
+  otsikko: Tekoäly ja vaihtoehdot amerikkalaisille malleille
+- aika: '8:42'
+  otsikko: Yhdysvaltojen tekoälystrategia ja teknologiapino
+- aika: '13:21'
+  otsikko: Luottamus ja riippuvuudet
+- aika: '15:39'
+  otsikko: Suljetut ja avoimet mallit
+- aika: '23:21'
+  otsikko: Parempi malli vai parempi arkkitehtuuri?
+- aika: '26:46'
+  otsikko: 'Euroopan valtti: ASML'
+- aika: '31:00'
+  otsikko: Päätökset yhdessä ja Euroopan oma paikka
+media:
+  video:
+    kesto_s: 2020.2
+    koko_tavua: 903037350
+  audio:
+    kesto_s: 2020.2
+    koko_tavua: 40405004
+julkaisu:
+  youtube_id: null
+  audio_url: null
+  spotify_url: null
+  apple_url: null
+klipit:
+- tiedosto: ai-kamatka-03-klippi-1-miten-tekoalyn-etumatka-kasvattaa.mp4
+  otsikko: Miten tekoälyn etumatka kasvattaa itseään
+  teksti: Lauri Lavanti selittää pokkarikustantamon esimerkillä, miten paremmilla malleilla puolen vuoden
+    etumatka voi kasvaa vuodeksi.
+  lahde_s:
+  - 1397.5
+  - 1446.5
+  julkaisu:
+    instagram: null
+    tiktok: null
+    youtube_shorts: null
+- tiedosto: ai-kamatka-03-klippi-2-huonompikin-kielimalli-riittaa-hyvalla.mp4
+  otsikko: Huonompikin kielimalli riittää hyvällä arkkitehtuurilla
+  teksti: Santeri Leinonen jakaa tekoälyn kolmeen tasoon ja perustelee, miksi arkkitehtuuri voi ratkaista
+    enemmän kuin uusin malli.
+  lahde_s:
+  - 1451.7
+  - 1496.3
+  julkaisu:
+    instagram: null
+    tiktok: null
+    youtube_shorts: null
+- tiedosto: ai-kamatka-03-klippi-3-asml-on-euroopan-ainoa-vipuvarsi.mp4
+  otsikko: ASML on Euroopan ainoa vipuvarsi tekoälykisassa
+  teksti: Lauri Lavanti kertoo, miksi hollantilaisen ASML:n sirukoneet ovat Euroopan tärkein neuvotteluvaltti
+    Yhdysvaltoja ja Kiinaa vastaan.
+  lahde_s:
+  - 1692.0
+  - 1734.0
+  julkaisu:
+    instagram: null
+    tiktok: null
+    youtube_shorts: null

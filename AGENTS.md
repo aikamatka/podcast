@@ -1,0 +1,48 @@
+# AGENTS.md
+
+Context for coding agents (Claude Code, Codex, others) working in this repo. CLAUDE.md
+points here. Write public texts in Finnish; code, comments and this file in English.
+
+## What this repo is
+
+The **public** publishing repo of the AIkamatka podcast (hosts Santeri Leinonen and Lauri
+Lavanti). Episodes are edited elsewhere, with Lauri's Video-editori tool
+(see docs/tyokalut.md). This repo takes the finished episode's public metadata and
+publishes it: texts, profile images, RSS feed, Buffer scheduling for clips.
+
+## Hard rules
+
+1. **Everything here is public.** Never commit local paths, cloud-sync folder names, private
+   e-mail addresses, tokens, the editor's internal notes, or media files. Delivered
+   episodes live in a private folder whose path is passed as a CLI argument and never written
+   down. Run `python3 scripts/leak_scan.py` before every commit; CI runs it on every push.
+2. **Secrets live only in GitHub Secrets** (org `aikamatka`) or a git-ignored `.env`.
+   Never ask a human to paste a secret into chat; give them the `gh secret set` command.
+3. **One source of truth.** `podcast.yaml` → `kuvaus` is the canonical description that
+   both hosts approved. Every other text derives from it. Change `kuvaus` only on the hosts'
+   explicit word. After any text change run `python3 scripts/texts.py check` and
+   `python3 scripts/texts.py render`. Never hand-edit `texts/` (generated).
+4. **Host order is fixed:** Santeri first (left/top), Lauri second (right/bottom), in
+   text and in images. `texts.py check` enforces it in text.
+5. **Brand:** Red Hat Display (Black for the logo, Regular for names, Bold for taglines);
+   Sammal #5A5E00 block behind white "AI", then "kamatka"; background INK rgb(16,20,24).
+   All drawing goes through `scripts/brand.py`; regenerate with `scripts/render_assets.py`,
+   never edit PNGs by hand.
+6. **Licenses:** theme music only CC0/CC BY (or a license that explicitly allows editing and
+   commercial distribution); no NC, no ND. Never download candidate audio without the hosts'
+   choice. The credit line lives in `podcast.yaml` → `tunnusmusiikki`.
+7. **Outward-facing actions need a human yes**: pushing, publishing a release, scheduling
+   Buffer posts, uploading to YouTube or a podcast host. Every publishing script has a
+   `--dry-run`; show it first, then run the real command only after approval.
+8. **Buffer media must be direct HTTPS URLs** (no redirects, ≤ 1 GB). GitHub release URLs
+   redirect and do not work.
+
+## Commands
+
+See docs/tyokalut.md. Python 3.11+, PyYAML, Pillow; ffprobe for imports only.
+
+## Commits
+
+Small commits, message `<area>: <what>` (e.g. `texts: shorter TikTok bio`). Stage files by
+name. Commit identity must be a GitHub noreply address; leak_scan checks author and
+committer e-mails in history.

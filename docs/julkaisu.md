@@ -1,0 +1,106 @@
+# Jaksojen julkaisu: vaihtoehdot ja suositus
+
+Tarkistettu 7.12.2026 virallisista lähteistä (linkit kunkin kohdan perässä). Hinnat ja ehdot
+muuttuvat, joten tarkista ne uudelleen ennen kuin maksat mitään.
+
+## Lähtökohta
+
+- Video (1080p, 1–2,6 Gt) ja ääni (mp3 noin 50 Mt), jakso viikon tai kahden välein.
+- Alustat: YouTube (myös YouTube Podcasts), Spotify (mieluiten video), Apple Podcasts, Amazon
+  Music, Podimo, Pocket Casts, Overcast ja Podcast Index.
+- Tavoitteena on automatisoida mahdollisimman paljon GitHub Actionsista.
+
+## Tärkein yksittäinen fakta: video Spotifyhin
+
+Spotifyssa on vain kolme tietä videoon:
+
+1. **Spotify for Creators** -isännöinti ja videon lataus selaimessa. Rajapintaa ei ole.
+2. **Spotifyn jakelukumppani**, joka lähettää videon automaattisesti. Kumppaneita ovat
+   Audioboom, Audiomeans, Buzzsprout, Flightcast, Libsyn, Podigee ja Podspace.
+3. **Mikä tahansa muu RSS** ja sen jälkeen jakson äänen korvaaminen videolla käsin Spotify
+   for Creatorsissa, jakso kerrallaan.
+
+Lähde: <https://support.spotify.com/us/creators/article/video-episodes-for-shows-not-hosted-with-spotify/>
+
+Spotify lukee RSS-syötteestä vain äänen. Yksityishenkilöille ei ole julkista
+latausrajapintaa.
+
+## Vertailu
+
+| Vaihtoehto | Hinta | Video Spotifyhin | Rajapinta CI:lle | Syötteen omistus | Huomioita |
+|---|---|---|---|---|---|
+| Spotify for Creators | ilmainen | kyllä, mutta vain Spotifyssa | ei ole | 301-uudelleenohjaus on mahdollinen, mutta videot jäävät pois | ei automaatiota |
+| RSS.com | video ja API vain Max-tilauksessa, 37 $/kk | käsin | Max-tilauksessa (beta) | | ilmaistaso on vain ääntä eikä siinä ole API:a |
+| **Buzzsprout** Audio + Video | **25 $/kk** (vuosilaskutus) | **automaattisesti (kumppani)** | **kyllä, video enintään 50 GiB** | 301 | 72 h vuodessa riittää (26 jaksoa × 45 min ≈ 20 h) |
+| Transistor | 19 $/kk | luvattu, mutta Transistor ei ole Spotifyn kumppanilistalla | kyllä, video enintään 5 Gt | | Spotify-tuki on epävarma |
+| Captivate / Podbean | 17 €/kk / ? | käsin | kyllä | | eivät ole Spotify-kumppaneita |
+| **Oma RSS (GitHub Actions + Cloudflare R2)** | **0 €** (mp3:t mahtuvat ilmaistasoon) | käsin | itse rakennettu (`scripts/build_feed.py`) | täysi | vaatii oman verkkotunnuksen Cloudflaressa; latausmäärätilastoja ei ole |
+
+Lähteet: <https://www.buzzsprout.com/pricing>, <https://github.com/buzzsprout/buzzsprout-api>,
+<https://rss.com/pricing/>, <https://transistor.fm/pricing/>, <https://developers.cloudflare.com/r2/pricing/>,
+<https://support.spotify.com/us/creators/article/switching-away-from-spotify-for-creators-with-a-301-redirect/>
+
+### YouTube
+
+- **Data API v3 -lataus CI:stä toimii.** Lataus maksaa 1 yksikön omasta kiintiöstään, ja
+  päivässä voi ladata 100 videota. Marraskuun 2026 alusta myös verifioimattoman projektin
+  lataukset voivat olla julkisia. OAuth-sovellus pitää asettaa tilaan "In production", koska
+  "Testing"-tilassa refresh token vanhenee 7 päivässä.
+  Lähteet: <https://developers.google.com/youtube/v3/revision_history>, <https://developers.google.com/identity/protocols/oauth2>
+- **YouTuben RSS-tuonti** on käytössä Suomessa, mutta se tekee äänestä still-kuvavideon.
+  Siitä ei siis ole hyötyä videopodcastille. Lataa oikea video ja lisää se YouTuben
+  podcast-soittolistaan. Lähde: <https://support.google.com/youtube/answer/13525207>
+
+### Apple Podcasts ja muut hakemistot
+
+- Applen vaatimukset: RSS 2.0 ja iTunes-tagit, HTTPS, HEAD- ja byte-range-pyynnöt mediapalvelimella,
+  pysyvä GUID ja kansikuva 1400–3000 px (`assets/kansikuva-3000.jpg` täyttää vaatimuksen).
+  Lähde: <https://podcasters.apple.com/support/823-podcast-requirements>
+- Amazon Music, Podimo, Pocket Casts ja Podcast Index ovat kertaluonteisia lisäyksiä
+  RSS-osoitteella. Overcast hakee ohjelman Applelta. Sen jälkeen ne lukevat syötettä
+  itse, joten automaation tarvitsee päivittää vain syöte.
+
+### GitHub ja Buffer
+
+- **Release-tiedoston koko on alle 2 GiB**, joten 2,6 Gt:n jakso 1 ei mahdu. mp3 mahtuu.
+  Ilmainen **Git LFS** antaa 10 GiB tallennustilaa ja 10 GiB siirtoa kuukaudessa, mikä ei
+  riitä jaksomedialle. <https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases>,
+  <https://docs.github.com/en/billing/concepts/product-billing/git-lfs>
+- **Buffer** tarvitsee suoran, uudelleenohjaamattoman osoitteen, ja videon enimmäiskoko on
+  1 Gt. GitHubin release-linkit ohjaavat eteenpäin, joten klipit pitää isännöidä muualla,
+  esimerkiksi R2:ssa. <https://developers.buffer.com/guides/hosting-media.md>
+
+## Mitä repoon tulee jaksoista
+
+**Repoon tulevat metatiedot, ei mediaa.** `episodes/NNN/episode.yaml` sisältää otsikon,
+kuvauksen, luvut, kestot, koot, klippien tekstit ja julkaisulinkit. Lisäksi repossa on
+pikkukuva. Videot ja mp3:t eivät mahdu gitiin järkevästi. Julkinen kopio on itse alusta
+(YouTube ja podcast-syöte), ja varmuuskopio on omistajien omassa tallennuksessa. Releaseen
+voisi lisätä mp3:t (noin 50 Mt), mutta se on tarpeetonta, jos ne ovat R2:ssa tai isännöijällä.
+
+## Suositus
+
+**Vaihtoehto A: Buzzsprout Audio + Video (25 $/kk).** Tätä suosittelen, jos video Spotifyssa
+on tärkeä.
+
+- Yksi rajapintalataus CI:stä vie videon Spotifyhin, Applelle ja YouTubeen. Ääni menee
+  RSS:n kautta kaikkiin muihin.
+- Tilastot sisältyvät hintaan, ja syötteen voi myöhemmin ohjata (301) muualle.
+- Toteutus: `scripts/buzzsprout_publish.py` on vielä tekemättä. Työnkulku on luo jakso →
+  lataus esiallekirjoitettuun osoitteeseen → complete → odota. Se lisätään, kun tili on
+  olemassa ja API-avain on GitHub Secretsissä.
+
+**Vaihtoehto B: maksuton.** Syöte tehdään GitHub Actionsilla ja mp3:t R2:een, video
+ladataan YouTubeen Data API:lla ja Spotify-video tarvittaessa käsin.
+
+- Kaikki muu on automaattista, ja vain Spotify-video on jaksokohtainen käsityö (noin 2 min).
+- `scripts/build_feed.py` on jo valmis. Puuttuvat osat ovat R2-ämpäri ja oma verkkotunnus
+  Cloudflaressa sekä YouTube-latausskripti.
+- Tämä sopii, jos Spotifyn video ei ole ratkaiseva tai jos halutaan ensin katsoa, onko
+  kuulijoita.
+
+Kummassakin vaihtoehdossa klipit menevät Bufferiin (`scripts/buffer_post.py`) R2:ssa olevista
+osoitteista, ja kokonainen jakso menee YouTubeen omana latauksenaan.
+
+**Päätös omistajille:** A vai B, ja kenen nimiin palvelutilit luodaan. Käytä podcastin
+yhteistä sähköpostia, koska syötteen omistajasähköposti on julkinen.

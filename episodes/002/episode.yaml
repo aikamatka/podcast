@@ -1,0 +1,75 @@
+numero: 2
+otsikko: 'Tekoäly ja osallisuus: helpottaako agentti asiointia?'
+julkaistu: null
+kuvaus: AI-kamatkan toisessa jaksossa Santeri Leinonen ja Lauri Lavanti keskustelevat tekoälystä ja osallisuudesta.
+  Lähtökohtana on valtiovarainministeriön johtavan viranhaltijan arvio, jonka mukaan tekoäly voisi tuoda
+  julkiselle sektorille 20 prosenttia lisää tuottavuutta. Jaksossa käydään läpi deterministisen ja todennäköisyyksiin
+  perustuvan päätöksenteon ero, digitaalinen osallisuus, Suomi.fi-asioinnin muuttuminen oletukseksi sekä
+  se, voisiko tekoälyagentti madaltaa digipalvelujen käytön kynnystä. Lisäksi puhutaan julkisten IT-hankintojen
+  ja hallinnon siilojen vaikutuksesta palveluihin. Lopuksi pohditaan riskejä, kuten kehotteen injektointia,
+  koulutusdatan vinoumia ja vastuuta koneen tekemistä päätöksistä.
+luvut:
+- aika: 0:00
+  otsikko: Alkupala ja tunnari
+- aika: '1:02'
+  otsikko: Tekoäly ja 20 prosentin tuottavuuslupaus
+- aika: '4:51'
+  otsikko: Deterministinen vai todennäköisyyksiin perustuva päätöksenteko
+- aika: '10:42'
+  otsikko: Mitä digitaalinen osallisuus on?
+- aika: '14:01'
+  otsikko: Pakotettu digiasiointi ja tekoälyagentti apuna
+- aika: '22:44'
+  otsikko: Halvempi koodi ja julkiset IT-hankinnat
+- aika: '28:49'
+  otsikko: Hallinnon siilot ja organisaatiorajat
+- aika: '32:49'
+  otsikko: 'Riskit: kehotteen injektointi ja tunnistaminen'
+- aika: '35:37'
+  otsikko: Arvot, valta ja koulutusdatan vinoumat
+media:
+  video:
+    kesto_s: 2486.5
+    koko_tavua: 1217576500
+  audio:
+    kesto_s: 2486.5
+    koko_tavua: 49731884
+julkaisu:
+  youtube_id: null
+  audio_url: null
+  spotify_url: null
+  apple_url: null
+klipit:
+- tiedosto: ai-kamatka-02-klippi-1-voiko-tekoaly-paattaa-toimeentulotuesta.mp4
+  otsikko: Voiko tekoäly päättää toimeentulotuesta?
+  teksti: Lauri Lavanti selittää, miksi toimeentulotuen ohjelmointi on vaikeaa ja miksi tekoälyn tekemän
+    päätöksen pitäisi silti olla tarkistettavissa ja toistettavissa.
+  lahde_s:
+  - 353.5
+  - 397.8
+  julkaisu:
+    instagram: null
+    tiktok: null
+    youtube_shorts: null
+- tiedosto: ai-kamatka-02-klippi-2-hallintoa-ei-automatisoida-ilman.mp4
+  otsikko: Hallintoa ei automatisoida ilman yhteistä dataa
+  teksti: Santeri Leinonen epäilee, että julkisen hallinnon automatisointi kompastuu ensin siihen, ettei
+    tieto kulje ministeriöstä toiseen.
+  lahde_s:
+  - 448.5
+  - 492.6
+  julkaisu:
+    instagram: null
+    tiktok: null
+    youtube_shorts: null
+- tiedosto: ai-kamatka-02-klippi-3-digipalveluissa-pitaa-tietaa-mista-etsia.mp4
+  otsikko: Digipalveluissa pitää tietää, mistä etsiä
+  teksti: Lauri Lavanti kuvaa, miten tekoäly voisi poistaa tarpeen tuntea oikeat valikot, lomakkeet ja
+    avainsanat.
+  lahde_s:
+  - 1752.9
+  - 1795.5
+  julkaisu:
+    instagram: null
+    tiktok: null
+    youtube_shorts: null

@@ -1,0 +1,34 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # leak_scan reads the whole history
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Leak scan
+        run: python3 scripts/leak_scan.py
+      - name: Texts
+        run: python3 scripts/texts.py check
+      - name: Generated texts are up to date
+        run: |
+          python3 scripts/texts.py render
+          git diff --exit-code -- texts/
+      - name: Assets render
+        run: |
+          scripts/fetch-fonts.sh
+          python3 scripts/render_assets.py
+      - name: Feed builds
+        run: python3 scripts/build_feed.py --allow-empty

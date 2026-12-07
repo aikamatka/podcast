@@ -1,0 +1,11 @@
+fonts/
+__pycache__/
+*.pyc
+.env
+.env.*
+/build/
+/media/
+*.mp4
+*.mp3
+*.wav
+*.mkv

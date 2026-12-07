@@ -1,0 +1,76 @@
+numero: 1
+otsikko: Miksi tekoäly on iso juttu?
+julkaistu: null
+kuvaus: AI-kamatkan ensimmäisessä jaksossa turvallisuuspolitiikan asiantuntija Santeri Leinonen ja ohjelmistokehittäjä
+  Lauri Lavanti kertovat, miten he törmäsivät tekoälyyn ja milloin se alkoi tuntua oikeasti isolta asialta.
+  Jaksossa avataan, miksi kielimalli on pohjimmiltaan kehittynyt arvauskone ja miksi se silti pystyy käyttämään
+  tietokonetta lähes kuten ihminen. Keskustelu käsittelee tekoälyagentteja ja rahankäyttöä, AI 2027 -skenaariota,
+  hyväksyttävää riskiä ohjelmistoissa sekä teollistumisen ja taiteen vertausta. Lopuksi molemmat kertovat,
+  mitä tekoälyn kehityksessä seuraavat juuri nyt.
+luvut:
+- aika: 0:00
+  otsikko: Alkupala ja tunnari
+- aika: '1:03'
+  otsikko: 'Alku: hypeä vai iso muutos?'
+- aika: '1:49'
+  otsikko: Ensimmäiset kosketukset tekoälyyn
+- aika: '7:18'
+  otsikko: Hetki, jolloin tekoäly tuntui isolta
+- aika: '10:26'
+  otsikko: AI safety ja AI 2027 -skenaario
+- aika: '13:35'
+  otsikko: Tekoälyagentit ja raha
+- aika: '15:12'
+  otsikko: 'Arvauskone: miten tekoäly toimii'
+- aika: '28:02'
+  otsikko: Hyökyaaltoteknologia ja The Coming Wave
+- aika: '37:16'
+  otsikko: Teollistuminen, taide ja AI-ryönä
+- aika: '42:35'
+  otsikko: Mitä seuraamme seuraavaksi
+media:
+  video:
+    kesto_s: 2735.6
+    koko_tavua: 2697767191
+  audio:
+    kesto_s: 2735.6
+    koko_tavua: 54713324
+julkaisu:
+  youtube_id: null
+  audio_url: null
+  spotify_url: null
+  apple_url: null
+klipit:
+- tiedosto: ai-kamatka-01-klippi-1-jos-tietokone-on-nappaimisto-tekoaly-voi.mp4
+  otsikko: Jos tietokone on näppäimistö, tekoäly voi tehdä kaiken
+  teksti: Santeri perustelee humanistin näkökulmasta, miksi merkkejä arvaava kone pystyy periaatteessa
+    tekemään tietokoneella mitä tahansa, mitä ihminenkin.
+  lahde_s:
+  - 1126.2
+  - 1166.2
+  julkaisu:
+    instagram: null
+    tiktok: null
+    youtube_shorts: null
+- tiedosto: ai-kamatka-01-klippi-2-kymmenen-vuoden-koodarikokemus-viidessa.mp4
+  otsikko: Kymmenen vuoden koodarikokemus viidessä minuutissa
+  teksti: Lauri vertaa kymmenen vuoden ohjelmistokehittäjän uraansa siihen, että nyt kuka tahansa voi
+    tilata nettisivun tekoälyltä minuuteissa.
+  lahde_s:
+  - 1945.6
+  - 1993.4
+  julkaisu:
+    instagram: null
+    tiktok: null
+    youtube_shorts: null
+- tiedosto: ai-kamatka-01-klippi-3-nykyinen-tekoaly-on-huonoin-mita-tulemme.mp4
+  otsikko: Nykyinen tekoäly on huonoin, mitä tulemme näkemään
+  teksti: Santeri muistuttaa, että oletukset siitä, mihin tekoäly ei pysty, vanhenevat nopeasti, koska
+    kehitys ei ole pysähtynyt.
+  lahde_s:
+  - 2160.8
+  - 2202.1
+  julkaisu:
+    instagram: null
+    tiktok: null
+    youtube_shorts: null

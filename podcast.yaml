@@ -1,0 +1,109 @@
+# AIkamatka: the single source for every public text about the show.
+#
+# `kuvaus` is the canonical description that both hosts approved. Every other text
+# (bios, channel descriptions, the RSS feed, YouTube descriptions) is derived from it
+# and checked against it by `python3 scripts/texts.py check`. Change `kuvaus` first,
+# then the derived texts, then run the check.
+
+nimi: AIkamatka
+kieli: fi
+kategoria:            # Apple Podcasts categories
+  - Technology
+  - "Society & Culture"
+explicit: false
+
+kuvaus: >-
+  AIkamatka on podcast yhteiskunnasta ja siitä, miten teknologia ja tekoäly vaikuttavat
+  Suomen tulevaisuuteen. Juontajina ovat Santeri Leinonen, turvallisuuspolitiikan
+  asiantuntija sekä Lauri Lavanti, johtava ohjelmistokehittäjä ja tekoälyasiantuntija.
+  Podcastissä pureudutaan erityisesti tekoälyyn ja sen vaikutuksiin yhteiskunnan eri
+  osa-alueisiin.
+
+juontajat:            # order = screen order: first left / top, second right / bottom
+  - nimi: Santeri Leinonen
+    titteli: turvallisuuspolitiikan asiantuntija
+  - nimi: Lauri Lavanti
+    titteli: johtava ohjelmistokehittäjä ja tekoälyasiantuntija
+
+# Public profiles. null = not created yet or not decided.
+kanavat:
+  youtube:   {kahva: "@aikamatka",        url: "https://www.youtube.com/@aikamatka"}
+  instagram: {kahva: "@aikamatkapodcast", url: "https://www.instagram.com/aikamatkapodcast/"}
+  tiktok:    {kahva: "@aikamatkapodcast", url: "https://www.tiktok.com/@aikamatkapodcast"}
+  spotify:   {url: null}
+  apple:     {url: null}
+  rss:       {url: null}
+  github:    {url: null}
+
+# Derived texts. Limits are the platforms' own (checked 2026-12); `texts.py check`
+# fails on an overlong text, on a missing host name and on a host listed out of order.
+johdetut:
+  tunnuslause:        # one line, cover art / banner / link previews; max 60
+    raja: 60
+    teksti: "Tekoäly, teknologia ja Suomen tulevaisuus"
+  instagram_bio:      # max 150
+    raja: 150
+    teksti: >-
+      Podcast yhteiskunnasta ja siitä, miten teknologia ja tekoäly vaikuttavat
+      Suomen tulevaisuuteen. Santeri Leinonen & Lauri Lavanti.
+  tiktok_bio:         # max 80
+    raja: 80
+    teksti: "Tekoäly ja Suomen tulevaisuus. Santeri Leinonen & Lauri Lavanti."
+  lyhyt:              # directory listings, Buffer profile, GitHub repo description; max 255
+    raja: 255
+    teksti: >-
+      Podcast yhteiskunnasta ja siitä, miten teknologia ja tekoäly vaikuttavat Suomen
+      tulevaisuuteen. Juontajina Santeri Leinonen ja Lauri Lavanti.
+  youtube_kanava:     # YouTube channel description; max 1000
+    raja: 1000
+    teksti: |-
+      {kuvaus}
+
+      Uusi jakso julkaistaan kokonaisena videona tällä kanavalla ja äänenä podcast-sovelluksissa. Lyhyet klipit löytyvät Instagramista ja TikTokista nimellä {instagram}.
+  podcast_sarja:      # Spotify / Apple show description (RSS <description>); max 4000
+    raja: 4000
+    teksti: |-
+      {kuvaus}
+
+      Jaksot myös videona YouTubessa: {youtube_url}
+
+# RSS feed, used only if the show is self-hosted (docs/julkaisu.md). The owner e-mail is
+# public in the feed by design (Apple and Spotify send ownership codes to it): use a
+# dedicated podcast address, never a personal one.
+syote:
+  osoite: null              # e.g. https://media.<domain>/feed.xml
+  sivu: null                # show web page, or the YouTube channel
+  kansikuva_url: null       # assets/kansikuva-3000.jpg uploaded next to the feed
+  omistaja_nimi: AIkamatka
+  omistaja_sahkoposti: null
+  guid_prefix: aikamatka-   # never change after the first publish
+
+# Clip captions for Buffer (scripts/buffer_post.py). {otsikko} and {teksti} come from the
+# clip in episodes/NNN/episode.yaml, {numero} and {jakso} from the episode.
+some:
+  kuvateksti: |-
+    {otsikko}
+
+    {teksti}
+
+    Koko jakso #{numero} "{jakso}" YouTubessa ja podcast-sovelluksissa.
+
+    #AIkamatka #tekoäly #podcast #teknologia #yhteiskunta
+  aikavyohyke: Europe/Helsinki
+  # Buffer ids are not secrets (the API key is): fill them from `buffer_post.py channels`.
+  buffer:
+    organization_id: null
+    channels:
+      instagram: null   # Reels, shared to feed
+      tiktok: null
+      youtube: null     # Shorts
+
+# Theme music credit, appended to every episode description. Not approved yet:
+# see docs/tunnusmusiikki.md. Change this only together with the audio itself.
+tunnusmusiikki:
+  hyvaksytty: false
+  kredit: >-
+    Tunnusmusiikki: "Stagepop" - kjartan_abel
+    (https://freesound.org/people/kjartan_abel/sounds/610677/), lisenssi CC BY 4.0
+    (https://creativecommons.org/licenses/by/4.0/). Lyhennetty ja editoitu. Haettu
+    Openversesta (openverse.org).
