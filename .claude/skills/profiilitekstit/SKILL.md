@@ -8,9 +8,11 @@ description: >-
 
 # /profiilitekstit
 
-- The canonical `kuvaus` in `podcast.yaml` changes only on both hosts' explicit word. Derived
-  texts in `johdetut:` may change freely as long as they say nothing the canonical text
-  does not support.
+- Texts are reversible decisions (AGENTS.md rule 4): the host working on them approves, and
+  the other host may ask for changes afterwards. Derived texts in `johdetut:` must say
+  nothing the canonical `kuvaus` does not support.
+- A text that is already live on a platform (see the comment in `podcast.yaml`) changes in
+  the repo and on the platform together: tell the user which field to update where.
 - A new platform gets a new `johdetut.<key>` with its real character limit in `raja`, checked
   from the platform's own help page (write the date in a comment).
 - Write in Finnish, plain and concrete. Hosts in order Santeri, then Lauri. Titles exactly as

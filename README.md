@@ -3,8 +3,8 @@
 ![AIkamatka](assets/yleiskuva-1200x630.png)
 
 AIkamatka on podcast yhteiskunnasta ja siitä, miten teknologia ja tekoäly vaikuttavat Suomen
-tulevaisuuteen. Juontajina ovat Santeri Leinonen, turvallisuuspolitiikan asiantuntija sekä
-Lauri Lavanti, johtava ohjelmistokehittäjä ja tekoälyasiantuntija. Podcastissä pureudutaan
+tulevaisuuteen. Juontajina ovat Santeri Leinonen, turvallisuuspolitiikan asiantuntija,
+sekä Lauri Lavanti, johtava ohjelmistokehittäjä ja tekoälyasiantuntija. Podcastissa pureudutaan
 erityisesti tekoälyyn ja sen vaikutuksiin yhteiskunnan eri osa-alueisiin.
 
 - YouTube: [@aikamatka](https://www.youtube.com/@aikamatka)
