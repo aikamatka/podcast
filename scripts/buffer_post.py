@@ -81,13 +81,18 @@ def load(n: int):
 
 
 def host_line(show: dict, service: str) -> str:
-    """Both hosts, in screen order: @-mentions on Instagram/TikTok, channel links on YouTube."""
-    hosts = show["tilit"]
-    if service in ("instagram", "tiktok"):
-        return " & ".join(f"@{h[service]}" if h.get(service) else h["nimi"] for h in hosts)
-    return " · ".join(
-        f"{h['nimi']} https://www.youtube.com/{h['youtube']}" if h.get("youtube") else h["nimi"] for h in hosts
-    )
+    """Both hosts in screen order, each role next to its account: @-mentions on
+    Instagram/TikTok, name and channel link on YouTube."""
+    parts = []
+    for h in show["tilit"]:
+        role = f"{h['rooli']} " if h.get("rooli") else ""
+        if service in ("instagram", "tiktok") and h.get(service):
+            parts.append(f"{role}@{h[service]}")
+        elif service == "youtube" and h.get("youtube"):
+            parts.append(f"{role}{h['nimi']} (https://www.youtube.com/{h['youtube']})")
+        else:
+            parts.append(f"{role}{h['nimi']}")
+    return " ja ".join(parts)
 
 
 def collaborators(show: dict) -> list[str]:
@@ -100,6 +105,7 @@ def caption(show: dict, ep: dict, clip: dict, service: str) -> str:
     return show["some"]["kuvateksti"].format(
         otsikko=clip["otsikko"], teksti=clip["teksti"], numero=ep["numero"], jakso=ep["otsikko"],
         juontajat=host_line(show, service),
+        linkki=" Linkki biossa." if service in ("instagram", "tiktok") else "",
     ).strip()
 
 

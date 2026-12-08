@@ -32,7 +32,8 @@ kanavat:
   tiktok:    {kahva: "@aikamatkapodcast", url: "https://www.tiktok.com/@aikamatkapodcast"}
   spotify:   {url: null}
   apple:     {url: null}
-  rss:       {url: null}
+  rss:       {url: "https://media.rss.com/aikamatka/feed.xml"}   # RSS.com, live 2026-12-08
+  rsscom:    {url: "https://rss.com/podcasts/aikamatka/"}
   github:    {url: "https://github.com/aikamatka/podcast"}
 
 # Website (scripts/build_site.py, published to GitHub Pages by .github/workflows/pages.yml).
@@ -42,6 +43,8 @@ sivusto:
 
 # Derived texts. Limits are the platforms' own (checked 2026-12); `texts.py check`
 # fails on an overlong text, on a missing host name and on a host listed out of order.
+# instagram_bio, tiktok_bio and youtube_kanava are what Lauri set live on 2026-12-08:
+# change them here and on the platform together.
 johdetut:
   tunnuslause:        # one line, cover art / banner / link previews; max 60
     raja: 60
@@ -51,31 +54,31 @@ johdetut:
   instagram_bio:      # max 150
     raja: 150
     teksti: >-
-      Podcast tekoälystä, vallasta ja Suomen turvallisuudesta. Santeri Leinonen
-      (turvallisuuspolitiikka) & Lauri Lavanti (tekoäly).
+      Podcast tekoälystä, yhteiskunnasta ja teknologian vaikutuksista Suomeen. Juontajina
+      @santeri.p.leinonen ja @laurilavanti
   tiktok_bio:         # max 80
     raja: 80
-    teksti: "Podcast: Santeri Leinonen (turvallisuuspolitiikka) & Lauri Lavanti (tekoäly)."
+    teksti: "Podcast tekoälystä ja yhteiskunnasta. @ulkopolitiikkaa ja @laurilavanti"
   lyhyt:              # directory listings, Buffer profile, GitHub repo description; max 255
     raja: 255
     teksti: >-
-      Podcast tekoälystä, vallasta ja Suomen turvallisuudesta. Juontajina
-      turvallisuuspolitiikan asiantuntija Santeri Leinonen sekä johtava ohjelmistokehittäjä
-      ja tekoälyasiantuntija Lauri Lavanti.
+      Podcast tekoälystä, vallasta ja Suomen turvallisuudesta. Juontajina ovat Santeri
+      Leinonen, turvallisuuspolitiikan asiantuntija, ja Lauri Lavanti, johtava
+      ohjelmistokehittäjä ja tekoälyasiantuntija.
   youtube_kanava:     # YouTube channel description; max 1000
     raja: 1000
     teksti: |-
       {kuvaus}
 
-      Kuka hallitsee tekoälyä, ja mitä se merkitsee Suomen turvallisuudelle? Santeri tuo keskusteluun turvallisuuspolitiikan asiantuntemuksen, Lauri kokemuksen tekoälyä hyödyntävien ohjelmistojen rakentamisesta. Jaksoissa käsitellään muun muassa tekoälyagentteja, julkisen sektorin digipalveluja, Yhdysvaltojen tekoälystrategiaa ja Euroopan asemaa teknologiakilpailussa.
+      Kuka hallitsee tekoälyä ja mitä se merkitsee Suomen turvallisuudelle? Santeri tuo keskusteluun turvallisuuspolitiikan asiantuntemuksen, Lauri kokemuksen tekoälyä hyödyntävien ohjelmistojen rakentamisesta. Jaksoissa käsitellään muun muassa tekoälyagentteja, julkisen sektorin digipalveluja, Yhdysvaltojen tekoälystrategiaa ja Euroopan asemaa teknologiakilpailussa.
 
-      Uusi jakso julkaistaan kokonaisena videona tällä kanavalla ja äänenä podcast-sovelluksissa. Lyhyet klipit löytyvät Instagramista ja TikTokista nimellä {instagram}.
+      Jokainen jakso julkaistaan kokonaisena videona tällä kanavalla ja ääniversiona podcast-sovelluksissa. Lyhyet klipit ovat Shortseissa, Instagramissa ja TikTokissa tunnuksella {instagram}.
   podcast_sarja:      # Spotify / Apple show description (RSS <description>); max 4000
     raja: 4000
     teksti: |-
       {kuvaus}
 
-      Kuka hallitsee tekoälyä, ja mitä se merkitsee vallalle, riippuvuuksille ja Suomen turvallisuudelle? AIkamatkassa turvallisuuspolitiikka ja tekoälyn käytännön rakentaminen kohtaavat samassa keskustelussa. Santeri tuo mukaan turvallisuuspolitiikan asiantuntemuksen, Lauri kokemuksen tekoälyä hyödyntävien ohjelmistojen rakentamisesta.
+      Kuka hallitsee tekoälyä ja kenen varassa Suomen turvallisuus silloin on? Santeri tuo keskusteluun turvallisuuspolitiikan asiantuntemuksen, Lauri kokemuksen tekoälyä hyödyntävien ohjelmistojen rakentamisesta.
 
       Jaksoissa käsitellään muun muassa:
       - miten kielimalli toimii ja mitä tekoälyagentit osaavat jo nyt
@@ -105,9 +108,9 @@ some:
 
     {teksti}
 
-    Juontajina turvallisuuspolitiikan asiantuntija ja tekoälyasiantuntija: {juontajat}
+    Juontajina {juontajat}.
 
-    Koko jakso #{numero} "{jakso}" YouTubessa ja podcast-sovelluksissa.
+    Koko jakso {numero}, ”{jakso}”, YouTubessa ja podcast-sovelluksissa.{linkki}
 
     #AIkamatka #tekoäly #turvallisuuspolitiikka #geopolitiikka #podcast
   aikavyohyke: Europe/Helsinki
