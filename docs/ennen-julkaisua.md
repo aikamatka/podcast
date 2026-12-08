@@ -5,10 +5,9 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 
 ## Päätökset
 
-- [ ] **P** Nimen kirjoitusasu on joko "AIkamatka" (keskeinen kuvaus ja logo) tai
-      "AI-kamatka" (jaksojen 1–3 kuvaukset ja intron puhuttu teksti). `texts.py check`
-      varoittaa eroista. Valinnan jälkeen kuvaukset korjataan, ja tarvittaessa
-      `podcast.yaml` → `nimi` muutetaan.
+- [x] **P** Nimen kirjoitusasu on **AIkamatka** (päätetty 8.12.2026). `texts.py check`
+      hylkää muodon "AI-kamatka". Puhuttu intro voi jäädä ennalleen, koska nimi äännetään
+      samoin.
 - [ ] **P** Isännöinti: Buzzsprout (A) vai oma RSS ja R2 (B), ks. [julkaisu.md](julkaisu.md).
 - [ ] **P** Tunnusmusiikki, ks. [tunnusmusiikki.md](tunnusmusiikki.md). Jos tunnari vaihtuu,
       jaksot 1–3 renderöidään uudelleen.

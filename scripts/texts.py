@@ -8,8 +8,8 @@
 Checks: each derived text fits its platform limit after placeholders are filled; the
 hosts appear in screen order (Santeri first) wherever both are named; no derived text
 contradicts the canonical `kuvaus` by naming a host with a different title; every
-episode has a title, a description and chapters starting at 0:00; spelling of the show
-name (warning only until the owners settle "AIkamatka" vs "AI-kamatka").
+episode has a title, a description and chapters starting at 0:00; the show is spelled
+"AIkamatka" (owners' decision 2026-12-08).
 """
 
 from __future__ import annotations
@@ -93,8 +93,9 @@ def check(show: dict, eps: list[dict]) -> tuple[list[str], list[str]]:
         desc = episode_description(show, ep)
         if len(desc) > 5000:
             errors.append(f"episode {n}: description {len(desc)} chars, YouTube limit 5000")
-        if "AI-kamatka" in ep.get("kuvaus", "") and show["nimi"] == "AIkamatka":
-            warnings.append(f"episode {n}: kuvaus spells 'AI-kamatka', show name is '{show['nimi']}'")
+        # owners decided 2026-12-08: the name is written "AIkamatka", never "AI-kamatka"
+        if "AI-kamatka" in ep.get("kuvaus", "") + ep.get("otsikko", ""):
+            errors.append(f"episode {n}: spell the show 'AIkamatka', not 'AI-kamatka'")
         for c in ep.get("klipit") or []:
             if len(c.get("otsikko", "")) > 100:
                 errors.append(f"episode {n} clip {c['tiedosto']}: title over 100 chars (YouTube Shorts)")

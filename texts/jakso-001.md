@@ -7,7 +7,7 @@ Generoitu, älä muokkaa käsin.
 ```text
 AIkamatka #1 | Miksi tekoäly on iso juttu?
 
-AI-kamatkan ensimmäisessä jaksossa turvallisuuspolitiikan asiantuntija Santeri Leinonen ja ohjelmistokehittäjä Lauri Lavanti kertovat, miten he törmäsivät tekoälyyn ja milloin se alkoi tuntua oikeasti isolta asialta. Jaksossa avataan, miksi kielimalli on pohjimmiltaan kehittynyt arvauskone ja miksi se silti pystyy käyttämään tietokonetta lähes kuten ihminen. Keskustelu käsittelee tekoälyagentteja ja rahankäyttöä, AI 2027 -skenaariota, hyväksyttävää riskiä ohjelmistoissa sekä teollistumisen ja taiteen vertausta. Lopuksi molemmat kertovat, mitä tekoälyn kehityksessä seuraavat juuri nyt.
+AIkamatkan ensimmäisessä jaksossa turvallisuuspolitiikan asiantuntija Santeri Leinonen ja ohjelmistokehittäjä Lauri Lavanti kertovat, miten he törmäsivät tekoälyyn ja milloin se alkoi tuntua oikeasti isolta asialta. Jaksossa avataan, miksi kielimalli on pohjimmiltaan kehittynyt arvauskone ja miksi se silti pystyy käyttämään tietokonetta lähes kuten ihminen. Keskustelu käsittelee tekoälyagentteja ja rahankäyttöä, AI 2027 -skenaariota, hyväksyttävää riskiä ohjelmistoissa sekä teollistumisen ja taiteen vertausta. Lopuksi molemmat kertovat, mitä tekoälyn kehityksessä seuraavat juuri nyt.
 
 Luvut:
 0:00 Alkupala ja tunnari

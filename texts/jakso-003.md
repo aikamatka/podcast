@@ -7,7 +7,7 @@ Generoitu, älä muokkaa käsin.
 ```text
 AIkamatka #3 | Digitaalinen itsenäisyys ja USA:n tekoälyrajoitukset
 
-AI-kamatkan kolmannessa jaksossa Santeri Leinonen ja Lauri Lavanti keskustelevat itsenäisyydestä ja digitaalisesta itsenäisyydestä. Lähtökohtana on uutinen siitä, että Yhdysvallat on rajoittanut Anthropicin ja OpenAI:n uusimpien tekoälymallien saatavuutta maan ulkopuolella. Lauri kertoo digitaalista itsenäisyyttä koskevasta kansalaisaloitteesta, ja Santeri avaa Yhdysvaltojen tekoälystrategiaa ja luottamuksen merkitystä kansainvälisessä politiikassa. Jaksossa vertaillaan suljettuja ja avoimia tekoälymalleja, oman tekoälylaitteiston kustannuksia sekä Yhdysvaltojen, Kiinan ja Euroopan vahvuuksia, kuten hollantilaisen ASML:n asemaa. Lopuksi pohditaan keskisuurten valtioiden yhteistyötä ja sitä, millä Eurooppa voisi erottua.
+AIkamatkan kolmannessa jaksossa Santeri Leinonen ja Lauri Lavanti keskustelevat itsenäisyydestä ja digitaalisesta itsenäisyydestä. Lähtökohtana on uutinen siitä, että Yhdysvallat on rajoittanut Anthropicin ja OpenAI:n uusimpien tekoälymallien saatavuutta maan ulkopuolella. Lauri kertoo digitaalista itsenäisyyttä koskevasta kansalaisaloitteesta, ja Santeri avaa Yhdysvaltojen tekoälystrategiaa ja luottamuksen merkitystä kansainvälisessä politiikassa. Jaksossa vertaillaan suljettuja ja avoimia tekoälymalleja, oman tekoälylaitteiston kustannuksia sekä Yhdysvaltojen, Kiinan ja Euroopan vahvuuksia, kuten hollantilaisen ASML:n asemaa. Lopuksi pohditaan keskisuurten valtioiden yhteistyötä ja sitä, millä Eurooppa voisi erottua.
 
 Luvut:
 0:00 Alkupala ja tunnari

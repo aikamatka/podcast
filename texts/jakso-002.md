@@ -7,7 +7,7 @@ Generoitu, älä muokkaa käsin.
 ```text
 AIkamatka #2 | Tekoäly ja osallisuus: helpottaako agentti asiointia?
 
-AI-kamatkan toisessa jaksossa Santeri Leinonen ja Lauri Lavanti keskustelevat tekoälystä ja osallisuudesta. Lähtökohtana on valtiovarainministeriön johtavan viranhaltijan arvio, jonka mukaan tekoäly voisi tuoda julkiselle sektorille 20 prosenttia lisää tuottavuutta. Jaksossa käydään läpi deterministisen ja todennäköisyyksiin perustuvan päätöksenteon ero, digitaalinen osallisuus, Suomi.fi-asioinnin muuttuminen oletukseksi sekä se, voisiko tekoälyagentti madaltaa digipalvelujen käytön kynnystä. Lisäksi puhutaan julkisten IT-hankintojen ja hallinnon siilojen vaikutuksesta palveluihin. Lopuksi pohditaan riskejä, kuten kehotteen injektointia, koulutusdatan vinoumia ja vastuuta koneen tekemistä päätöksistä.
+AIkamatkan toisessa jaksossa Santeri Leinonen ja Lauri Lavanti keskustelevat tekoälystä ja osallisuudesta. Lähtökohtana on valtiovarainministeriön johtavan viranhaltijan arvio, jonka mukaan tekoäly voisi tuoda julkiselle sektorille 20 prosenttia lisää tuottavuutta. Jaksossa käydään läpi deterministisen ja todennäköisyyksiin perustuvan päätöksenteon ero, digitaalinen osallisuus, Suomi.fi-asioinnin muuttuminen oletukseksi sekä se, voisiko tekoälyagentti madaltaa digipalvelujen käytön kynnystä. Lisäksi puhutaan julkisten IT-hankintojen ja hallinnon siilojen vaikutuksesta palveluihin. Lopuksi pohditaan riskejä, kuten kehotteen injektointia, koulutusdatan vinoumia ja vastuuta koneen tekemistä päätöksistä.
 
 Luvut:
 0:00 Alkupala ja tunnari
