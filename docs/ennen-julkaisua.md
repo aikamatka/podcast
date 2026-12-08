@@ -36,6 +36,11 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       linkki YouTubeen tai linkkisivulle.
 - [ ] TikTok @aikamatkapodcast: avatar ja bio `tiktok_bio`. Bion linkki vaatii yritystilin
       tai 1000 seuraajaa.
+- [ ] Juontajien tilit ovat tiedostossa `hosts.yml`. Klippien kuvateksteihin tulevat
+      automaattisesti @-maininnat (Instagram, TikTok) ja kanavalinkit (YouTube). Instagramin
+      collab-kutsut molemmille juontajille lisätään Bufferissa käsin ennen julkaisua, koska
+      Bufferin rajapinnassa ei ole niille kenttää. `buffer_post.py` tulostaa listan.
+      Juontajien pitää hyväksyä kutsu, jotta postaus näkyy myös heidän profiilissaan.
 - [ ] Buffer: liitä Instagram, TikTok ja YouTube podcastin Buffer-organisaatioon. Aja
       `python3 scripts/buffer_post.py channels` ja kirjaa id:t `podcast.yaml`:iin.
 - [ ] GitHub Secrets (organisaatio aikamatka), aseta komentoriviltä, älä liitä arvoja

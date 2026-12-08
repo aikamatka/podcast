@@ -20,7 +20,7 @@ Luvut:
 32:49 Riskit: kehotteen injektointi ja tunnistaminen
 35:37 Arvot, valta ja koulutusdatan vinoumat
 
-Keskustelemassa: Santeri Leinonen ja Lauri Lavanti.
+Keskustelemassa: Santeri Leinonen (https://www.youtube.com/@santeri.p.leinonen) ja Lauri Lavanti (https://www.youtube.com/@laurilavanti).
 
 Tunnusmusiikki: "Stagepop" - kjartan_abel (https://freesound.org/people/kjartan_abel/sounds/610677/), lisenssi CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Lyhennetty ja editoitu. Haettu Openversesta (openverse.org).
 ```

@@ -74,13 +74,31 @@ def gql(key: str, query: str, variables: dict) -> dict:
 
 def load(n: int):
     show = yaml.safe_load((ROOT / "podcast.yaml").read_text(encoding="utf-8"))
+    show["tilit"] = yaml.safe_load((ROOT / "hosts.yml").read_text(encoding="utf-8"))["juontajat"]
     path = ROOT / "episodes" / f"{n:03d}" / "episode.yaml"
     return show, path, yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
-def caption(show: dict, ep: dict, clip: dict) -> str:
+def host_line(show: dict, service: str) -> str:
+    """Both hosts, in screen order: @-mentions on Instagram/TikTok, channel links on YouTube."""
+    hosts = show["tilit"]
+    if service in ("instagram", "tiktok"):
+        return " & ".join(f"@{h[service]}" if h.get(service) else h["nimi"] for h in hosts)
+    return " · ".join(
+        f"{h['nimi']} https://www.youtube.com/{h['youtube']}" if h.get("youtube") else h["nimi"] for h in hosts
+    )
+
+
+def collaborators(show: dict) -> list[str]:
+    """Instagram collab invites: Buffer's API has no field for them (lavanti-2027 found the
+    same in 2026-10), so they are printed as a step to finish in Buffer before publishing."""
+    return [h["instagram"] for h in show["tilit"] if h.get("instagram")]
+
+
+def caption(show: dict, ep: dict, clip: dict, service: str) -> str:
     return show["some"]["kuvateksti"].format(
-        otsikko=clip["otsikko"], teksti=clip["teksti"], numero=ep["numero"], jakso=ep["otsikko"]
+        otsikko=clip["otsikko"], teksti=clip["teksti"], numero=ep["numero"], jakso=ep["otsikko"],
+        juontajat=host_line(show, service),
     ).strip()
 
 
@@ -108,10 +126,10 @@ def plan(show: dict, ep: dict) -> tuple[list[dict], list[str]]:
         when = due_at(show, clip["ajastus"])
         if datetime.fromisoformat(when) <= now:
             findings.append(f"{tag}: ajastus {clip['ajastus']} is in the past")
-        text = caption(show, ep, clip)
         for key, service in PLATFORMS.items():
             if (clip.get("julkaisu") or {}).get(key):
                 continue  # already posted
+            text = caption(show, ep, clip, service)
             if not channels.get(service):
                 findings.append(f"{tag}: podcast.yaml has no Buffer channel id for {service}")
                 continue
@@ -167,6 +185,12 @@ def cmd_create(n: int, dry: bool) -> int:
         ep["klipit"][p["clip"]].setdefault("julkaisu", {})[p["key"]] = pid
         path.write_text(yaml.safe_dump(ep, allow_unicode=True, sort_keys=False, width=100), encoding="utf-8")
         print(f"ok   {p['key']:15} clip {p['clip'] + 1}  {pid}  {back['dueAt']}")
+    ig = [p for p in posts if p["key"] == "instagram"]
+    if ig:
+        names = ", ".join(f"@{c}" for c in collaborators(show))
+        print(f"\nTODO in Buffer before each Instagram post goes out: add collaborators {names}")
+        for p in ig:
+            print(f"  clip {p['clip'] + 1}  {ep['klipit'][p['clip']]['julkaisu']['instagram']}  {p['input']['dueAt']}")
     return 0
 
 
@@ -182,7 +206,7 @@ def cmd_verify(n: int) -> int:
             if not pid:
                 continue
             back = gql(key, GET, {"input": {"id": pid}})["post"]
-            ok = back and back["text"].strip() == caption(show, ep, clip)
+            ok = back and back["text"].strip() == caption(show, ep, clip, PLATFORMS[k])
             bad += not ok
             print(f"{'ok  ' if ok else 'FAIL'} {k:15} clip {i + 1}  {pid}  {back['status'] if back else 'MISSING'}")
     return 1 if bad else 0

@@ -21,7 +21,7 @@ Luvut:
 26:46 Euroopan valtti: ASML
 31:00 Päätökset yhdessä ja Euroopan oma paikka
 
-Keskustelemassa: Santeri Leinonen ja Lauri Lavanti.
+Keskustelemassa: Santeri Leinonen (https://www.youtube.com/@santeri.p.leinonen) ja Lauri Lavanti (https://www.youtube.com/@laurilavanti).
 
 Tunnusmusiikki: "Stagepop" - kjartan_abel (https://freesound.org/people/kjartan_abel/sounds/610677/), lisenssi CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Lyhennetty ja editoitu. Haettu Openversesta (openverse.org).
 ```

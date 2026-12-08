@@ -79,12 +79,15 @@ syote:
   guid_prefix: aikamatka-   # never change after the first publish
 
 # Clip captions for Buffer (scripts/buffer_post.py). {otsikko} and {teksti} come from the
-# clip in episodes/NNN/episode.yaml, {numero} and {jakso} from the episode.
+# clip in episodes/NNN/episode.yaml, {numero} and {jakso} from the episode, {juontajat}
+# from hosts.yml per platform (@-mentions on Instagram/TikTok, channel links on YouTube).
 some:
   kuvateksti: |-
     {otsikko}
 
     {teksti}
+
+    Juontajat: {juontajat}
 
     Koko jakso #{numero} "{jakso}" YouTubessa ja podcast-sovelluksissa.
 

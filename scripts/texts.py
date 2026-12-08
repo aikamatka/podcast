@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def load():
     show = yaml.safe_load((ROOT / "podcast.yaml").read_text(encoding="utf-8"))
+    show["tilit"] = yaml.safe_load((ROOT / "hosts.yml").read_text(encoding="utf-8"))["juontajat"]
     eps = []
     for p in sorted((ROOT / "episodes").glob("*/episode.yaml")):
         eps.append(yaml.safe_load(p.read_text(encoding="utf-8")))
@@ -48,7 +49,10 @@ def derived(show: dict) -> dict[str, str]:
 
 def episode_description(show: dict, ep: dict) -> str:
     """The one episode description: YouTube video description and RSS <description>."""
-    names = " ja ".join(h["nimi"] for h in show["juontajat"])
+    names = " ja ".join(
+        f"{h['nimi']} (https://www.youtube.com/{h['youtube']})" if h.get("youtube") else h["nimi"]
+        for h in show["tilit"]
+    )
     chapters = "\n".join(f"{c['aika']} {c['otsikko']}" for c in ep["luvut"])
     return (
         f"{show['nimi']} #{ep['numero']} | {ep['otsikko']}\n\n"
@@ -62,6 +66,8 @@ def episode_description(show: dict, ep: dict) -> str:
 def check(show: dict, eps: list[dict]) -> tuple[list[str], list[str]]:
     errors, warnings = [], []
     hosts = [h["nimi"] for h in show["juontajat"]]
+    if [h["nimi"] for h in show["tilit"]] != hosts:
+        errors.append("hosts.yml: hosts differ from podcast.yaml juontajat (names or order)")
     for key, text in derived(show).items():
         limit = show["johdetut"][key]["raja"]
         if len(text) > limit:

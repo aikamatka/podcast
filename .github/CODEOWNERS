@@ -1,0 +1,4 @@
+# Both hosts own everything; the canonical description and host accounts need both.
+*                @lapanti @uuteen-alyyn
+/podcast.yaml    @lapanti @uuteen-alyyn
+/hosts.yml       @lapanti @uuteen-alyyn
