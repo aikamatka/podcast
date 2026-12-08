@@ -136,6 +136,36 @@ python3 scripts/buffer_post.py create 1 --dry-run
 Klippien järjestys on Video-editorin oma: klippi 1 on jakson vahvin poiminta. Järjestystä voi
 muuttaa siirtämällä klippejä `episode.yaml`:ssa ennen ajastusta.
 
+## Nettisivut
+
+Sivulle tarvitaan jaksolista, upotetut soittimet (YouTube ja Spotify), RSS-linkki,
+juontajat ja somelinkit. Vaihtoehdot tarkistettiin 8.12.2026. Palvelun nimi on
+**julkai.se**; osoite julkais.se ei ratkea.
+
+| | GitHub Pages tästä reposta | julkai.se | RSS.com:n oma sivu |
+|---|---|---|---|
+| Hinta | 0 €, myös oma verkkotunnus | 0 € vesileimalla (5 Mt, ei omaa verkkotunnusta); 6,99 €/kk omalla verkkotunnuksella | 0 € |
+| Miten sivu syntyy | skripti generoi sivun `episodes/*.yaml`:sta ja Actions julkaisee jokaisen pushin jälkeen | tekoälyagentti rakentaa sivun ja lataa sen MCP:n kautta; ei gitiä | automaattinen syötteestä |
+| Päivittyykö uudesta jaksosta itse | kyllä, sama tieto kuin kuvauksissa ja syötteessä | ei, agentti pitää ajaa uudelleen | kyllä |
+| Upotetut soittimet | kyllä | ei mainita ohjeissa (staattinen sivu, todennäköisesti onnistuu) | vain RSS.com:n oma soitin |
+| Ulkoasu | brändin mukainen, samat fontit ja värit | vapaa | RSS.com:n pohja |
+| Tieto Suomessa | ei (GitHub) | kyllä | ei |
+
+Lähteet: <https://julkai.se/>, <https://julkai.se/ukk/>, <https://julkai.se/kayttoonotto/>,
+<https://julkai.se/oma-verkkotunnus/>, <https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits>
+
+**Suositus: GitHub Pages tästä reposta.** Sivu syntyy samoista tiedostoista kuin kuvaukset,
+syöte ja somepostaukset. Uusi jakso päivittyy sivulle samalla commitilla, eikä sitä tarvitse
+kirjoittaa toiseen paikkaan. Lisäksi se on ilmainen myös omalla verkkotunnuksella.
+julkai.se on hyvä nopeaan erilliseen sivuun, esimerkiksi kertaluonteiseen tapahtumasivuun.
+Jaksosivustolle se toisi kuitenkin toisen tietolähteen, joka pitää muistaa päivittää käsin.
+RSS.com:n oma sivu käy väliaikaiseksi linkiksi siihen asti, että oma sivu on valmis.
+
+Toteutettavat (ei vielä tehty): `scripts/build_site.py`, joka tekee `build/site/`:n
+jaksoista, `podcast.yaml`:sta, `hosts.yml`:stä ja `assets/`:sta, sekä Actions-työnkulku, joka
+julkaisee sen Pagesiin. Lisäksi tarvitaan verkkotunnuspäätös (esim. aikamatka.fi) ja
+osoitteen lisäys kaikkien profiilien linkkikenttään.
+
 ## Päätös (8.12.2026): RSS.com, ilmainen taso
 
 Omistajat valitsivat RSS.com:n ilmaisen tason. Se maksaa 0 €, siinä on tilastot, eikä
