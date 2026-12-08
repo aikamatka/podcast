@@ -11,9 +11,10 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 - [x] **P** Isännöinti: **RSS.com, ilmainen taso** (päätetty 8.12.2026), ks. [julkaisu.md](julkaisu.md).
 - [ ] **P** Tunnusmusiikki, ks. [tunnusmusiikki.md](tunnusmusiikki.md). Jos tunnari vaihtuu,
       jaksot 1–3 renderöidään uudelleen.
-- [ ] **P** Julkaisutahti ja ensimmäinen päivä. Suositus: jaksot 1–3 kerralla julkaisupäivänä,
-      jotta uusi kuulija löytää heti useamman jakson. Sen jälkeen jakso joka toinen viikko,
-      klipit 2–3 päivän välein jaksojen välissä.
+- [x] **P** Julkaisutahti: **yksi jakso kahdessa viikossa** (päätetty 8.12.2026). Jaksot 1–3
+      riittävät kuudeksi viikoksi, ja kunkin jakson kolme klippiä jaetaan sen kahdelle
+      viikolle.
+- [ ] **P** Ensimmäinen julkaisupäivä.
 - [ ] **P** Sisällön lisenssi julkisessa repossa. Ehdotus: koodi MIT (`LICENSE`), tekstit ja
       kuvat "kaikki oikeudet pidätetään" tai CC BY 4.0.
 - [ ] **P** Molempien juontajien hyväksyntä jaksojen 1–3 lopullisille versioille ja
