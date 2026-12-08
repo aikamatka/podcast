@@ -49,6 +49,11 @@ Videot ja äänitiedostot eivät ole gitissä. Ne julkaistaan alustoille, ks.
 
 ## Lisenssit
 
-Koodi: MIT ([LICENSE](LICENSE)). Logo, kuvat ja tekstit kuuluvat juontajille. Fontti Red Hat
-Display on SIL Open Font License 1.1 -lisensoitu (Red Hat). Tunnusmusiikin kredit on
-jokaisen jakson kuvauksessa.
+- **Koodi** (`scripts/`, `.github/`) on MIT-lisensoitu ([LICENSE](LICENSE)).
+- **Tekstit ja kuvat** (logo, `assets/`, `texts/`, `episodes/`, `podcast.yaml`, `docs/`) ovat
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) -lisensoituja
+  ([LICENSE-CONTENT](LICENSE-CONTENT)). Merkitse lähteeksi "AIkamatka / Santeri Leinonen ja
+  Lauri Lavanti".
+- **Fontti** Red Hat Display on SIL Open Font License 1.1 -lisensoitu (Red Hat).
+- **Tunnusmusiikki** on kolmannen osapuolen musiikkia, eikä se kuulu tämän repon
+  lisenssiin. Sen kredit on jokaisen jakson kuvauksessa.

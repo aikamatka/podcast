@@ -1,0 +1,14 @@
+AIkamatka texts and images
+
+Copyright (c) 2026 Santeri Leinonen and Lauri Lavanti
+
+The texts and images in this repository (the AIkamatka logo and everything under assets/,
+texts/, episodes/ and docs/, and podcast.yaml) are licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+Attribution: "AIkamatka / Santeri Leinonen ja Lauri Lavanti", with a link to the license.
+
+Not covered: the source code (MIT, see LICENSE), the Red Hat Display font (SIL Open Font
+License 1.1, by Red Hat), and the theme music, which is third-party and credited in each
+episode description.
