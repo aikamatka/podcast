@@ -161,10 +161,17 @@ julkai.se on hyvä nopeaan erilliseen sivuun, esimerkiksi kertaluonteiseen tapah
 Jaksosivustolle se toisi kuitenkin toisen tietolähteen, joka pitää muistaa päivittää käsin.
 RSS.com:n oma sivu käy väliaikaiseksi linkiksi siihen asti, että oma sivu on valmis.
 
-Toteutettavat (ei vielä tehty): `scripts/build_site.py`, joka tekee `build/site/`:n
-jaksoista, `podcast.yaml`:sta, `hosts.yml`:stä ja `assets/`:sta, sekä Actions-työnkulku, joka
-julkaisee sen Pagesiin. Lisäksi tarvitaan verkkotunnuspäätös (esim. aikamatka.fi) ja
-osoitteen lisäys kaikkien profiilien linkkikenttään.
+**Toteutettu 8.12.2026.** `scripts/build_site.py` tekee sivun jaksoista, `podcast.yaml`:sta,
+`hosts.yml`:stä ja `assets/`:sta. Työnkulku `.github/workflows/pages.yml` julkaisee sen
+jokaisen pushin jälkeen ja joka aamu klo 7.15. Jakso tulee sivulle itsestään, kun sen
+`julkaistu`-päivä koittaa, ja YouTube- ja Spotify-soittimet upotetaan, kun
+`youtube_id` ja `spotify_url` on kirjattu. Ennen ensimmäistä julkaisua sivulla lukee
+"Ensimmäiset jaksot julkaistaan tammikuussa 2027".
+
+Osoite on <https://aikamatka.github.io/podcast/>. Oma verkkotunnus otetaan käyttöön
+asettamalla `podcast.yaml` → `sivusto.verkkotunnus` (esim. aikamatka.fi), DNS-tietue
+GitHubin ohjeen mukaan ja verkkotunnus repon Pages-asetuksiin. Lisää osoite sen jälkeen
+kaikkien profiilien linkkikenttään.
 
 ## Päätös (8.12.2026): RSS.com, ilmainen taso
 

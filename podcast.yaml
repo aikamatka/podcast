@@ -33,37 +33,55 @@ kanavat:
   spotify:   {url: null}
   apple:     {url: null}
   rss:       {url: null}
-  github:    {url: null}
+  github:    {url: "https://github.com/aikamatka/podcast"}
+
+# Website (scripts/build_site.py, published to GitHub Pages by .github/workflows/pages.yml).
+sivusto:
+  osoite: "https://aikamatka.github.io/podcast/"   # change with the domain
+  verkkotunnus: null        # e.g. aikamatka.fi: writes CNAME; set DNS first
 
 # Derived texts. Limits are the platforms' own (checked 2026-12); `texts.py check`
 # fails on an overlong text, on a missing host name and on a host listed out of order.
 johdetut:
   tunnuslause:        # one line, cover art / banner / link previews; max 60
     raja: 60
-    teksti: "Tekoäly, teknologia ja Suomen tulevaisuus"
+    teksti: "Tekoäly, turvallisuus ja Suomen tulevaisuus"
+  # Frame (chosen 2026-12-08): "tekoäly on turvallisuuskysymys": who controls AI and what
+  # it means for Finland's security and power to decide. Both hosts' expertise carries it.
   instagram_bio:      # max 150
     raja: 150
     teksti: >-
-      Podcast yhteiskunnasta ja siitä, miten teknologia ja tekoäly vaikuttavat
-      Suomen tulevaisuuteen. Santeri Leinonen & Lauri Lavanti.
+      Podcast tekoälystä, vallasta ja Suomen turvallisuudesta. Santeri Leinonen
+      (turvallisuuspolitiikka) & Lauri Lavanti (tekoäly).
   tiktok_bio:         # max 80
     raja: 80
-    teksti: "Tekoäly ja Suomen tulevaisuus. Santeri Leinonen & Lauri Lavanti."
+    teksti: "Podcast: Santeri Leinonen (turvallisuuspolitiikka) & Lauri Lavanti (tekoäly)."
   lyhyt:              # directory listings, Buffer profile, GitHub repo description; max 255
     raja: 255
     teksti: >-
-      Podcast yhteiskunnasta ja siitä, miten teknologia ja tekoäly vaikuttavat Suomen
-      tulevaisuuteen. Juontajina Santeri Leinonen ja Lauri Lavanti.
+      Podcast tekoälystä, vallasta ja Suomen turvallisuudesta. Juontajina
+      turvallisuuspolitiikan asiantuntija Santeri Leinonen sekä johtava ohjelmistokehittäjä
+      ja tekoälyasiantuntija Lauri Lavanti.
   youtube_kanava:     # YouTube channel description; max 1000
     raja: 1000
     teksti: |-
       {kuvaus}
+
+      Kuka hallitsee tekoälyä, ja mitä se merkitsee Suomen turvallisuudelle? Santeri tuo keskusteluun turvallisuuspolitiikan asiantuntemuksen, Lauri kokemuksen tekoälyä hyödyntävien ohjelmistojen rakentamisesta. Jaksoissa käsitellään muun muassa tekoälyagentteja, julkisen sektorin digipalveluja, Yhdysvaltojen tekoälystrategiaa ja Euroopan asemaa teknologiakilpailussa.
 
       Uusi jakso julkaistaan kokonaisena videona tällä kanavalla ja äänenä podcast-sovelluksissa. Lyhyet klipit löytyvät Instagramista ja TikTokista nimellä {instagram}.
   podcast_sarja:      # Spotify / Apple show description (RSS <description>); max 4000
     raja: 4000
     teksti: |-
       {kuvaus}
+
+      Kuka hallitsee tekoälyä, ja mitä se merkitsee vallalle, riippuvuuksille ja Suomen turvallisuudelle? AIkamatkassa turvallisuuspolitiikka ja tekoälyn käytännön rakentaminen kohtaavat samassa keskustelussa. Santeri tuo mukaan turvallisuuspolitiikan asiantuntemuksen, Lauri kokemuksen tekoälyä hyödyntävien ohjelmistojen rakentamisesta.
+
+      Jaksoissa käsitellään muun muassa:
+      - miten kielimalli toimii ja mitä tekoälyagentit osaavat jo nyt
+      - tekoäly julkisella sektorilla: tuottavuuslupaukset, digiasiointi ja IT-hankinnat
+      - Yhdysvaltojen tekoälystrategia, avoimet ja suljetut mallit sekä Euroopan asema teknologiakilpailussa
+      - tekoälyn riskit: vastuu koneen päätöksistä, koulutusdatan vinoumat ja tietoturva
 
       Jaksot myös videona YouTubessa: {youtube_url}
 
@@ -87,11 +105,11 @@ some:
 
     {teksti}
 
-    Juontajat: {juontajat}
+    Juontajina turvallisuuspolitiikan asiantuntija ja tekoälyasiantuntija: {juontajat}
 
     Koko jakso #{numero} "{jakso}" YouTubessa ja podcast-sovelluksissa.
 
-    #AIkamatka #tekoäly #podcast #teknologia #yhteiskunta
+    #AIkamatka #tekoäly #turvallisuuspolitiikka #geopolitiikka #podcast
   aikavyohyke: Europe/Helsinki
   # scripts/schedule_clips.py: when clips go out. A clip's `ajastus` is a date; each
   # platform posts it at its own time that day so the same clip never lands everywhere at
