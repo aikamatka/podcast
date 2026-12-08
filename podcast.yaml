@@ -48,7 +48,7 @@ sivusto:
 johdetut:
   tunnuslause:        # one line, cover art / banner / link previews; max 60
     raja: 60
-    teksti: "Tekoäly, turvallisuus ja Suomen tulevaisuus"
+    teksti: "Tekoäly, teknologia ja Suomen tulevaisuus"   # printed on the live cover and banner
   # Frame (chosen 2026-12-08): "tekoäly on turvallisuuskysymys": who controls AI and what
   # it means for Finland's security and power to decide. Both hosts' expertise carries it.
   instagram_bio:      # max 150

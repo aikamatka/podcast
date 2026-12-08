@@ -2,10 +2,10 @@
 
 Generoitu: `python3 scripts/texts.py render`. Älä muokkaa käsin, vaan muokkaa `podcast.yaml`.
 
-## tunnuslause (43/60 merkkiä)
+## tunnuslause (41/60 merkkiä)
 
 ```text
-Tekoäly, turvallisuus ja Suomen tulevaisuus
+Tekoäly, teknologia ja Suomen tulevaisuus
 ```
 
 ## instagram_bio (120/150 merkkiä)
