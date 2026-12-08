@@ -102,6 +102,40 @@ ladataan YouTubeen Data API:lla ja Spotify-video tarvittaessa käsin.
 Kummassakin vaihtoehdossa klipit menevät Bufferiin (`scripts/buffer_post.py`) R2:ssa olevista
 osoitteista, ja kokonainen jakso menee YouTubeen omana latauksenaan.
 
+## Jakson julkaisu vaiheittain
+
+Tahti (päätetty 8.12.2026): jaksot 1–3 julkaistaan kerralla tammikuun 2027 alussa, ja sen
+jälkeen tulee yksi jakso kahden viikon välein.
+
+**Jakso, julkaisupäivänä klo 7.00:**
+
+| Alusta | Miten | Automaatio |
+|---|---|---|
+| YouTube | koko video, kuvaus `texts/jakso-NNN.md`, pikkukuva `episodes/NNN/pikkukuva.jpg`, soittolista "AIkamatka – kaikki jaksot" (merkitty podcastiksi), luvut kuvauksesta | käsin YouTube Studiossa; myöhemmin Data API -lataus CI:stä |
+| RSS.com | mp3, sama kuvaus, julkaisuaika | käsin (ilmaistasolla ei rajapintaa) |
+| Spotify, Apple Podcasts, Amazon Music, Podimo, Pocket Casts, Overcast, Podcast Index | hakevat jakson RSS.com:n syötteestä itse | automaattinen sen jälkeen, kun syöte on lisätty kerran |
+| Spotify-video (valinnainen) | jakson äänen korvaaminen videolla Spotify for Creatorsissa | käsin, noin 2 min |
+
+**Klipit, jakson jälkeisinä päivinä** (`scripts/schedule_clips.py`):
+
+- Tavallinen jakso: klipit 1, 5 ja 9 päivää jakson jälkeen, eli kaikki ennen seuraavaa
+  jaksoa. Lauantaisin ei julkaista (`ei_paivina`).
+- Avaus (jaksot 1–3): yhdeksän klippiä jaetaan tasaisesti kahdelle viikolle jaksoon 4 asti.
+  Jaksot vuorottelevat, joten syötteessä aihe vaihtuu joka kerta.
+- Sama klippi julkaistaan samana päivänä porrastettuna: TikTok klo 17.00, Instagram klo 18.30,
+  YouTube Shorts klo 20.00 (`some.aikataulu.ajat`). Ajat säädetään alustojen
+  analytiikan mukaan, kun dataa kertyy.
+- Klipin kuvateksti, juontajien tägit ja ajastus menevät Bufferiin komennolla
+  `scripts/buffer_post.py`. Instagramin collab-kutsu lisätään Bufferissa käsin.
+
+```bash
+python3 scripts/schedule_clips.py launch 2027-01-05 1 2 3 --until 2027-01-19 --write
+python3 scripts/buffer_post.py create 1 --dry-run
+```
+
+Klippien järjestys on Video-editorin oma: klippi 1 on jakson vahvin poiminta. Järjestystä voi
+muuttaa siirtämällä klippejä `episode.yaml`:ssa ennen ajastusta.
+
 ## Päätös (8.12.2026): RSS.com, ilmainen taso
 
 Omistajat valitsivat RSS.com:n ilmaisen tason. Se maksaa 0 €, siinä on tilastot, eikä
