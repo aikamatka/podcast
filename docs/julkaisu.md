@@ -102,5 +102,19 @@ ladataan YouTubeen Data API:lla ja Spotify-video tarvittaessa käsin.
 Kummassakin vaihtoehdossa klipit menevät Bufferiin (`scripts/buffer_post.py`) R2:ssa olevista
 osoitteista, ja kokonainen jakso menee YouTubeen omana latauksenaan.
 
-**Päätös omistajille:** A vai B, ja kenen nimiin palvelutilit luodaan. Käytä podcastin
-yhteistä sähköpostia, koska syötteen omistajasähköposti on julkinen.
+## Päätös (8.12.2026): RSS.com, ilmainen taso
+
+Omistajat valitsivat RSS.com:n ilmaisen tason. Se maksaa 0 €, siinä on tilastot, eikä
+omaa verkkotunnusta tarvita.
+
+- Jakson mp3 ladataan RSS.com:iin selaimessa. Kuvaus on tiedostossa `texts/jakso-NNN.md`
+  ja kansikuva `assets/kansikuva-3000.jpg`. Ilmaistasolla ei ole rajapintaa, joten tämä
+  vaihe on käsityötä.
+- RSS.com:n syöte lisätään kerran Spotifyyn, Apple Podcastsiin, Amazon Musiciin, Podimoon,
+  Pocket Castsiin ja Podcast Indexiin.
+- Video menee YouTubeen. Spotifyyn sen voi halutessaan ladata käsin Spotify for
+  Creatorsissa (reitti 3 yllä).
+- `scripts/build_feed.py` jää käyttämättä. Jos myöhemmin siirrytään Buzzsproutiin tai
+  omaan syötteeseen, RSS.com:n syötteen voi ohjata 301-uudelleenohjauksella.
+- Käytä tilin sähköpostina podcastin yhteistä osoitetta, koska syötteen omistajasähköposti
+  on julkinen.

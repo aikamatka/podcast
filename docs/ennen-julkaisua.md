@@ -8,7 +8,7 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 - [x] **P** Nimen kirjoitusasu on **AIkamatka** (päätetty 8.12.2026). `texts.py check`
       hylkää muodon "AI-kamatka". Puhuttu intro voi jäädä ennalleen, koska nimi äännetään
       samoin.
-- [ ] **P** Isännöinti: Buzzsprout (A) vai oma RSS ja R2 (B), ks. [julkaisu.md](julkaisu.md).
+- [x] **P** Isännöinti: **RSS.com, ilmainen taso** (päätetty 8.12.2026), ks. [julkaisu.md](julkaisu.md).
 - [ ] **P** Tunnusmusiikki, ks. [tunnusmusiikki.md](tunnusmusiikki.md). Jos tunnari vaihtuu,
       jaksot 1–3 renderöidään uudelleen.
 - [ ] **P** Julkaisutahti ja ensimmäinen päivä. Suositus: jaksot 1–3 kerralla julkaisupäivänä,
