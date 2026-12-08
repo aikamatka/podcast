@@ -8,7 +8,8 @@
 
 Input: ``episodes/NNN/episode.yaml`` → ``klipit[]``. Each clip needs ``video_url`` (a direct,
 non-redirecting HTTPS URL to the mp4, max 1 GB: Buffer fetches it, so GitHub release
-links do not work) and ``ajastus`` (local ISO time, e.g. ``2026-12-15T18:00``). Captions are
+links do not work) and ``ajastus``: a date written by ``schedule_clips.py`` (each platform
+then posts at its own time from ``some.aikataulu.ajat``) or a full local time. Captions are
 built from ``podcast.yaml`` → ``some.kuvateksti``; nobody retypes them.
 
 Every created post is read back and its text compared with what was sent; the post id goes
@@ -102,9 +103,14 @@ def caption(show: dict, ep: dict, clip: dict, service: str) -> str:
     ).strip()
 
 
-def due_at(show: dict, local: str) -> str:
+def due_at(show: dict, local: str, key: str) -> str:
+    """`ajastus` is a date (the platform's own time from some.aikataulu.ajat is added) or a
+    full local time, which then applies to every platform."""
     tz = ZoneInfo(show["some"]["aikavyohyke"])
-    dt = datetime.fromisoformat(str(local))
+    local = str(local)
+    if len(local) == 10:
+        local = f"{local}T{show['some']['aikataulu']['ajat'][key]}"
+    dt = datetime.fromisoformat(local)
     dt = dt.replace(tzinfo=tz) if dt.tzinfo is None else dt
     return dt.isoformat()
 
@@ -123,12 +129,12 @@ def plan(show: dict, ep: dict) -> tuple[list[dict], list[str]]:
         if not clip.get("ajastus"):
             findings.append(f"{tag}: ajastus missing")
             continue
-        when = due_at(show, clip["ajastus"])
-        if datetime.fromisoformat(when) <= now:
-            findings.append(f"{tag}: ajastus {clip['ajastus']} is in the past")
         for key, service in PLATFORMS.items():
             if (clip.get("julkaisu") or {}).get(key):
                 continue  # already posted
+            when = due_at(show, clip["ajastus"], key)
+            if datetime.fromisoformat(when) <= now:
+                findings.append(f"{tag} {service}: {when} is in the past")
             text = caption(show, ep, clip, service)
             if not channels.get(service):
                 findings.append(f"{tag}: podcast.yaml has no Buffer channel id for {service}")

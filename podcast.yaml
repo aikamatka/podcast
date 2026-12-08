@@ -93,6 +93,19 @@ some:
 
     #AIkamatka #tekoäly #podcast #teknologia #yhteiskunta
   aikavyohyke: Europe/Helsinki
+  # scripts/schedule_clips.py: when clips go out. A clip's `ajastus` is a date; each
+  # platform posts it at its own time that day so the same clip never lands everywhere at
+  # once. Times are Finnish evening peaks; tune them from each platform's analytics.
+  aikataulu:
+    jakso_klo: "07:00"          # full episode: YouTube premiere / RSS.com publish time
+    ajat:
+      tiktok: "17:00"
+      instagram: "18:30"
+      youtube_shorts: "20:00"
+    # regular episode (every two weeks): clip i goes out this many days after the episode
+    klippipaivat: [1, 5, 9]
+    # no clip on these weekdays (0 = Monday … 6 = Sunday)
+    ei_paivina: [5]             # Saturday
   # Buffer ids are not secrets (the API key is): fill them from `buffer_post.py channels`.
   buffer:
     organization_id: null
