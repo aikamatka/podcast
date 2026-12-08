@@ -73,8 +73,8 @@ def banner() -> Image.Image:
     d = ImageDraw.Draw(img)
     lx = sx0 + SW // 2 + pad
     d.rectangle([lx, sy0 + 90, lx + 4, sy0 + SH - 90], fill=(*b.SAMMAL_LIGHT, 255))
-    names = b.fit(b.text(b.NAMES, "Regular", 64), SW // 2 - 3 * pad, 90)
-    tl = b.fit(b.text(tagline(), "Bold", 52, alpha=215), SW // 2 - 3 * pad, 80)
+    names = b.fit(b.text(b.NAMES, "Regular", 64), SW // 2 - 4 * pad, 90)
+    tl = b.fit(b.text(tagline(), "Bold", 52, alpha=215), SW // 2 - 4 * pad, 80)
     tx = lx + 2 * pad
     img.alpha_composite(names, (tx, H // 2 - names.height - 14))
     img.alpha_composite(tl, (tx, H // 2 + 18))
