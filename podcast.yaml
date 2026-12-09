@@ -36,6 +36,7 @@ kanavat:
   rss:       {url: "https://media.rss.com/aikamatka/feed.xml"}   # RSS.com, live 2026-12-08
   rsscom:    {url: "https://rss.com/podcasts/aikamatka/"}
   github:    {url: "https://github.com/aikamatka/podcast"}
+  linkedin:  {url: null}   # company page; no Buffer: hosts post by hand from their own profiles
 
 # Website (scripts/build_site.py, published to GitHub Pages by .github/workflows/pages.yml).
 sivusto:
@@ -80,6 +81,17 @@ johdetut:
       Kuka hallitsee tekoälyä ja mitä se merkitsee Suomen turvallisuudelle? Santeri tuo keskusteluun turvallisuuspolitiikan asiantuntemuksen, Lauri kokemuksen tekoälyä hyödyntävien ohjelmistojen rakentamisesta. Jaksoissa käsitellään muun muassa tekoälyagentteja, julkisen sektorin digipalveluja, Yhdysvaltojen tekoälystrategiaa ja Euroopan asemaa teknologiakilpailussa.
 
       Jokainen jakso julkaistaan kokonaisena videona tällä kanavalla ja ääniversiona podcast-sovelluksissa. Lyhyet klipit ovat Shortseissa, Instagramissa ja TikTokissa tunnuksella {instagram}.
+  linkedin_iskulause: # LinkedIn page tagline, under the name; max 120
+    raja: 120
+    teksti: "Podcast tekoälystä, vallasta ja Suomen turvallisuudesta"
+  linkedin_tietoja:   # LinkedIn page "Tietoja" (About); max 2000
+    raja: 2000
+    teksti: |-
+      {kuvaus}
+
+      Kuka hallitsee tekoälyä ja mitä se merkitsee Suomen turvallisuudelle ja päätösvallalle? Santeri tuo keskusteluun turvallisuuspolitiikan asiantuntemuksen, Lauri kokemuksen tekoälyä hyödyntävien ohjelmistojen rakentamisesta. Jaksoissa käsitellään muun muassa tekoälyä julkisella sektorilla, tekoälyagentteja, Yhdysvaltojen tekoälystrategiaa ja Euroopan asemaa teknologiakilpailussa.
+
+      Uusi jakso joka toinen viikko YouTubessa ja podcast-sovelluksissa. Kaikki jaksot: {sivusto}
   podcast_sarja:      # Spotify / Apple show description (RSS <description>); max 4000
     raja: 4000
     teksti: |-

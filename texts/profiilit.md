@@ -36,6 +36,22 @@ Kuka hallitsee tekoälyä ja mitä se merkitsee Suomen turvallisuudelle? Santeri
 Jokainen jakso julkaistaan kokonaisena videona tällä kanavalla ja ääniversiona podcast-sovelluksissa. Lyhyet klipit ovat Shortseissa, Instagramissa ja TikTokissa tunnuksella @aikamatkapodcast.
 ```
 
+## linkedin_iskulause (55/120 merkkiä)
+
+```text
+Podcast tekoälystä, vallasta ja Suomen turvallisuudesta
+```
+
+## linkedin_tietoja (851/2000 merkkiä)
+
+```text
+AIkamatka on podcast yhteiskunnasta ja siitä, miten teknologia ja tekoäly vaikuttavat Suomen tulevaisuuteen. Juontajina ovat Santeri Leinonen, turvallisuuspolitiikan asiantuntija, sekä Lauri Lavanti, johtava ohjelmistokehittäjä ja tekoälyasiantuntija. Podcastissa pureudutaan erityisesti tekoälyyn ja sen vaikutuksiin yhteiskunnan eri osa-alueisiin.
+
+Kuka hallitsee tekoälyä ja mitä se merkitsee Suomen turvallisuudelle ja päätösvallalle? Santeri tuo keskusteluun turvallisuuspolitiikan asiantuntemuksen, Lauri kokemuksen tekoälyä hyödyntävien ohjelmistojen rakentamisesta. Jaksoissa käsitellään muun muassa tekoälyä julkisella sektorilla, tekoälyagentteja, Yhdysvaltojen tekoälystrategiaa ja Euroopan asemaa teknologiakilpailussa.
+
+Uusi jakso joka toinen viikko YouTubessa ja podcast-sovelluksissa. Kaikki jaksot: https://aikamatka.github.io/podcast/
+```
+
 ## podcast_sarja (995/4000 merkkiä)
 
 ```text

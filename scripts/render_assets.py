@@ -8,6 +8,7 @@ assets/avatar-sana.png        1080x1080  alternative avatar: the full wordmark
 assets/kansikuva-3000.jpg     3000x3000  podcast cover (Spotify, Apple, RSS), RGB JPEG
 assets/youtube-banneri.png    2560x1440  YouTube banner, everything inside the 1546x423 safe area
 assets/yleiskuva-1200x630.png 1200x630   link preview (Open Graph) for a website or the repo
+assets/linkedin-kansi.png     4512x764   LinkedIn page cover (1128x191 at 4x); logo = avatar.png
 
 build/ gets previews with the circle crop and the YouTube safe areas drawn on (not committed).
 """
@@ -81,6 +82,35 @@ def banner() -> Image.Image:
     return img
 
 
+def linkedin_banner() -> Image.Image:
+    """LinkedIn page cover, 1128x191 at 4x. The page logo covers the lower-left corner,
+    so everything sits right of the first quarter and inside a vertical margin."""
+    W, H = 4512, 764
+    img = b.background(W, H)
+    x0, pad = int(W * 0.27), 70
+    lg = b.fit(b.logo(300, names=None), int(W * 0.30), H - 2 * 150)
+    b.place(img, lg, x0 + lg.width // 2, H // 2)
+    d = ImageDraw.Draw(img)
+    lx = x0 + lg.width + 2 * pad
+    d.rectangle([lx, 200, lx + 8, H - 200], fill=(*b.SAMMAL_LIGHT, 255))
+    room = W - lx - 3 * pad - 380   # right margin: mobile crops the sides a little
+    names = b.fit(b.text(b.NAMES, "Regular", 120), room, 150)
+    tl = b.fit(b.text(tagline(), "Bold", 100, alpha=215), room, 130)
+    tx = lx + 3 * pad
+    img.alpha_composite(names, (tx, H // 2 - names.height - 24))
+    img.alpha_composite(tl, (tx, H // 2 + 30))
+    return img
+
+
+def preview_linkedin(img: Image.Image) -> Image.Image:
+    """Mark roughly where the page logo lands on desktop (lower left)."""
+    out = img.copy()
+    s = out.width / 1128
+    d = ImageDraw.Draw(out)
+    d.rectangle([int(24 * s), int(110 * s), int(24 * s + 160 * s), out.height], outline=(255, 60, 60, 255), width=8)
+    return out
+
+
 def og() -> Image.Image:
     W, H = 1200, 630
     img = b.background(W, H)
@@ -118,6 +148,9 @@ def main() -> None:
     bn = banner()
     bn.convert("RGB").save(ASSETS / "youtube-banneri.png", optimize=True)
     og().convert("RGB").save(ASSETS / "yleiskuva-1200x630.png", optimize=True)
+    li = linkedin_banner()
+    li.convert("RGB").save(ASSETS / "linkedin-kansi.png", optimize=True)
+    preview_linkedin(li).convert("RGB").save(BUILD / "preview-linkedin-logo-alue.png")
     preview_circle(av).convert("RGB").save(BUILD / "preview-avatar-ympyra.png")
     preview_circle(aw).convert("RGB").save(BUILD / "preview-avatar-sana-ympyra.png")
     preview_banner(bn).convert("RGB").save(BUILD / "preview-banneri-turva-alueet.png")

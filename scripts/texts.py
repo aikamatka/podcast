@@ -90,6 +90,7 @@ def fill(text: str, show: dict) -> str:
         tiktok=k["tiktok"]["kahva"] or "",
         youtube=k["youtube"]["kahva"] or "",
         youtube_url=k["youtube"]["url"] or "",
+        sivusto=show["sivusto"]["osoite"] or "",
     ).strip()
 
 

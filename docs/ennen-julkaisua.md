@@ -37,6 +37,14 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 - [x] Instagram- ja TikTok-biot ovat livenä (8.12.2026, `instagram_bio`, `tiktok_bio`).
 - [ ] Instagram @aikamatkapodcast: ammattilaistili (Creator) ja bion linkki sivustolle
       <https://aikamatka.github.io/podcast/>.
+- [ ] LinkedIn-sivu AIkamatka (linkedin.com/company/setup/new, tyyppi "Yritys", toimiala
+      Online Audio and Video Media, koko 0–1, verkkosivusto
+      <https://aikamatka.github.io/podcast/>). Logo `assets/avatar.png`, kansikuva
+      `assets/linkedin-kansi.png`, iskulause ja Tietoja-teksti `texts/profiilit.md` →
+      `linkedin_iskulause` ja `linkedin_tietoja`. Molemmat juontajat sivun ylläpitäjiksi ja
+      omiin kokemuksiin "Juontaja, AIkamatka". Kirjaa osoite `podcast.yaml` →
+      `kanavat.linkedin`. Ei Bufferia: jaksot jaetaan käsin juontajien omilta profiileilta
+      omalla näkökulmalla, ja sivu jakaa ne edelleen.
 - [ ] TikTok @aikamatkapodcast: bion linkki vaatii yritystilin tai 1000 seuraajaa.
 - [ ] Juontajien tilit ovat tiedostossa `hosts.yml`. Klippien kuvateksteihin tulevat
       automaattisesti @-maininnat (Instagram, TikTok) ja kanavalinkit (YouTube). Instagramin
