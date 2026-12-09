@@ -1,4 +1,4 @@
-# Both hosts own everything; the canonical description and host accounts need both.
+# Both hosts own everything. GitHub asks for a review from the owners, and a review from
+# either one satisfies it; the both-hosts rule for irreversible steps (AGENTS.md rule 4) is
+# enforced where posting happens, by the `buffer` environment.
 *                @lapanti @uuteen-alyyn
-/podcast.yaml    @lapanti @uuteen-alyyn
-/hosts.yml       @lapanti @uuteen-alyyn

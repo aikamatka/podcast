@@ -27,16 +27,17 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       RSS-syötteen omistajaosoitteeksi, joka on julkinen, sekä tilien palautukseen.
 - [ ] Kaksivaiheinen tunnistautuminen kaikilla tileillä (YouTube, Instagram, TikTok,
       Buffer, GitHub-organisaatio). Toinen omistaja varalle jokaiseen, jos alusta sen sallii.
-- [ ] YouTube: kanavan avatar (`assets/avatar.png`) ja banneri (`assets/youtube-banneri.png`),
-      kuvaus `texts/profiilit.md` → `youtube_kanava`, kahva @aikamatka. Lisäksi kanavan
-      oletusasetukset: kieli suomi, kategoria Tiede ja tekniikka, "ei lapsille suunnattu".
+- [x] YouTube: kanavan banneri, kuvaus (`youtube_kanava`) ja kahva @aikamatka ovat livenä
+      (8.12.2026). Kuvauksen kaksi kirjoitusvirhettä korjataan käsin.
+- [ ] YouTube: kanavan oletusasetukset: kieli suomi, kategoria Tiede ja tekniikka, "ei
+      lapsille suunnattu".
 - [ ] YouTube: luo soittolista "AIkamatka – kaikki jaksot" ja merkitse se podcastiksi
       (YouTube Studio → Sisältö → Podcastit).
 - [ ] YouTube: puhelinvahvistus, jotta pidempien videoiden ja omien pikkukuvien lataus toimii.
-- [ ] Instagram @aikamatkapodcast: ammattilaistili (Creator), avatar, bio `instagram_bio`,
-      linkki YouTubeen tai linkkisivulle.
-- [ ] TikTok @aikamatkapodcast: avatar ja bio `tiktok_bio`. Bion linkki vaatii yritystilin
-      tai 1000 seuraajaa.
+- [x] Instagram- ja TikTok-biot ovat livenä (8.12.2026, `instagram_bio`, `tiktok_bio`).
+- [ ] Instagram @aikamatkapodcast: ammattilaistili (Creator) ja bion linkki sivustolle
+      <https://aikamatka.github.io/podcast/>.
+- [ ] TikTok @aikamatkapodcast: bion linkki vaatii yritystilin tai 1000 seuraajaa.
 - [ ] Juontajien tilit ovat tiedostossa `hosts.yml`. Klippien kuvateksteihin tulevat
       automaattisesti @-maininnat (Instagram, TikTok) ja kanavalinkit (YouTube). Instagramin
       collab-kutsut molemmille juontajille lisätään Bufferissa käsin ennen julkaisua, koska
@@ -44,14 +45,18 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       Juontajien pitää hyväksyä kutsu, jotta postaus näkyy myös heidän profiilissaan.
 - [ ] Buffer: liitä Instagram, TikTok ja YouTube podcastin Buffer-organisaatioon. Aja
       `python3 scripts/buffer_post.py channels` ja kirjaa id:t `podcast.yaml`:iin.
-- [ ] GitHub Secrets (organisaatio aikamatka), aseta komentoriviltä, älä liitä arvoja
-      chattiin:
+- [x] `BUFFER_API_KEY` on asetettu (9.12.2026) organisaation salaisuudeksi. Arvoja ei
+      liitetä chattiin. Oikea ajo `buffer.yml`:llä odottaa `buffer`-ympäristössä sen
+      juontajan hyväksyntää, joka ei käynnistänyt ajoa (AGENTS.md sääntö 4). Kun
+      organisaatioon tulee muita repoja, rajaa avain tähän repoon:
 
       ```bash
-      gh secret set BUFFER_API_KEY --org aikamatka --visibility all
+      gh secret set BUFFER_API_KEY --org aikamatka --repos podcast
       ```
-
-      Klippien R2-lataus (`scripts/upload_clips.py`) tarvitsee R2-avaimen, joka on rajattu
+- [ ] Santeri hyväksyy repokutsun (maintain). Lisää hänet sen jälkeen `buffer`-ympäristön
+      hyväksyjäksi: Settings → Environments → buffer → Required reviewers. Siihen asti
+      Lauri hyväksyy omat ajonsa ylläpitäjän ohituksella.
+- [ ] Klippien R2-lataus (`scripts/upload_clips.py`) tarvitsee R2-avaimen, joka on rajattu
       ämpäriin `aikamatka-media` (Object Read & Write, Cloudflaressa R2 → Manage API
       tokens). Samat arvot menevät myös paikalliseen `.env`-tiedostoon:
 
@@ -63,7 +68,8 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 - [ ] YouTube-lataus rajapinnan kautta: Google Cloud -projekti, suostumusnäyttö tilaan
       "In production", `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` ja
       `YOUTUBE_REFRESH_TOKEN` sekä soittolistan id `podcast.yaml`:iin. Ohje: docs/youtube.md.
-- [ ] Spotify for Creators: ohjelman omistuksen vahvistus RSS:n kautta. Apple Podcasts
+- [x] RSS.com:n syöte on livenä (`podcast.yaml` → `kanavat.rss`), jaksoja ei vielä ole.
+- [ ] Kun ensimmäinen jakso on RSS.com:ssa: Spotify for Creators: ohjelman omistuksen vahvistus RSS:n kautta. Apple Podcasts
       Connect: syötteen lisäys. Lisäksi Amazon Music, Podimo, Pocket Casts ja Podcast Index.
 
 ## Sisältö
@@ -88,7 +94,9 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 
 ## Julkinen repo
 
-- [ ] `python3 scripts/leak_scan.py` ei löydä mitään (CI ajaa sen jokaisessa pushissa).
+- [x] `python3 scripts/leak_scan.py` ei löydä mitään (CI ajaa sen jokaisessa pushissa ja
+      käy läpi myös kaikki historiassa lisätyt rivit). GitHubin salaisuuksien tunnistus ja
+      push protection ovat päällä (9.12.2026).
 - [ ] Repon kuvaus on `texts/profiilit.md` → `lyhyt`, ja aiheet podcast, tekoäly, suomi.
-- [ ] Santeri on organisaation jäsen ja hyväksyy, että hänen nimensä ja titteliään
+- [ ] Santeri on organisaation jäsen (on) ja hyväksyy, että hänen nimensä ja titteliään
       käytetään julkisessa repossa.

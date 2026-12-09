@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 import yaml
@@ -28,8 +29,57 @@ def load():
     show["tilit"] = yaml.safe_load((ROOT / "hosts.yml").read_text(encoding="utf-8"))["juontajat"]
     eps = []
     for p in sorted((ROOT / "episodes").glob("*/episode.yaml")):
-        eps.append(yaml.safe_load(p.read_text(encoding="utf-8")))
+        ep = yaml.safe_load(p.read_text(encoding="utf-8"))
+        if ep.get("numero") != int(p.parent.name):
+            raise SystemExit(f"{p.parent.name}/episode.yaml: numero {ep.get('numero')!r} does not match its folder")
+        eps.append(ep)
     return show, eps
+
+
+def seconds(t: str) -> int:
+    parts = [int(x) for x in t.split(":")]
+    return sum(v * 60 ** i for i, v in enumerate(reversed(parts)))
+
+
+def check_episode(show: dict, ep: dict) -> list[str]:
+    """Data an episode needs to be published right. Chapter times must be quoted strings:
+    YAML reads an unquoted 1:02 as the number 62, and YouTube would then see no chapters."""
+    n, errors = ep.get("numero"), []
+    luvut = ep.get("luvut") or []
+    prev = -1
+    length = ((ep.get("media") or {}).get("video") or {}).get("kesto_s")
+    for i, c in enumerate(luvut):
+        t = c.get("aika")
+        if not (isinstance(t, str) and re.fullmatch(r"\d+(:\d\d){1,2}", t)):
+            errors.append(f"episode {n}: chapter {i + 1} time {t!r} must be a quoted \"M:SS\"")
+            continue
+        s = seconds(t)
+        if i == 0 and s != 0:
+            errors.append(f"episode {n}: first chapter must start at 0:00 (YouTube chapters)")
+        if i and s - prev < 10:
+            errors.append(f"episode {n}: chapter {i} is under 10 s or out of order (YouTube chapters)")
+        if length and s >= length:
+            errors.append(f"episode {n}: chapter {i + 1} starts after the episode ends")
+        prev = s
+    if luvut and length and length - prev < 10:
+        errors.append(f"episode {n}: last chapter is under 10 s (YouTube chapters)")
+    for i, c in enumerate(ep.get("klipit") or []):
+        for f in ("tiedosto", "otsikko", "teksti"):
+            if not isinstance(c.get(f), str) or not c[f].strip():
+                errors.append(f"episode {n} clip {i + 1}: missing {f}")
+        if c.get("video_url") is not None and not isinstance(c["video_url"], str):
+            errors.append(f"episode {n} clip {i + 1}: video_url must be a string")
+        if c.get("ajastus") is not None and not re.fullmatch(r"\d{4}-\d\d-\d\d(T.*)?", str(c["ajastus"])):
+            errors.append(f"episode {n} clip {i + 1}: ajastus {c['ajastus']!r} is not a date")
+    # YouTube rejects < and > in titles and descriptions
+    for where, text in [("title", ep.get("otsikko") or ""), ("description", episode_description(show, ep))] + [
+        (f"clip {i + 1}", f"{c.get('otsikko') or ''} {c.get('teksti') or ''}") for i, c in enumerate(ep.get("klipit") or [])
+    ]:
+        if "<" in text or ">" in text:
+            errors.append(f"episode {n} {where}: YouTube does not accept < or >")
+        if unicodedata.normalize("NFC", text) != text:
+            errors.append(f"episode {n} {where}: not NFC (pasted from macOS?), ä counts as two characters")
+    return errors
 
 
 def fill(text: str, show: dict) -> str:
@@ -74,6 +124,10 @@ def check(show: dict, eps: list[dict]) -> tuple[list[str], list[str]]:
             errors.append(f"{key}: {len(text)} chars, limit {limit}")
         if all(h in text for h in hosts) and text.index(hosts[0]) > text.index(hosts[1]):
             errors.append(f"{key}: hosts out of screen order (Santeri first)")
+        for service in ("instagram", "tiktok"):  # bios name the hosts by handle
+            a, b = (f"@{h.get(service)}" for h in show["tilit"][:2])
+            if a in text and b in text and text.index(a) > text.index(b):
+                errors.append(f"{key}: {service} handles out of screen order (Santeri first)")
         for h in show["juontajat"]:
             # a host named with a title must use the canonical title
             m = re.search(re.escape(h["nimi"]) + r",\s*([^.,]+)", text)
@@ -86,19 +140,24 @@ def check(show: dict, eps: list[dict]) -> tuple[list[str], list[str]]:
         for f in ("otsikko", "kuvaus", "luvut"):
             if not ep.get(f):
                 errors.append(f"episode {n}: missing {f}")
-        if ep.get("luvut") and str(ep["luvut"][0]["aika"]) not in ("0:00", "00:00"):
-            errors.append(f"episode {n}: first chapter must start at 0:00 (YouTube chapters)")
+        if ep.get("otsikko") and ep.get("luvut"):
+            errors += check_episode(show, ep)
         if len(ep.get("luvut") or []) < 3:
             errors.append(f"episode {n}: YouTube needs at least 3 chapters")
         desc = episode_description(show, ep)
         if len(desc) > 5000:
             errors.append(f"episode {n}: description {len(desc)} chars, YouTube limit 5000")
         # owners decided 2026-12-08: the name is written "AIkamatka", never "AI-kamatka"
-        if "AI-kamatka" in ep.get("kuvaus", "") + ep.get("otsikko", ""):
+        if "AI-kamatka" in (ep.get("kuvaus") or "") + (ep.get("otsikko") or ""):
             errors.append(f"episode {n}: spell the show 'AIkamatka', not 'AI-kamatka'")
         for c in ep.get("klipit") or []:
-            if len(c.get("otsikko", "")) > 100:
-                errors.append(f"episode {n} clip {c['tiedosto']}: title over 100 chars (YouTube Shorts)")
+            if len(c.get("otsikko") or "") > 100:
+                errors.append(f"episode {n} clip {c.get('tiedosto')}: title over 100 chars (YouTube Shorts)")
+    aik = show["some"]["aikataulu"]
+    for k, v in {"jakso_klo": aik["jakso_klo"], **{f"ajat.{a}": b for a, b in aik["ajat"].items()}}.items():
+        # unquoted 17:00 is YAML for 1020, which buffer_post would turn into 10:20
+        if not (isinstance(v, str) and re.fullmatch(r"\d\d:\d\d", v)):
+            errors.append(f"some.aikataulu.{k}: {v!r} must be a quoted \"HH:MM\"")
     if not show["tunnusmusiikki"]["hyvaksytty"]:
         warnings.append("tunnusmusiikki: not approved yet (docs/tunnusmusiikki.md)")
     return errors, warnings

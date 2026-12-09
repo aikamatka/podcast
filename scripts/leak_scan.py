@@ -5,8 +5,10 @@
 
 Looks for: local paths (home folders, Windows user folders, cloud-sync folders, work
 folders), e-mail addresses other than the allow-listed ones, token- and key-shaped
-strings, internal notes files, media files, and metadata in images. Also checks every
-commit's author/committer e-mail and message. Exit 1 on any finding.
+strings and secret assignments, credentials files (.env, keys, OAuth json), internal notes
+files, media files, and metadata in images (parsed and raw bytes). Also checks every
+commit's author/committer e-mail and message, and every line ever added in any commit.
+Exit 1 on any finding. GitHub secret scanning with push protection is on as a second net.
 """
 
 from __future__ import annotations
@@ -28,11 +30,17 @@ PATTERNS = {
         r"|xox[abpr]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ya29\.[A-Za-z0-9_-]{20,}"
         r"|1//0[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}"
     ),
-    "secret assignment": re.compile(r"(?i)\b(api[_-]?key|secret|token|password)\s*[:=]\s*['\"]?[A-Za-z0-9/_+=-]{16,}"),
+    # also BUFFER_API_KEY=..., R2_SECRET_ACCESS_KEY=... (no word boundary after "_")
+    "secret assignment": re.compile(
+        r"(?i)(?<![A-Za-z0-9])[A-Za-z0-9_]*(api[_-]?key|secret|token|password)\s*[:=]\s*['\"]?[A-Za-z0-9/_+=-]{16,}"
+    ),
 }
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-EMAIL_OK = re.compile(r"@(example\.(org|com)|users\.noreply\.github\.com|anthropic\.com)$")
-MEDIA = {".mp4", ".mp3", ".wav", ".mov", ".mkv", ".m4a"}
+# noreply@github.com is the committer of every merge or edit made in GitHub's web UI
+EMAIL_OK = re.compile(r"@(example\.(org|com)|users\.noreply\.github\.com|anthropic\.com)$|^noreply@github\.com$")
+MEDIA = {".mp4", ".mp3", ".wav", ".mov", ".mkv", ".m4a", ".m4v", ".webm", ".flac", ".ogg", ".aac"}
+# files that hold credentials by their nature, whatever is in them
+SECRET_FILE = re.compile(r"(^|/)(\.env(\..*)?|.*\.pem|.*\.key|client_secret.*\.json|token.*\.json|credentials.*\.json)$")
 
 
 def files() -> list[Path]:
@@ -55,10 +63,16 @@ def scan_text(label: str, text: str) -> list[str]:
 def scan_image(p: Path) -> list[str]:
     from PIL import Image
 
-    with Image.open(p) as im:
-        exif = im.getexif()
-        extra = {k: v for k, v in im.info.items() if k not in ("jfif", "jfif_version", "jfif_unit", "jfif_density", "dpi", "gamma", "progressive", "progression", "adobe", "adobe_transform")}
-    out = []
+    rel = p.relative_to(ROOT)
+    try:
+        with Image.open(p) as im:
+            exif = im.getexif()
+            extra = {k: v for k, v in im.info.items() if k not in ("jfif", "jfif_version", "jfif_unit", "jfif_density", "dpi", "gamma", "progressive", "progression", "adobe", "adobe_transform")}
+    except Exception as e:  # noqa: BLE001 - an unreadable image is checked by hand
+        return [f"{rel}: cannot read image ({e}), check by hand"]
+    # metadata segments Pillow does not surface still hold plain text: scan the raw bytes too
+    out = [f for f in scan_text(f"{rel} (bytes)", p.read_bytes().decode("latin-1"))
+           if ": token:" in f or ": local path:" in f or ": internal notes:" in f or ": e-mail:" in f]
     if len(exif):
         out.append(f"{p.relative_to(ROOT)}: EXIF metadata ({len(exif)} tags), re-save without it")
     if extra:
@@ -66,11 +80,35 @@ def scan_image(p: Path) -> list[str]:
     return out
 
 
+def scan_history() -> list[str]:
+    """Every line ever added in any commit, so a secret committed and then deleted is still
+    found (it stays public in the history until the history is rewritten)."""
+    log = subprocess.run(
+        ["git", "log", "--all", "-p", "--no-ext-diff", "--no-color", "--format=\x01%H",
+         "--", ".", f":!{SELF.relative_to(ROOT)}"],
+        cwd=ROOT, capture_output=True, text=True, errors="replace",
+    ).stdout
+    found, sha, fname = [], "", ""
+    for line in log.splitlines():
+        if line.startswith("\x01"):
+            sha = line[1:9]
+        elif line.startswith("+++ "):
+            fname = line[6:] if line.startswith("+++ b/") else line[4:]
+            if SECRET_FILE.search(fname):
+                found.append(f"commit {sha}: credentials file {fname} in history")
+        elif line.startswith("+"):
+            found += scan_text(f"commit {sha} {fname}", line[1:])
+    return sorted(set(found))
+
+
 def main() -> int:
     findings = []
     for p in files():
         rel = p.relative_to(ROOT)
         if not p.is_file():
+            continue
+        if SECRET_FILE.search(str(rel)):
+            findings.append(f"{rel}: credentials file, never commit it")
             continue
         if p.suffix.lower() in MEDIA:
             findings.append(f"{rel}: media file in git (host it elsewhere)")
@@ -94,6 +132,7 @@ def main() -> int:
             if not EMAIL_OK.search(e):
                 findings.append(f"commit {sha[:8]}: author/committer e-mail {e!r}")
         findings += scan_text(f"commit {sha[:8]} message", msg)
+    findings += scan_history()
     for f in findings:
         print("FAIL", f)
     print(f"leak scan: {len(findings)} findings")

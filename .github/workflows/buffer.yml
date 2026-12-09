@@ -1,7 +1,9 @@
 name: buffer
 
 # Schedules an episode's clips to Instagram, TikTok and YouTube Shorts via Buffer.
-# Manual only: run it from the Actions tab after the dry run has been approved.
+# Manual only. A dry run needs no approval. A real run is an irreversible, public action, so
+# it runs in the `buffer` environment: both hosts are its reviewers and self-review is off,
+# so the host who did not start the run approves it (AGENTS.md rule 4).
 on:
   workflow_dispatch:
     inputs:
@@ -14,33 +16,63 @@ on:
         default: true
 
 permissions:
-  contents: write   # writes Buffer post ids back to episode.yaml
+  contents: read
+
+concurrency:
+  group: buffer          # two runs at once could post the same clip twice
+  cancel-in-progress: false
 
 jobs:
-  schedule:
+  dry-run:
+    if: ${{ inputs.dry_run }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt
+      - run: pip install PyYAML==6.0.3
+      - name: Plan
+        env:
+          EPISODE: ${{ inputs.episode }}
+        run: |
+          [[ "$EPISODE" =~ ^[0-9]+$ ]] || { echo "episode must be a number"; exit 2; }
+          python3 scripts/buffer_post.py create "$EPISODE" --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
+
+  schedule:
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    environment: buffer
+    permissions:
+      contents: write   # writes Buffer post ids back to episode.yaml
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - run: pip install PyYAML==6.0.3   # the only dependency of buffer_post.py
       - name: Schedule
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           EPISODE: ${{ inputs.episode }}
-          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           [[ "$EPISODE" =~ ^[0-9]+$ ]] || { echo "episode must be a number"; exit 2; }
-          if [ "$DRY_RUN" = "true" ]; then flag=--dry-run; else flag=; fi
-          python3 scripts/buffer_post.py create "$EPISODE" $flag
+          python3 scripts/buffer_post.py create "$EPISODE"
       - name: Commit post ids
-        if: ${{ !inputs.dry_run }}
+        # Also after a failure: ids of the posts already created must reach the repo, or a
+        # re-run would create them again.
+        if: ${{ !cancelled() }}
         env:
           EPISODE: ${{ inputs.episode }}
         run: |
+          git diff -- episodes/ | tee -a "$GITHUB_STEP_SUMMARY"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add episodes/
-          git diff --cached --quiet || git commit -m "buffer: episode $EPISODE post ids"
-          git push
+          git diff --cached --quiet && exit 0
+          git commit -m "buffer: episode $EPISODE post ids"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          echo "::error::push failed; the ids are in the run summary, add them to episode.yaml by hand"
+          exit 1

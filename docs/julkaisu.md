@@ -3,9 +3,30 @@
 Tarkistettu 7.12.2026 virallisista lähteistä (linkit kunkin kohdan perässä). Hinnat ja ehdot
 muuttuvat, joten tarkista ne uudelleen ennen kuin maksat mitään.
 
+## Päätökset
+
+- **Ääni ja syöte: RSS.com, ilmainen taso** (8.12.2026). Se maksaa 0 €, siinä on tilastot,
+  eikä omaa verkkotunnusta tarvita.
+  - Jakson mp3 ladataan RSS.com:iin selaimessa. Kuvaus on tiedostossa `texts/jakso-NNN.md`
+    ja kansikuva `assets/kansikuva-3000.jpg`. Ilmaistasolla ei ole rajapintaa, joten tämä
+    vaihe on käsityötä.
+  - RSS.com:n syöte lisätään kerran Spotifyyn, Apple Podcastsiin, Amazon Musiciin, Podimoon,
+    Pocket Castsiin ja Podcast Indexiin.
+  - Video menee YouTubeen (`scripts/youtube_upload.py`). Spotifyyn sen voi halutessaan
+    ladata käsin Spotify for Creatorsissa (reitti 3 alla).
+  - `scripts/build_feed.py` jää käyttämättä. Jos myöhemmin siirrytään Buzzsproutiin tai
+    omaan syötteeseen, RSS.com:n syötteen voi ohjata 301-uudelleenohjauksella.
+  - Käytä tilin sähköpostina podcastin yhteistä osoitetta, koska syötteen omistajasähköposti
+    on julkinen.
+- **Klippien videot: Cloudflare R2** (9.12.2026), ks. [Jakson julkaisu vaiheittain](#jakson-julkaisu-vaiheittain).
+- **Nettisivu: GitHub Pages tästä reposta** (8.12.2026), ks. [Nettisivut](#nettisivut).
+- **Tahti:** jaksot 1–3 kerralla tammikuun 2027 alussa, sitten jakso kahden viikon välein.
+
+Alla olevat vertailu ja suositus ovat taustaa, jonka pohjalta päätökset tehtiin.
+
 ## Lähtökohta
 
-- Video (1080p, 1–2,6 Gt) ja ääni (mp3 noin 50 Mt), jakso viikon tai kahden välein.
+- Video (1080p, 1–2,6 Gt) ja ääni (mp3 noin 50 Mt), jakso kahden viikon välein.
 - Alustat: YouTube (myös YouTube Podcasts), Spotify (mieluiten video), Apple Podcasts, Amazon
   Music, Podimo, Pocket Casts, Overcast ja Podcast Index.
 - Tavoitteena on automatisoida mahdollisimman paljon GitHub Actionsista.
@@ -78,7 +99,9 @@ pikkukuva. Videot ja mp3:t eivät mahdu gitiin järkevästi. Julkinen kopio on i
 (YouTube ja podcast-syöte), ja varmuuskopio on omistajien omassa tallennuksessa. Releaseen
 voisi lisätä mp3:t (noin 50 Mt), mutta se on tarpeetonta, jos ne ovat R2:ssa tai isännöijällä.
 
-## Suositus
+## Taustaa: suositus ennen päätöstä (7.12.2026)
+
+Päätös oli lopulta RSS.com:n ilmainen taso (ks. [Päätökset](#päätökset)).
 
 **Vaihtoehto A: Buzzsprout Audio + Video (25 $/kk).** Tätä suosittelen, jos video Spotifyssa
 on tärkeä.
@@ -172,7 +195,9 @@ RSS.com:n oma sivu käy väliaikaiseksi linkiksi siihen asti, että oma sivu on 
 
 **Toteutettu 8.12.2026.** `scripts/build_site.py` tekee sivun jaksoista, `podcast.yaml`:sta,
 `hosts.yml`:stä ja `assets/`:sta. Työnkulku `.github/workflows/pages.yml` julkaisee sen
-jokaisen pushin jälkeen ja joka aamu klo 7.15. Jakso tulee sivulle itsestään, kun sen
+aina, kun CI menee läpi `main`-haarassa, ja joka aamu klo 7.15. GitHub sammuttaa ajastetut
+työnkulut 60 päivän hiljaisuuden jälkeen: pitkän tauon jälkeen aja `pages` käsin Actions-
+välilehdeltä. Jakso tulee sivulle itsestään, kun sen
 `julkaistu`-päivä koittaa, ja YouTube- ja Spotify-soittimet upotetaan, kun
 `youtube_id` ja `spotify_url` on kirjattu. Ennen ensimmäistä julkaisua sivulla lukee
 "Ensimmäiset jaksot julkaistaan tammikuussa 2027".
@@ -181,20 +206,3 @@ Osoite on <https://aikamatka.github.io/podcast/>. Oma verkkotunnus otetaan käyt
 asettamalla `podcast.yaml` → `sivusto.verkkotunnus` (esim. aikamatka.fi), DNS-tietue
 GitHubin ohjeen mukaan ja verkkotunnus repon Pages-asetuksiin. Lisää osoite sen jälkeen
 kaikkien profiilien linkkikenttään.
-
-## Päätös (8.12.2026): RSS.com, ilmainen taso
-
-Omistajat valitsivat RSS.com:n ilmaisen tason. Se maksaa 0 €, siinä on tilastot, eikä
-omaa verkkotunnusta tarvita.
-
-- Jakson mp3 ladataan RSS.com:iin selaimessa. Kuvaus on tiedostossa `texts/jakso-NNN.md`
-  ja kansikuva `assets/kansikuva-3000.jpg`. Ilmaistasolla ei ole rajapintaa, joten tämä
-  vaihe on käsityötä.
-- RSS.com:n syöte lisätään kerran Spotifyyn, Apple Podcastsiin, Amazon Musiciin, Podimoon,
-  Pocket Castsiin ja Podcast Indexiin.
-- Video menee YouTubeen. Spotifyyn sen voi halutessaan ladata käsin Spotify for
-  Creatorsissa (reitti 3 yllä).
-- `scripts/build_feed.py` jää käyttämättä. Jos myöhemmin siirrytään Buzzsproutiin tai
-  omaan syötteeseen, RSS.com:n syötteen voi ohjata 301-uudelleenohjauksella.
-- Käytä tilin sähköpostina podcastin yhteistä osoitetta, koska syötteen omistajasähköposti
-  on julkinen.

@@ -49,7 +49,7 @@ klippimedia:
   julkinen_osoite: "https://aikamatka.lavanti.fi"
 
 # Derived texts. Limits are the platforms' own (checked 2026-12); `texts.py check`
-# fails on an overlong text, on a missing host name and on a host listed out of order.
+# fails on an overlong text and on hosts (names or @handles) listed out of order.
 # instagram_bio, tiktok_bio and youtube_kanava are what Lauri set live on 2026-12-08:
 # change them here and on the platform together.
 johdetut:

@@ -3,7 +3,8 @@
 
     python3 scripts/schedule_clips.py episode 4 2027-02-02            # one regular episode
     python3 scripts/schedule_clips.py launch 2027-01-05 1 2 3 --until 2027-01-19
-    ... add --write to store the plan; without it nothing is written.
+    ... add --write to store the plan; without it nothing is written. An episode that already
+    has a different `julkaistu` date is not moved without --force.
 
 episode: the episode goes out on the given date; its clips on the days in
          podcast.yaml → some.aikataulu.klippipaivat (default 1, 5 and 9 days later, before the
@@ -15,7 +16,8 @@ launch:  several episodes go out the same day; all their clips are spread evenly
 
 Each clip gets `ajastus: YYYY-MM-DD`; buffer_post.py posts it that day at each platform's own
 time (some.aikataulu.ajat), so TikTok, Instagram and YouTube Shorts are staggered through
-the evening. Days in `ei_paivina` are skipped by moving forward. A clip that already has a
+the evening. Days in `ei_paivina` are skipped (episode mode: the next free day; launch
+mode: the nearest free day). A clip that already has a
 Buffer post id is left alone.
 """
 
@@ -62,12 +64,22 @@ def spread(start: date, end: date, count: int, skip: set[int]) -> list[date]:
     out: list[date] = []
     taken: set[date] = set()
     for i in range(count):
-        d = free_day(start + timedelta(days=round(i * span / count)), skip, taken)
-        if d >= end:
-            raise SystemExit(f"clip {i + 1} would land on {d}, after {end}: too many skipped days")
+        d = nearest_free(start + timedelta(days=round(i * span / count)), skip, taken, start, end)
+        if d is None:
+            raise SystemExit(f"clip {i + 1} has no free day before {end}: too many skipped days")
         out.append(d)
         taken.add(d)
-    return out
+    return sorted(out)
+
+
+def nearest_free(d: date, skip: set[int], taken: set[date], start: date, end: date) -> date | None:
+    """The free day in [start, end) closest to `d`, earlier one first on a tie, so the clips
+    stay evenly spaced instead of bunching up after a skipped day."""
+    for k in range((end - start).days + 1):
+        for c in (d - timedelta(days=k), d + timedelta(days=k)):
+            if start <= c < end and c.weekday() not in skip and c not in taken:
+                return c
+    return None
 
 
 def interleave(eps: list[dict]) -> list[tuple[int, int]]:
@@ -94,8 +106,8 @@ def main(argv: list[str]) -> int:
     if len(argv) < 3 or argv[0] not in ("episode", "launch"):
         print(__doc__)
         return 2
-    write = "--write" in argv
-    argv = [a for a in argv if a != "--write"]
+    write, force = "--write" in argv, "--force" in argv
+    argv = [a for a in argv if a not in ("--write", "--force")]
     show = load_show()
     cfg = show["some"]["aikataulu"]
     skip = set(cfg.get("ei_paivina") or [])
@@ -105,7 +117,11 @@ def main(argv: list[str]) -> int:
         eps = [load_ep(n)]
         taken: set[date] = set()
         rows = []
-        for clip, offset in zip([c for c in eps[0].get("klipit") or [] if not posted(c)], cfg["klippipaivat"]):
+        unposted = [c for c in eps[0].get("klipit") or [] if not posted(c)]
+        if len(unposted) > len(cfg["klippipaivat"]):
+            print(f"{len(unposted)} clips but only {len(cfg['klippipaivat'])} klippipaivat in podcast.yaml")
+            return 1
+        for clip, offset in zip(unposted, cfg["klippipaivat"]):
             d = free_day(d0 + timedelta(days=offset), skip, taken)
             taken.add(d)
             rows.append((d, eps[0], clip))
@@ -128,6 +144,11 @@ def main(argv: list[str]) -> int:
     if not write:
         print("\n(plan only: add --write to store it in episode.yaml)")
         return 0
+    moved = [ep["numero"] for ep in eps
+             if ep.get("julkaistu") and str(ep["julkaistu"]) != ep_dates[ep["numero"]].isoformat()]
+    if moved and not force:
+        print(f"\nepisode(s) {moved} already have another julkaistu date: add --force to move them")
+        return 1
     for d, ep, clip in rows:
         clip["ajastus"] = d.isoformat()
     for ep in eps:

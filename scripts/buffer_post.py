@@ -12,10 +12,11 @@ links do not work) and ``ajastus``: a date written by ``schedule_clips.py`` (eac
 then posts at its own time from ``some.aikataulu.ajat``) or a full local time. Captions are
 built from ``podcast.yaml`` → ``some.kuvateksti``; nobody retypes them.
 
-Every created post is read back and its text compared with what was sent; the post id goes
-into ``klipit[].julkaisu.<platform>`` so a re-run skips it. A clip already carrying an id is
-never posted again. Exit 0 = all good, 1 = finding or mismatch (halts at once), 2 = usage
-or missing key. ``BUFFER_API_KEY`` comes from the environment (GitHub Secret in CI) or
+The post id goes into ``klipit[].julkaisu.<platform>`` the moment Buffer accepts the post,
+so a re-run skips it even if a later step fails; then the post is read back and its text
+compared with what was sent. A clip already carrying an id is never posted again. Exit 0 =
+all good, 1 = finding, failed create (halts) or mismatch (warns, goes on), 2 = usage or
+missing key. ``BUFFER_API_KEY`` comes from the environment (GitHub Secret in CI) or
 ``.env`` in the repo root (git-ignored).
 
 This is a small, fresh client for the Buffer GraphQL API (https://api.buffer.com/graphql),
@@ -26,6 +27,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import urllib.request
 from datetime import datetime
@@ -115,7 +117,11 @@ def due_at(show: dict, local: str, key: str) -> str:
     tz = ZoneInfo(show["some"]["aikavyohyke"])
     local = str(local)
     if len(local) == 10:
-        local = f"{local}T{show['some']['aikataulu']['ajat'][key]}"
+        hhmm = show["some"]["aikataulu"]["ajat"][key]
+        # An unquoted 17:00 is YAML sexagesimal (1020) and would parse as 10:20: refuse it.
+        if not (isinstance(hhmm, str) and re.fullmatch(r"\d\d:\d\d", hhmm)):
+            raise ValueError(f'some.aikataulu.ajat.{key} must be a quoted "HH:MM", got {hhmm!r}')
+        local = f"{local}T{hhmm}"
     dt = datetime.fromisoformat(local)
     dt = dt.replace(tzinfo=tz) if dt.tzinfo is None else dt
     return dt.isoformat()
@@ -128,9 +134,10 @@ def plan(show: dict, ep: dict) -> tuple[list[dict], list[str]]:
     now = datetime.now(ZoneInfo(show["some"]["aikavyohyke"]))
     for i, clip in enumerate(ep.get("klipit") or []):
         tag = f"clip {i + 1}"
-        if not clip.get("video_url", "").startswith("https://"):
+        url = clip.get("video_url") or ""
+        if not url.startswith("https://"):
             findings.append(f"{tag}: video_url missing or not https")
-        if "github.com" in clip.get("video_url", ""):
+        if "github.com" in url:
             findings.append(f"{tag}: GitHub URLs redirect; Buffer needs a direct link")
         if not clip.get("ajastus"):
             findings.append(f"{tag}: ajastus missing")
@@ -184,26 +191,49 @@ def cmd_create(n: int, dry: bool) -> int:
     if not key:
         print("BUFFER_API_KEY is not set")
         return 2
+    created, status = [], 0
     for p in posts:
         res = gql(key, CREATE, {"input": p["input"]})["createPost"]
         if res["__typename"] != "PostActionSuccess":
             print(f"FAIL {p['key']} clip {p['clip'] + 1}: {res.get('message')}")
-            return 1
+            status = 1
+            break
+        # Record the id the moment the post exists, before anything else can fail:
+        # a post without an id here would be created again on the next run.
         pid = res["post"]["id"]
-        back = gql(key, GET, {"input": {"id": pid}})["post"]
-        if (back or {}).get("text", "").strip() != p["input"]["text"].strip():
-            print(f"FAIL read-back of {pid} differs from what was sent; check it in Buffer")
-            return 1
         ep["klipit"][p["clip"]].setdefault("julkaisu", {})[p["key"]] = pid
         path.write_text(yaml.safe_dump(ep, allow_unicode=True, sort_keys=False, width=100), encoding="utf-8")
-        print(f"ok   {p['key']:15} clip {p['clip'] + 1}  {pid}  {back['dueAt']}")
-    ig = [p for p in posts if p["key"] == "instagram"]
-    if ig:
-        names = ", ".join(f"@{c}" for c in collaborators(show))
-        print(f"\nTODO in Buffer before each Instagram post goes out: add collaborators {names}")
-        for p in ig:
-            print(f"  clip {p['clip'] + 1}  {ep['klipit'][p['clip']]['julkaisu']['instagram']}  {p['input']['dueAt']}")
-    return 0
+        created.append(p)
+        try:
+            back = gql(key, GET, {"input": {"id": pid}})["post"] or {}
+        except Exception as e:  # noqa: BLE001 - the post exists; report and go on
+            print(f"WARN {pid} created but read-back failed ({e}); run `verify {n}`")
+            status = 1
+            continue
+        if (back.get("text") or "").strip() != p["input"]["text"].strip():
+            print(f"WARN {pid} created but its text differs from what was sent; check it in Buffer")
+            status = 1
+            continue
+        print(f"ok   {p['key']:15} clip {p['clip'] + 1}  {pid}  {back.get('dueAt')}")
+    report(show, ep, created)
+    return status
+
+
+def report(show: dict, ep: dict, created: list[dict]) -> None:
+    """Instagram collab invites have no API field: list them here and, in Actions, in
+    the run summary where they are hard to miss."""
+    ig = [p for p in created if p["key"] == "instagram"]
+    if not ig:
+        return
+    names = ", ".join(f"@{c}" for c in collaborators(show))
+    lines = [f"TODO in Buffer before each Instagram post goes out: add collaborators {names}"]
+    for p in ig:
+        lines.append(f"- clip {p['clip'] + 1}  {ep['klipit'][p['clip']]['julkaisu']['instagram']}  {p['input']['dueAt']}")
+    print("\n" + "\n".join(lines))
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write("### Instagram\n\n" + "\n".join(lines) + "\n")
 
 
 def cmd_verify(n: int) -> int:
@@ -218,7 +248,7 @@ def cmd_verify(n: int) -> int:
             if not pid:
                 continue
             back = gql(key, GET, {"input": {"id": pid}})["post"]
-            ok = back and back["text"].strip() == caption(show, ep, clip, PLATFORMS[k])
+            ok = bool(back) and (back.get("text") or "").strip() == caption(show, ep, clip, PLATFORMS[k])
             bad += not ok
             print(f"{'ok  ' if ok else 'FAIL'} {k:15} clip {i + 1}  {pid}  {back['status'] if back else 'MISSING'}")
     return 1 if bad else 0

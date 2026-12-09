@@ -13,7 +13,8 @@ Jakso kulkee kahden repon läpi:
    leikkaus kirjataan, ja tulos on toistettavissa lähdemediasta ja asetuksista.
 2. **Tämä repo** julkaisee. `scripts/import_episode.py <jaksokansio> <N>` tuo kansiosta
    julkiset metatiedot ja pikkukuvan. Media jää repon ulkopuolelle. Sen jälkeen tekstit
-   tarkistetaan, syöte rakennetaan ja klipit ajastetaan.
+   tarkistetaan, jakso ladataan YouTubeen, klipit R2:een ja ajastetaan Bufferiin, ja
+   sivusto päivittyy. Äänen syöte on RSS.com:n.
 
 Jaksokansio on omistajien yksityisessä tallennuksessa, eikä sen polkua kirjata tähän repoon.
 Polku annetaan komennolle argumenttina.
@@ -28,11 +29,27 @@ Polku annetaan komennolle argumenttina.
 | `python3 scripts/texts.py render` | kirjoittaa liitettävät tekstit kansioon `texts/` |
 | `python3 scripts/texts.py episode N` | tulostaa jakson N YouTube- ja RSS-kuvauksen |
 | `python3 scripts/render_assets.py` | renderöi avatarit, kansikuvan, bannerin ja OG-kuvan |
-| `python3 scripts/build_feed.py` | rakentaa `build/feed.xml`:n (vain oma isännöinti) |
+| `python3 scripts/contact_sheet.py` | kokoaa kaikki brändikuvat yhteen esikatselukuvaan `build/` |
+| `python3 scripts/build_site.py [--today PVM]` | rakentaa sivuston `build/site/`; jakso näkyy `julkaistu`-päivästä alkaen |
+| `python3 scripts/schedule_clips.py episode N PVM` / `launch PVM N… --until PVM` | suunnittelee jakson ja klippien päivät; `--write` tallentaa, `--force` siirtää jo päivätyn jakson |
 | `python3 scripts/upload_clips.py N <klippikansio>` | lataa jakson N klipit R2:een, kirjaa `video_url`:t ja tarkistaa ne (`--dry-run`, `--verify`) |
+| `python3 scripts/buffer_post.py channels` | listaa Buffer-kanavien id:t `podcast.yaml`:iin |
 | `python3 scripts/buffer_post.py create N --dry-run` | näyttää jakson N klippipostaukset |
-| `python3 scripts/buffer_post.py create N` | ajastaa ne Bufferiin, lukee takaisin ja kirjaa id:t |
+| `python3 scripts/buffer_post.py create N` | ajastaa ne Bufferiin ja kirjaa id:t heti; käytä mieluummin työnkulkua `buffer` |
+| `python3 scripts/buffer_post.py verify N` | lukee jakson N kirjatut postaukset Bufferista ja vertaa tekstit |
+| `python3 scripts/build_feed.py` | oman syötteen rakentaja; ei käytössä, koska syöte on RSS.com:n |
 | `python3 scripts/youtube_upload.py N <video> --dry-run` | näyttää jakson N YouTube-latauksen; ilman lippua lataa, ajastaa ja kirjaa `youtube_id`:n (docs/youtube.md) |
 | `python3 scripts/leak_scan.py` | estää yksityisten polkujen, sähköpostien ja avainten pääsyn julki |
 
-Riippuvuudet ovat Python 3.11+, PyYAML, Pillow ja ffprobe (vain tuonnissa).
+Riippuvuudet ovat Python 3.11+, PyYAML ja Pillow (versiot lukittu `requirements.txt`:ssä,
+Dependabot ehdottaa päivitykset kuukausittain) sekä ffprobe (vain tuonnissa).
+
+## CI
+
+- `ci` ajaa jokaisessa pull requestissa ja `main`-pushissa vuototarkistuksen (myös koko
+  historian), tekstien ja jaksodatan tarkistuksen, generoitujen tekstien ja kuvien
+  ajantasaisuuden, sivuston rakennuksen ja Buffer-suunnitelman.
+- `pages` julkaisee sivuston, kun `ci` menee läpi `main`-haarassa, ja joka aamu.
+- `buffer` ajastaa klipit käsin käynnistettynä. Kuivaharjoitus ei tarvitse hyväksyntää;
+  oikea ajo odottaa `buffer`-ympäristössä toisen juontajan hyväksyntää.
+- Actionit on lukittu commit-SHA:han ja fontit commitiin ja tarkistussummiin.

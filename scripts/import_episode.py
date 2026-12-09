@@ -85,10 +85,34 @@ def probe(path: Path) -> dict | None:
     return {"kesto_s": round(float(f["duration"]), 1), "koko_tavua": int(f["size"])}
 
 
+def keep_state(new: dict, old: dict) -> None:
+    """A re-import refreshes the texts and media facts but keeps the publishing state:
+    `julkaistu`, every non-empty `julkaisu` value, keys added later by other scripts (e.g.
+    `youtube_id`), and per clip (matched by `tiedosto`) `ajastus`, `video_url`, `julkaisu`.
+    Losing those would make buffer_post.py post the clips a second time."""
+    if old.get("julkaistu"):
+        new["julkaistu"] = old["julkaistu"]
+    for k, v in (old.get("julkaisu") or {}).items():
+        if v:
+            new["julkaisu"][k] = v
+    for k, v in old.items():
+        new.setdefault(k, v)
+    by_file = {c.get("tiedosto"): c for c in old.get("klipit") or [] if c.get("tiedosto")}
+    for clip in new["klipit"]:
+        for k, v in (by_file.pop(clip.get("tiedosto"), None) or {}).items():
+            if k == "julkaisu":
+                clip[k] = {**(clip.get(k) or {}), **{p: i for p, i in (v or {}).items() if i}}
+            elif k not in clip and v is not None:  # state added after import (ajastus, video_url)
+                clip[k] = v
+    for f, c in by_file.items():
+        if c.get("julkaisu") and any(c["julkaisu"].values()):
+            raise SystemExit(f"clip {f} is already posted but no longer in the clip list: fix by hand")
+
+
 def main() -> None:
     if len(sys.argv) != 3:
         raise SystemExit(__doc__)
-    src, n = Path(sys.argv[1]).expanduser(), int(sys.argv[2])
+    src, n =Path(sys.argv[1]).expanduser(), int(sys.argv[2])
     stem = f"ai-kamatka-{n:02d}"
     meta = parse_kuvaus((src / f"{stem}_kuvaus.txt").read_text(encoding="utf-8"))
     if meta["numero"] != n:
@@ -110,6 +134,8 @@ def main() -> None:
     }
     out = ROOT / "episodes" / f"{n:03d}"
     out.mkdir(parents=True, exist_ok=True)
+    if (out / "episode.yaml").exists():
+        keep_state(episode, yaml.safe_load((out / "episode.yaml").read_text(encoding="utf-8")) or {})
     (out / "episode.yaml").write_text(
         yaml.safe_dump(episode, allow_unicode=True, sort_keys=False, width=100), encoding="utf-8"
     )
