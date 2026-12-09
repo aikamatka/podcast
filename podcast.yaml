@@ -27,7 +27,8 @@ juontajat:            # order = screen order: first left / top, second right / b
 
 # Public profiles. null = not created yet or not decided.
 kanavat:
-  youtube:   {kahva: "@aikamatka",        url: "https://www.youtube.com/@aikamatka"}
+  youtube:   {kahva: "@aikamatka",        url: "https://www.youtube.com/@aikamatka",
+              soittolista: null}   # podcast playlist id: scripts/youtube_upload.py playlists
   instagram: {kahva: "@aikamatkapodcast", url: "https://www.instagram.com/aikamatkapodcast/"}
   tiktok:    {kahva: "@aikamatkapodcast", url: "https://www.tiktok.com/@aikamatkapodcast"}
   spotify:   {url: null}

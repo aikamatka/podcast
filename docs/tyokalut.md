@@ -31,6 +31,7 @@ Polku annetaan komennolle argumenttina.
 | `python3 scripts/build_feed.py` | rakentaa `build/feed.xml`:n (vain oma isännöinti) |
 | `python3 scripts/buffer_post.py create N --dry-run` | näyttää jakson N klippipostaukset |
 | `python3 scripts/buffer_post.py create N` | ajastaa ne Bufferiin, lukee takaisin ja kirjaa id:t |
+| `python3 scripts/youtube_upload.py N <video> --dry-run` | näyttää jakson N YouTube-latauksen; ilman lippua lataa, ajastaa ja kirjaa `youtube_id`:n (docs/youtube.md) |
 | `python3 scripts/leak_scan.py` | estää yksityisten polkujen, sähköpostien ja avainten pääsyn julki |
 
 Riippuvuudet ovat Python 3.11+, PyYAML, Pillow ja ffprobe (vain tuonnissa).

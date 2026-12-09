@@ -52,8 +52,10 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       ```
 
       Myöhemmin valinnan mukaan `BUZZSPROUT_API_TOKEN` (A) tai `R2_ACCESS_KEY_ID`,
-      `R2_SECRET_ACCESS_KEY` ja `R2_ACCOUNT_ID` (B), sekä `YOUTUBE_CLIENT_ID`,
-      `YOUTUBE_CLIENT_SECRET` ja `YOUTUBE_REFRESH_TOKEN`.
+      `R2_SECRET_ACCESS_KEY` ja `R2_ACCOUNT_ID` (B).
+- [ ] YouTube-lataus rajapinnan kautta: Google Cloud -projekti, suostumusnäyttö tilaan
+      "In production", `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` ja
+      `YOUTUBE_REFRESH_TOKEN` sekä soittolistan id `podcast.yaml`:iin. Ohje: docs/youtube.md.
 - [ ] Spotify for Creators: ohjelman omistuksen vahvistus RSS:n kautta. Apple Podcasts
       Connect: syötteen lisäys. Lisäksi Amazon Music, Podimo, Pocket Casts ja Podcast Index.
 

@@ -111,7 +111,7 @@ jälkeen tulee yksi jakso kahden viikon välein.
 
 | Alusta | Miten | Automaatio |
 |---|---|---|
-| YouTube | koko video, kuvaus `texts/jakso-NNN.md`, pikkukuva `episodes/NNN/pikkukuva.jpg`, soittolista "AIkamatka – kaikki jaksot" (merkitty podcastiksi), luvut kuvauksesta | käsin YouTube Studiossa; myöhemmin Data API -lataus CI:stä |
+| YouTube | koko video, kuvaus `texts/jakso-NNN.md`, pikkukuva `episodes/NNN/pikkukuva.jpg`, soittolista "AIkamatka – kaikki jaksot" (merkitty podcastiksi), luvut kuvauksesta | `scripts/youtube_upload.py N <video> --dry-run`, sitten ilman lippua molempien juontajien hyväksynnällä; ajastettu yksityinen lataus, joka julkaistaan itsestään (käyttöönotto: docs/youtube.md) |
 | RSS.com | mp3, sama kuvaus, julkaisuaika | käsin (ilmaistasolla ei rajapintaa) |
 | Spotify, Apple Podcasts, Amazon Music, Podimo, Pocket Casts, Overcast, Podcast Index | hakevat jakson RSS.com:n syötteestä itse | automaattinen sen jälkeen, kun syöte on lisätty kerran |
 | Spotify-video (valinnainen) | jakson äänen korvaaminen videolla Spotify for Creatorsissa | käsin, noin 2 min |
