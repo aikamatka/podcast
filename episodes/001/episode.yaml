@@ -52,6 +52,7 @@ klipit:
     instagram: null
     tiktok: null
     youtube_shorts: null
+  video_url: https://aikamatka.lavanti.fi/klipit/001/ai-kamatka-01-klippi-1-jos-tietokone-on-nappaimisto-tekoaly-voi.mp4
 - tiedosto: ai-kamatka-01-klippi-2-kymmenen-vuoden-koodarikokemus-viidessa.mp4
   otsikko: Kymmenen vuoden koodarikokemus viidessä minuutissa
   teksti: Lauri vertaa kymmenen vuoden ohjelmistokehittäjän uraansa siihen, että nyt kuka tahansa voi
@@ -63,6 +64,7 @@ klipit:
     instagram: null
     tiktok: null
     youtube_shorts: null
+  video_url: https://aikamatka.lavanti.fi/klipit/001/ai-kamatka-01-klippi-2-kymmenen-vuoden-koodarikokemus-viidessa.mp4
 - tiedosto: ai-kamatka-01-klippi-3-nykyinen-tekoaly-on-huonoin-mita-tulemme.mp4
   otsikko: Nykyinen tekoäly on huonoin, mitä tulemme näkemään
   teksti: Santeri muistuttaa, että oletukset siitä, mihin tekoäly ei pysty, vanhenevat nopeasti, koska
@@ -74,3 +76,4 @@ klipit:
     instagram: null
     tiktok: null
     youtube_shorts: null
+  video_url: https://aikamatka.lavanti.fi/klipit/001/ai-kamatka-01-klippi-3-nykyinen-tekoaly-on-huonoin-mita-tulemme.mp4

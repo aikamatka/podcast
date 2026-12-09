@@ -51,6 +51,7 @@ klipit:
     instagram: null
     tiktok: null
     youtube_shorts: null
+  video_url: https://aikamatka.lavanti.fi/klipit/002/ai-kamatka-02-klippi-1-voiko-tekoaly-paattaa-toimeentulotuesta.mp4
 - tiedosto: ai-kamatka-02-klippi-2-hallintoa-ei-automatisoida-ilman.mp4
   otsikko: Hallintoa ei automatisoida ilman yhteistä dataa
   teksti: Santeri Leinonen epäilee, että julkisen hallinnon automatisointi kompastuu ensin siihen, ettei
@@ -62,6 +63,7 @@ klipit:
     instagram: null
     tiktok: null
     youtube_shorts: null
+  video_url: https://aikamatka.lavanti.fi/klipit/002/ai-kamatka-02-klippi-2-hallintoa-ei-automatisoida-ilman.mp4
 - tiedosto: ai-kamatka-02-klippi-3-digipalveluissa-pitaa-tietaa-mista-etsia.mp4
   otsikko: Digipalveluissa pitää tietää, mistä etsiä
   teksti: Lauri Lavanti kuvaa, miten tekoäly voisi poistaa tarpeen tuntea oikeat valikot, lomakkeet ja
@@ -73,3 +75,4 @@ klipit:
     instagram: null
     tiktok: null
     youtube_shorts: null
+  video_url: https://aikamatka.lavanti.fi/klipit/002/ai-kamatka-02-klippi-3-digipalveluissa-pitaa-tietaa-mista-etsia.mp4

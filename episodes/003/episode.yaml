@@ -53,6 +53,7 @@ klipit:
     instagram: null
     tiktok: null
     youtube_shorts: null
+  video_url: https://aikamatka.lavanti.fi/klipit/003/ai-kamatka-03-klippi-1-miten-tekoalyn-etumatka-kasvattaa.mp4
 - tiedosto: ai-kamatka-03-klippi-2-huonompikin-kielimalli-riittaa-hyvalla.mp4
   otsikko: Huonompikin kielimalli riittää hyvällä arkkitehtuurilla
   teksti: Santeri Leinonen jakaa tekoälyn kolmeen tasoon ja perustelee, miksi arkkitehtuuri voi ratkaista
@@ -64,6 +65,7 @@ klipit:
     instagram: null
     tiktok: null
     youtube_shorts: null
+  video_url: https://aikamatka.lavanti.fi/klipit/003/ai-kamatka-03-klippi-2-huonompikin-kielimalli-riittaa-hyvalla.mp4
 - tiedosto: ai-kamatka-03-klippi-3-asml-on-euroopan-ainoa-vipuvarsi.mp4
   otsikko: ASML on Euroopan ainoa vipuvarsi tekoälykisassa
   teksti: Lauri Lavanti kertoo, miksi hollantilaisen ASML:n sirukoneet ovat Euroopan tärkein neuvotteluvaltti
@@ -75,3 +77,4 @@ klipit:
     instagram: null
     tiktok: null
     youtube_shorts: null
+  video_url: https://aikamatka.lavanti.fi/klipit/003/ai-kamatka-03-klippi-3-asml-on-euroopan-ainoa-vipuvarsi.mp4
