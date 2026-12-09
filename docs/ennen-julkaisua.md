@@ -76,8 +76,8 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 
 - [x] Klippien isännöinti Bufferia varten: R2-ämpäri `aikamatka-media` osoitteessa
       `https://aikamatka.lavanti.fi` (9.12.2026), ks. [julkaisu.md](julkaisu.md).
-- [ ] Klipit ladattu (`scripts/upload_clips.py N <klippikansio>`) ja `video_url`:t
-      kirjattu jaksoille 1–3. Klipit ovat julkisesti ladattavissa heti, kun osoitteet
+- [x] Klipit ladattu (`scripts/upload_clips.py N <klippikansio>`) ja `video_url`:t
+      kirjattu jaksoille 1–3 (9.12.2026). Klipit ovat julkisesti ladattavissa heti, kun osoitteet
       ovat repossa.
 - [ ] Jakson 1 video on 2,6 Gt. Se on YouTubeen ja Spotifyhin sopiva, mutta Bufferiin vain
       klipit (alle 1 Gt).
