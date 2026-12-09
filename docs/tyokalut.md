@@ -29,6 +29,7 @@ Polku annetaan komennolle argumenttina.
 | `python3 scripts/texts.py episode N` | tulostaa jakson N YouTube- ja RSS-kuvauksen |
 | `python3 scripts/render_assets.py` | renderöi avatarit, kansikuvan, bannerin ja OG-kuvan |
 | `python3 scripts/build_feed.py` | rakentaa `build/feed.xml`:n (vain oma isännöinti) |
+| `python3 scripts/upload_clips.py N <klippikansio>` | lataa jakson N klipit R2:een, kirjaa `video_url`:t ja tarkistaa ne (`--dry-run`, `--verify`) |
 | `python3 scripts/buffer_post.py create N --dry-run` | näyttää jakson N klippipostaukset |
 | `python3 scripts/buffer_post.py create N` | ajastaa ne Bufferiin, lukee takaisin ja kirjaa id:t |
 | `python3 scripts/youtube_upload.py N <video> --dry-run` | näyttää jakson N YouTube-latauksen; ilman lippua lataa, ajastaa ja kirjaa `youtube_id`:n (docs/youtube.md) |

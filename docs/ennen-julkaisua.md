@@ -51,8 +51,15 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       gh secret set BUFFER_API_KEY --org aikamatka --visibility all
       ```
 
-      Myöhemmin valinnan mukaan `BUZZSPROUT_API_TOKEN` (A) tai `R2_ACCESS_KEY_ID`,
-      `R2_SECRET_ACCESS_KEY` ja `R2_ACCOUNT_ID` (B).
+      Klippien R2-lataus (`scripts/upload_clips.py`) tarvitsee R2-avaimen, joka on rajattu
+      ämpäriin `aikamatka-media` (Object Read & Write, Cloudflaressa R2 → Manage API
+      tokens). Samat arvot menevät myös paikalliseen `.env`-tiedostoon:
+
+      ```bash
+      gh secret set R2_ACCOUNT_ID --org aikamatka --repos podcast
+      gh secret set R2_ACCESS_KEY_ID --org aikamatka --repos podcast
+      gh secret set R2_SECRET_ACCESS_KEY --org aikamatka --repos podcast
+      ```
 - [ ] YouTube-lataus rajapinnan kautta: Google Cloud -projekti, suostumusnäyttö tilaan
       "In production", `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` ja
       `YOUTUBE_REFRESH_TOKEN` sekä soittolistan id `podcast.yaml`:iin. Ohje: docs/youtube.md.
@@ -61,6 +68,11 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 
 ## Sisältö
 
+- [x] Klippien isännöinti Bufferia varten: R2-ämpäri `aikamatka-media` osoitteessa
+      `https://aikamatka.lavanti.fi` (9.12.2026), ks. [julkaisu.md](julkaisu.md).
+- [ ] Klipit ladattu (`scripts/upload_clips.py N <klippikansio>`) ja `video_url`:t
+      kirjattu jaksoille 1–3. Klipit ovat julkisesti ladattavissa heti, kun osoitteet
+      ovat repossa.
 - [ ] Jakson 1 video on 2,6 Gt. Se on YouTubeen ja Spotifyhin sopiva, mutta Bufferiin vain
       klipit (alle 1 Gt).
 - [ ] Pikkukuvat ovat 1280×720 (YouTube). Tarkista tekstin luettavuus mobiilikoossa.

@@ -127,8 +127,17 @@ jälkeen tulee yksi jakso kahden viikon välein.
   analytiikan mukaan, kun dataa kertyy.
 - Klipin kuvateksti, juontajien tägit ja ajastus menevät Bufferiin komennolla
   `scripts/buffer_post.py`. Instagramin collab-kutsu lisätään Bufferissa käsin.
+- Klippien videot ovat Cloudflare R2:ssa (ämpäri `aikamatka-media`, osoite
+  `https://aikamatka.lavanti.fi/klipit/NNN/<tiedosto>`, käytössä 9.12.2026 alkaen). Buffer
+  hakee videon suorasta osoitteesta, joka ei saa ohjata eteenpäin ja jossa tiedosto on alle
+  1 Gt. `scripts/upload_clips.py` lataa jakson klipit yksityisestä kansiosta, kirjaa
+  `klipit[].video_url`:n ja tarkistaa jokaisen osoitteen HEAD-pyynnöllä (200, video/mp4, ei
+  uudelleenohjausta, alle 1 Gt). Ilmaistaso (10 Gt, ilmainen siirto) riittää, sillä kolmen
+  jakson klipit vievät noin 450 Mt. Asetukset ovat `podcast.yaml` → `klippimedia`.
 
 ```bash
+python3 scripts/upload_clips.py 1 <klippikansio> --dry-run
+python3 scripts/upload_clips.py 1 <klippikansio>
 python3 scripts/schedule_clips.py launch 2027-01-05 1 2 3 --until 2027-01-19 --write
 python3 scripts/buffer_post.py create 1 --dry-run
 ```
