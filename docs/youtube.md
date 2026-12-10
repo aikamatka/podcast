@@ -17,7 +17,13 @@ Tämä ohje tehdään kerran. Avaimia ei liitetä chattiin eikä kirjoiteta täh
 ## 2. Suostumusnäyttö (OAuth consent screen)
 
 1. **Google Auth Platform → Branding**: sovelluksen nimi "AIkamatka julkaisu", tukiosoitteeksi
-   podcastin yhteinen sähköposti. Logoa ei tarvita.
+   podcastin yhteinen sähköposti. **Älä lataa logoa**: logo vaatii Googlen verifioinnin.
+   - Application home page: `https://aikamatka.github.io/podcast/`
+   - Application privacy policy link: `https://aikamatka.github.io/podcast/tietosuoja.html`
+     (`scripts/build_site.py` tekee sivun)
+   - Terms of Service: tyhjä.
+   - Authorised domains: `aikamatka.github.io`.
+   Ilman kotisivua ja tietosuojasivua sovellusta ei voi siirtää tilaan "In production".
 2. **Audience**: käyttäjätyyppi **External**.
 3. **Data Access → Add or remove scopes**: lisää `https://www.googleapis.com/auth/youtube`.
    Yksi scope riittää latauksiin, pikkukuviin ja soittolistaan.

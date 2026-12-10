@@ -120,6 +120,63 @@ def episode_html(show: dict, ep: dict) -> str:
     return "\n".join(parts)
 
 
+def privacy_html(show: dict) -> str:
+    """tietosuoja.html: the privacy policy the Google OAuth consent screen links to
+    (docs/youtube.md). Plain facts about the site and the hosts' own upload tool."""
+    k = show["kanavat"]
+    gh = k["github"]["url"]
+    contact = f'<a href="{E(gh)}/issues">GitHub-repon issueina</a>' if gh else "GitHubissa"
+    return f"""<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tietosuoja – {E(show['nimi'])}</title>
+<link rel="icon" href="avatar.png">
+<style>{CSS}</style>
+</head>
+<body>
+<main class="wrap">
+<section style="border:0">
+<p><a href="./">← {E(show['nimi'])}</a></p>
+<h2>Tietosuoja</h2>
+<p>Päivitetty 10.12.2026.</p>
+<h3>Tämä sivusto</h3>
+<p>Sivusto ei käytä evästeitä, analytiikkaa eikä lomakkeita, eikä se kerää tietoja kävijöistä.
+Sivua isännöi GitHub Pages, joka voi kirjata palvelimen lokeihin teknisiä tietoja, kuten
+IP-osoitteen (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHubin tietosuojaseloste</a>).
+Jaksojen YouTube- ja Spotify-soittimet ladataan näiden palveluiden omilta palvelimilta, ja
+niihin sovelletaan YouTuben ja Spotifyn omia tietosuojakäytäntöjä.</p>
+<h3>Julkaisutyökalu "AIkamatka julkaisu"</h3>
+<p>AIkamatkan juontajat käyttävät omaa julkaisutyökaluaan, joka lataa podcastin jaksot
+YouTube Data API:n kautta podcastin omalle YouTube-kanavalle {E(k['youtube']['kahva'] or '')}.
+Työkalua käyttävät vain podcastin juontajat, eikä se ole muiden käytettävissä.</p>
+<ul>
+<li>Työkalu käyttää Google-tiliin annettua lupaa vain podcastin omien videoiden lataamiseen,
+ajastamiseen, pikkukuvan asettamiseen ja podcast-soittolistaan lisäämiseen.</li>
+<li>Se ei lue, tallenna eikä jaa muiden käyttäjien tietoja, katselijatietoja tai
+kommentteja.</li>
+<li>Kirjautumistunnus säilytetään vain juontajien omalla koneella ja salattuna GitHub
+Secretsissä. Sitä ei luovuteta kolmansille osapuolille.</li>
+<li>Luvan voi perua milloin tahansa osoitteessa
+<a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+</ul>
+<p>Työkalun käyttö Googlen rajapintojen kautta noudattaa
+<a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>
+-ehtoja, myös Limited Use -vaatimuksia, sekä
+<a href="https://www.youtube.com/t/terms">YouTuben käyttöehtoja</a>.</p>
+<p lang="en"><em>In English:</em> this site sets no cookies and collects no visitor data. The
+"AIkamatka julkaisu" app is used only by the podcast's hosts to upload their own episodes to
+their own YouTube channel; it does not access, store or share any other user's data.</p>
+<h3>Yhteydenotot</h3>
+<p>Kysymykset ja pyynnöt {contact}.</p>
+</section>
+</main>
+</body>
+</html>
+"""
+
+
 def main(argv: list[str]) -> int:
     today = date.fromisoformat(argv[argv.index("--today") + 1]) if "--today" in argv else date.today()
     show, eps = load()
@@ -184,6 +241,7 @@ def main(argv: list[str]) -> int:
 Tekstit ja kuvat <a href="https://creativecommons.org/licenses/by/4.0/deed.fi">CC BY 4.0</a> AIkamatka / Santeri Leinonen ja Lauri Lavanti.
 {E(" ".join(show['tunnusmusiikki']['kredit'].split()))}
 Sivun lähdekoodi: {f'<a href="{E(k["github"]["url"])}">GitHub</a>' if k["github"]["url"] else 'GitHub'}.
+<a href="tietosuoja.html">Tietosuoja</a>.
 </div></footer>
 </body>
 </html>
@@ -192,6 +250,7 @@ Sivun lähdekoodi: {f'<a href="{E(k["github"]["url"])}">GitHub</a>' if k["github
         shutil.rmtree(OUT)
     (OUT / "fonts").mkdir(parents=True)
     (OUT / "index.html").write_text(page, encoding="utf-8")
+    (OUT / "tietosuoja.html").write_text(privacy_html(show), encoding="utf-8")
     shutil.copy(ROOT / "assets" / "avatar.png", OUT / "avatar.png")
     shutil.copy(ROOT / "assets" / "yleiskuva-1200x630.png", OUT / "yleiskuva.png")
     for f in FONTS.glob("RedHatDisplay-*.ttf"):
