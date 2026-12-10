@@ -31,9 +31,9 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       (8.12.2026). Kuvauksen kaksi kirjoitusvirhettä korjataan käsin.
 - [ ] YouTube: kanavan oletusasetukset: kieli suomi, kategoria Tiede ja tekniikka, "ei
       lapsille suunnattu".
-- [ ] YouTube: luo soittolista "AIkamatka – kaikki jaksot" ja merkitse se podcastiksi
-      (YouTube Studio → Sisältö → Podcastit).
-- [ ] YouTube: puhelinvahvistus, jotta pidempien videoiden ja omien pikkukuvien lataus toimii.
+- [x] YouTube: podcast-soittolista "AIkamatka" luotu (10.12.2026, YouTube Studio → Luo →
+      Uusi podcast), id `podcast.yaml` → `kanavat.youtube.soittolista`.
+- [x] YouTube: puhelinvahvistus tehty (rajapinta: pitkät videot sallittu, 10.12.2026).
 - [x] Instagram- ja TikTok-biot ovat livenä (8.12.2026, `instagram_bio`, `tiktok_bio`).
 - [ ] Instagram @aikamatkapodcast: ammattilaistili (Creator) ja bion linkki sivustolle
       <https://aikamatka.github.io/podcast/>.
@@ -73,9 +73,10 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       gh secret set R2_ACCESS_KEY_ID --org aikamatka --repos podcast
       gh secret set R2_SECRET_ACCESS_KEY --org aikamatka --repos podcast
       ```
-- [ ] YouTube-lataus rajapinnan kautta: Google Cloud -projekti, suostumusnäyttö tilaan
+- [x] YouTube-lataus rajapinnan kautta (10.12.2026): Google Cloud -projekti, suostumusnäyttö
       "In production", `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` ja
-      `YOUTUBE_REFRESH_TOKEN` sekä soittolistan id `podcast.yaml`:iin. Ohje: docs/youtube.md.
+      `YOUTUBE_REFRESH_TOKEN` organisaation salaisuuksina ja paikallisessa `.env`:ssä,
+      soittolistan id `podcast.yaml`:ssa. Ohje: docs/youtube.md.
 - [x] RSS.com:n syöte on livenä (`podcast.yaml` → `kanavat.rss`), jaksoja ei vielä ole.
 - [ ] Kun ensimmäinen jakso on RSS.com:ssa: Spotify for Creators: ohjelman omistuksen vahvistus RSS:n kautta. Apple Podcasts
       Connect: syötteen lisäys. Lisäksi Amazon Music, Podimo, Pocket Casts ja Podcast Index.

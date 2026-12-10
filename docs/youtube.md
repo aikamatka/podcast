@@ -78,7 +78,8 @@ gh secret list --org aikamatka
 python3 scripts/youtube_upload.py playlists
 ```
 
-Kopioi soittolistan "AIkamatka – kaikki jaksot" id (alkaa `PL`) kohtaan `podcast.yaml` →
+Podcast-soittolista luodaan YouTube Studiossa (Luo → Uusi podcast, nimi "AIkamatka").
+Kopioi sen id (alkaa `PL`) kohtaan `podcast.yaml` →
 `kanavat.youtube.soittolista`. Id ei ole salaisuus. Jos komento toimii, tunnukset ovat
 kunnossa.
 
