@@ -1,7 +1,31 @@
-# Tunnusmusiikki: ehdokkaat odottavat valintaa
+# Tunnusmusiikki
 
-Nykyinen väliaikainen tunnari on "Stagepop" (kjartan_abel, Freesound, CC BY 4.0). Sitä ei ole
-hyväksytty. Toiveena on futuristinen mutta iskevä tunnari, jossa on selvä koukku heti alussa
+## Päätös (11.12.2026)
+
+Tunnari on **[Background Music](https://pixabay.com/music/synthwave-background-music-618629/)**
+(JonasBlakewood, Pixabay, 1:00, 108 BPM). Se on 80-luvun retrosynthwavea, jossa on
+selvä rumpujen sisääntulo ja oma loppuisku. Lauri valitsi sen viidestä renderöidystä
+intron versiosta, ja version A2 hän lähetti Santerille.
+
+- **Lisenssi:** [Pixabay Content License](https://pixabay.com/service/license-summary/).
+  Se sallii muokkauksen ja kaupallisen käytön, eikä kreditiä vaadita. Annamme kreditin
+  silti, ks. `podcast.yaml` → `tunnusmusiikki`. Kappaletta ei saa jakaa sellaisenaan.
+- **Content ID:** kappalesivulla ei ollut "Content ID Registered" -merkintää 10.12. eikä
+  11.12.2026. Tarkista sivu, jos YouTube merkitsee jaksoon vaatimuksen.
+- **Leikkaus (versio A2)** tehdään Video-editorin `theme_track`-vaiheessa. Tempo on 108 BPM ja
+  ensimmäinen isku kohdassa 0,054 s, joten yksi tahti kestää noin 2,22 s.
+  - Koukku: tahdit 3,5–6 eli kahden iskun kohotahti rumpujen sisääntuloon, ilman
+    häivytystä. Koukun viimeisen 0,6 s aikana musiikki laskee pehmeästi puheen alle.
+  - Puheen alla: tahdit 6–10 silmukkana, jolloin musiikki jatkuu koukusta katkeamatta.
+  - Loppu: tahdit 25–27 eli kappaleen oma loppuisku.
+  - Tasot: `hook_gain` 0.45, `bed_gain` 0.07, `end_gain` 0.4.
+- Jaksot 1–3 on renderöity Stagepopilla, joten ne pitää renderöidä uudelleen.
+
+Alla on alkuperäinen ehdokaslista ja tausta valinnalle.
+
+## Ehdokkaat (tutkittu 7.12.2026)
+
+Väliaikainen tunnari oli "Stagepop" (kjartan_abel, Freesound, CC BY 4.0). Toiveena on futuristinen mutta iskevä tunnari, jossa on selvä koukku heti alussa
 ja siisti loppu tai häivytys, jotta siirtymät jaksoon ja jaksosta ovat sulavat.
 
 **Lisenssisääntö:** käy vain CC0, CC BY tai lisenssi, joka sallii muokkauksen, kaupallisen
@@ -39,13 +63,11 @@ Kaksi vahvaa Pixabayn synthwave-introa jätettiin pois, koska niiden sivuilla lu
 
 Muiden ehdokkaiden kreditit noudattavat samaa mallia.
 
-## Näin valinta tehdään
+## Jos tunnari vaihtuu myöhemmin
 
-1. Kuuntele kärkiviisikko sivuilta ja valitse 1–2 ehdokasta.
-2. Kerro valinta. Vasta sen jälkeen tiedosto ladataan alkuperäiseltä sivulta, ja
-   Video-editorin `theme`-vaihe tekee tunnarin: noin 12–15 s koukku, jakson alussa 1,5 s
-   häivytys puheen alle ja lopussa 2 s häivytys.
-3. Kirjaa valinta `podcast.yaml` → `tunnusmusiikki` (`hyvaksytty: true`, uusi `kredit`) ja
-   aja `python3 scripts/texts.py render`.
-4. Jaksot 1–3 on jo renderöity Stagepopilla. Jos tunnari vaihtuu ennen julkaisua, ne
-   renderöidään uudelleen samalla komennolla, ja kuvauksen kredit päivittyy samalla.
+1. Tarkista uuden kappaleen lisenssi ja Content ID -merkintä sen omalta sivulta.
+2. Lataa tiedosto alkuperäiseltä sivulta yksityiseen työkansioon, ei tähän repoon.
+3. Leikkaa osat Video-editorin `theme_track`-vaiheella ja renderöi intro kokeiluksi.
+4. Kun valinta on hyväksytty, päivitä `podcast.yaml` → `tunnusmusiikki` ja tämä tiedosto,
+   ja aja `python3 scripts/texts.py check` ja `render`.
+5. Renderöi julkaisemattomat jaksot uudelleen.

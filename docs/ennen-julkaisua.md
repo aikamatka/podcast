@@ -9,8 +9,9 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       hylkää muodon "AI-kamatka". Puhuttu intro voi jäädä ennalleen, koska nimi äännetään
       samoin.
 - [x] **P** Isännöinti: **RSS.com, ilmainen taso** (päätetty 8.12.2026), ks. [julkaisu.md](julkaisu.md).
-- [ ] **P** Tunnusmusiikki, ks. [tunnusmusiikki.md](tunnusmusiikki.md). Jos tunnari vaihtuu,
-      jaksot 1–3 renderöidään uudelleen.
+- [x] **P** Tunnusmusiikki (päätetty 11.12.2026): **"Background Music", JonasBlakewood
+      (Pixabay)**, ks. [tunnusmusiikki.md](tunnusmusiikki.md). Jaksot 1–3 pitää vielä
+      renderöidä uudelleen uudella tunnarilla.
 - [x] **P** Julkaisutahti (päätetty 8.12.2026): **jaksot 1–3 kaikki kerralla tammikuun 2027
       alussa**, sen jälkeen yksi uusi jakso kahden viikon välein. Jaksojen 1–3 yhdeksän
       klippiä jaetaan ensimmäisille viikoille, jotta somessa on jatkuvasti sisältöä ennen

@@ -154,12 +154,12 @@ some:
       tiktok: null
       youtube: null     # Shorts
 
-# Theme music credit, appended to every episode description. Not approved yet:
+# Theme music credit, appended to every episode description. Approved 2026-12-11:
 # see docs/tunnusmusiikki.md. Change this only together with the audio itself.
+# The Pixabay Content License does not require a credit; we give one anyway.
 tunnusmusiikki:
-  hyvaksytty: false
+  hyvaksytty: true
   kredit: >-
-    Tunnusmusiikki: "Stagepop" - kjartan_abel
-    (https://freesound.org/people/kjartan_abel/sounds/610677/), lisenssi CC BY 4.0
-    (https://creativecommons.org/licenses/by/4.0/). Lyhennetty ja editoitu. Haettu
-    Openversesta (openverse.org).
+    Tunnusmusiikki: "Background Music" - JonasBlakewood
+    (https://pixabay.com/music/synthwave-background-music-618629/), Pixabay Content
+    License (https://pixabay.com/service/license-summary/). Lyhennetty ja editoitu.

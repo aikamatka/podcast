@@ -23,5 +23,5 @@ Luvut:
 
 Keskustelemassa: Santeri Leinonen (https://www.youtube.com/@santeri.p.leinonen) ja Lauri Lavanti (https://www.youtube.com/@laurilavanti).
 
-Tunnusmusiikki: "Stagepop" - kjartan_abel (https://freesound.org/people/kjartan_abel/sounds/610677/), lisenssi CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Lyhennetty ja editoitu. Haettu Openversesta (openverse.org).
+Tunnusmusiikki: "Background Music" - JonasBlakewood (https://pixabay.com/music/synthwave-background-music-618629/), Pixabay Content License (https://pixabay.com/service/license-summary/). Lyhennetty ja editoitu.
 ```
