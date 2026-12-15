@@ -19,7 +19,12 @@ intron versiosta, ja version A2 hän lähetti Santerille.
   - Puheen alla: tahdit 6–10 silmukkana, jolloin musiikki jatkuu koukusta katkeamatta.
   - Loppu: tahdit 25–27 eli kappaleen oma loppuisku.
   - Tasot: `hook_gain` 0.45, `bed_gain` 0.07, `end_gain` 0.4.
-- Jaksot 1–3 on renderöity Stagepopilla, joten ne pitää renderöidä uudelleen.
+- **Siirtymät (hyväksytty 15.12.2026):** introon ja outroon mennessä koukkua edeltävä tahti
+  (tahdit 2,5–3,5) nousee hiljaisuudesta viimeisten sanojen alle 2 sekunnissa (`lead_in` 2.0),
+  ja musiikki jatkuu siitä suoraan koukkuun. Jakson äänenvoimakkuus normalisoidaan pelkästä
+  puheesta, ja musiikki lisätään sen jälkeen miksauksen tasolla. Aiemmin normalisointi nosti
+  koukun puhetta kovemmaksi, ja siirtymät tuntuivat rajuilta.
+- Jaksot 1–3 renderöidään uudelleen, kun äänenlaadun korjaus on valmis.
 
 Alla on alkuperäinen ehdokaslista ja tausta valinnalle.
 
