@@ -24,7 +24,8 @@ intron versiosta, ja version A2 hän lähetti Santerille.
   ja musiikki jatkuu siitä suoraan koukkuun. Jakson äänenvoimakkuus normalisoidaan pelkästä
   puheesta, ja musiikki lisätään sen jälkeen miksauksen tasolla. Aiemmin normalisointi nosti
   koukun puhetta kovemmaksi, ja siirtymät tuntuivat rajuilta.
-- Jaksot 1–3 renderöidään uudelleen, kun äänenlaadun korjaus on valmis.
+- Jaksot 1–3 on renderöity uudelleen 16.12.2026 uudella tunnarilla ja korjatulla äänellä.
+  Ne kopioidaan jaettuun kansioon, kun juontajat ovat kuunnelleet ne.
 
 Alla on alkuperäinen ehdokaslista ja tausta valinnalle.
 
