@@ -16,7 +16,9 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       alussa**, sen jälkeen yksi uusi jakso kahden viikon välein. Jaksojen 1–3 yhdeksän
       klippiä jaetaan ensimmäisille viikoille, jotta somessa on jatkuvasti sisältöä ennen
       jaksoa 4.
-- [ ] **P** Tarkka julkaisupäivä tammikuun alussa.
+- [x] **P** Tarkka julkaisupäivä: **tiistai 12.1.2027 klo 7.00**, ensimmäinen tiistai
+      loppiaisen jälkeen. Klipit 13.–25.1., jakso 4 26.1.2027 (ajastettu 16.12.2026,
+      `schedule_clips.py launch 2027-01-12 1 2 3 --until 2027-01-26`).
 - [x] **P** Sisällön lisenssi (päätetty 8.12.2026): koodi MIT (`LICENSE`), tekstit ja kuvat
       CC BY 4.0 (`LICENSE-CONTENT`).
 - [ ] **P** Molempien juontajien hyväksyntä jaksojen 1–3 lopullisille versioille ja
@@ -24,20 +26,25 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 
 ## Tilit ja asetukset
 
-- [ ] Podcastille yhteinen sähköposti, esim. alias, jota molemmat lukevat. Sitä tarvitaan
-      RSS-syötteen omistajaosoitteeksi, joka on julkinen, sekä tilien palautukseen.
+- [x] Podcastille yhteinen sähköposti, jota molemmat lukevat (16.12.2026). Sitä
+      tarvitaan RSS-syötteen omistajaosoitteeksi, joka on julkinen, sekä tilien palautukseen.
+      Vaihda se RSS.com:n omistajaosoitteeksi ennen kuin syöte lisätään Spotifyyn ja Applelle.
 - [ ] Kaksivaiheinen tunnistautuminen kaikilla tileillä (YouTube, Instagram, TikTok,
       Buffer, GitHub-organisaatio). Toinen omistaja varalle jokaiseen, jos alusta sen sallii.
 - [x] YouTube: kanavan banneri, kuvaus (`youtube_kanava`) ja kahva @aikamatka ovat livenä
       (8.12.2026). Kuvauksen kaksi kirjoitusvirhettä korjataan käsin.
 - [ ] YouTube: kanavan oletusasetukset: kieli suomi, kategoria Tiede ja tekniikka, "ei
-      lapsille suunnattu".
+      lapsille suunnattu". Rajapinnan mukaan (16.12.2026) kanavan kieli ja maa ovat
+      asettamatta. Yleisöasetus ja latausten oletukset näkyvät vain Studiossa. Jaksojen
+      lataus asettaa nämä jokaiselle videolle itse, mutta Bufferin Shorts-klipit nojaavat
+      kanavan oletuksiin.
 - [x] YouTube: podcast-soittolista "AIkamatka" luotu (10.12.2026, YouTube Studio → Luo →
       Uusi podcast), id `podcast.yaml` → `kanavat.youtube.soittolista`.
 - [x] YouTube: puhelinvahvistus tehty (rajapinta: pitkät videot sallittu, 10.12.2026).
 - [x] Instagram- ja TikTok-biot ovat livenä (8.12.2026, `instagram_bio`, `tiktok_bio`).
 - [ ] Instagram @aikamatkapodcast: ammattilaistili (Creator) ja bion linkki sivustolle
-      <https://aikamatka.github.io/podcast/>.
+      <https://aikamatka.github.io/podcast/>. Bion linkki osoittaa 16.12.2026 vielä
+      YouTube-kanavaan.
 - [ ] LinkedIn-sivu AIkamatka (linkedin.com/company/setup/new, tyyppi "Yritys", toimiala
       Online Audio and Video Media, koko 0–1, verkkosivusto
       <https://aikamatka.github.io/podcast/>). Logo `assets/avatar.png`, kansikuva
