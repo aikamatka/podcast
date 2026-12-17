@@ -1,6 +1,6 @@
 numero: 1
 otsikko: Miksi tekoäly on iso juttu?
-julkaistu: null
+julkaistu: '2027-01-12'
 kuvaus: AIkamatkan ensimmäisessä jaksossa turvallisuuspolitiikan asiantuntija Santeri Leinonen ja ohjelmistokehittäjä
   Lauri Lavanti kertovat, miten he törmäsivät tekoälyyn ja milloin se alkoi tuntua oikeasti isolta asialta.
   Jaksossa avataan, miksi kielimalli on pohjimmiltaan kehittynyt arvauskone ja miksi se silti pystyy käyttämään
@@ -53,6 +53,7 @@ klipit:
     tiktok: null
     youtube_shorts: null
   video_url: https://aikamatka.lavanti.fi/klipit/001/ai-kamatka-01-klippi-1-jos-tietokone-on-nappaimisto-tekoaly-voi.mp4
+  ajastus: '2027-01-13'
 - tiedosto: ai-kamatka-01-klippi-2-kymmenen-vuoden-koodarikokemus-viidessa.mp4
   otsikko: Kymmenen vuoden koodarikokemus viidessä minuutissa
   teksti: Lauri vertaa kymmenen vuoden ohjelmistokehittäjän uraansa siihen, että nyt kuka tahansa voi
@@ -65,6 +66,7 @@ klipit:
     tiktok: null
     youtube_shorts: null
   video_url: https://aikamatka.lavanti.fi/klipit/001/ai-kamatka-01-klippi-2-kymmenen-vuoden-koodarikokemus-viidessa.mp4
+  ajastus: '2027-01-17'
 - tiedosto: ai-kamatka-01-klippi-3-nykyinen-tekoaly-on-huonoin-mita-tulemme.mp4
   otsikko: Nykyinen tekoäly on huonoin, mitä tulemme näkemään
   teksti: Santeri muistuttaa, että oletukset siitä, mihin tekoäly ei pysty, vanhenevat nopeasti, koska
@@ -77,3 +79,4 @@ klipit:
     tiktok: null
     youtube_shorts: null
   video_url: https://aikamatka.lavanti.fi/klipit/001/ai-kamatka-01-klippi-3-nykyinen-tekoaly-on-huonoin-mita-tulemme.mp4
+  ajastus: '2027-01-22'

@@ -1,6 +1,6 @@
 numero: 3
 otsikko: Digitaalinen itsenäisyys ja USA:n tekoälyrajoitukset
-julkaistu: null
+julkaistu: '2027-01-12'
 kuvaus: AIkamatkan kolmannessa jaksossa Santeri Leinonen ja Lauri Lavanti keskustelevat itsenäisyydestä
   ja digitaalisesta itsenäisyydestä. Lähtökohtana on uutinen siitä, että Yhdysvallat on rajoittanut Anthropicin
   ja OpenAI:n uusimpien tekoälymallien saatavuutta maan ulkopuolella. Lauri kertoo digitaalista itsenäisyyttä
@@ -54,6 +54,7 @@ klipit:
     tiktok: null
     youtube_shorts: null
   video_url: https://aikamatka.lavanti.fi/klipit/003/ai-kamatka-03-klippi-1-miten-tekoalyn-etumatka-kasvattaa.mp4
+  ajastus: '2027-01-15'
 - tiedosto: ai-kamatka-03-klippi-2-huonompikin-kielimalli-riittaa-hyvalla.mp4
   otsikko: Huonompikin kielimalli riittää hyvällä arkkitehtuurilla
   teksti: Santeri Leinonen jakaa tekoälyn kolmeen tasoon ja perustelee, miksi arkkitehtuuri voi ratkaista
@@ -66,6 +67,7 @@ klipit:
     tiktok: null
     youtube_shorts: null
   video_url: https://aikamatka.lavanti.fi/klipit/003/ai-kamatka-03-klippi-2-huonompikin-kielimalli-riittaa-hyvalla.mp4
+  ajastus: '2027-01-20'
 - tiedosto: ai-kamatka-03-klippi-3-asml-on-euroopan-ainoa-vipuvarsi.mp4
   otsikko: ASML on Euroopan ainoa vipuvarsi tekoälykisassa
   teksti: Lauri Lavanti kertoo, miksi hollantilaisen ASML:n sirukoneet ovat Euroopan tärkein neuvotteluvaltti
@@ -78,3 +80,4 @@ klipit:
     tiktok: null
     youtube_shorts: null
   video_url: https://aikamatka.lavanti.fi/klipit/003/ai-kamatka-03-klippi-3-asml-on-euroopan-ainoa-vipuvarsi.mp4
+  ajastus: '2027-01-25'

@@ -1,6 +1,6 @@
 numero: 2
 otsikko: 'Tekoäly ja osallisuus: helpottaako agentti asiointia?'
-julkaistu: null
+julkaistu: '2027-01-12'
 kuvaus: AIkamatkan toisessa jaksossa Santeri Leinonen ja Lauri Lavanti keskustelevat tekoälystä ja osallisuudesta.
   Lähtökohtana on valtiovarainministeriön johtavan viranhaltijan arvio, jonka mukaan tekoäly voisi tuoda
   julkiselle sektorille 20 prosenttia lisää tuottavuutta. Jaksossa käydään läpi deterministisen ja todennäköisyyksiin
@@ -52,6 +52,7 @@ klipit:
     tiktok: null
     youtube_shorts: null
   video_url: https://aikamatka.lavanti.fi/klipit/002/ai-kamatka-02-klippi-1-voiko-tekoaly-paattaa-toimeentulotuesta.mp4
+  ajastus: '2027-01-14'
 - tiedosto: ai-kamatka-02-klippi-2-hallintoa-ei-automatisoida-ilman.mp4
   otsikko: Hallintoa ei automatisoida ilman yhteistä dataa
   teksti: Santeri Leinonen epäilee, että julkisen hallinnon automatisointi kompastuu ensin siihen, ettei
@@ -64,6 +65,7 @@ klipit:
     tiktok: null
     youtube_shorts: null
   video_url: https://aikamatka.lavanti.fi/klipit/002/ai-kamatka-02-klippi-2-hallintoa-ei-automatisoida-ilman.mp4
+  ajastus: '2027-01-19'
 - tiedosto: ai-kamatka-02-klippi-3-digipalveluissa-pitaa-tietaa-mista-etsia.mp4
   otsikko: Digipalveluissa pitää tietää, mistä etsiä
   teksti: Lauri Lavanti kuvaa, miten tekoäly voisi poistaa tarpeen tuntea oikeat valikot, lomakkeet ja
@@ -76,3 +78,4 @@ klipit:
     tiktok: null
     youtube_shorts: null
   video_url: https://aikamatka.lavanti.fi/klipit/002/ai-kamatka-02-klippi-3-digipalveluissa-pitaa-tietaa-mista-etsia.mp4
+  ajastus: '2027-01-24'
