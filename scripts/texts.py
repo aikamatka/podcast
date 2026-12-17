@@ -129,8 +129,9 @@ def check(show: dict, eps: list[dict]) -> tuple[list[str], list[str]]:
             a, b = (f"@{h.get(service)}" for h in show["tilit"][:2])
             if a in text and b in text and text.index(a) > text.index(b):
                 errors.append(f"{key}: {service} handles out of screen order (Santeri first)")
-        for h in show["juontajat"]:
-            # a host named with a title must use the canonical title
+        for h in show["juontajat"] if not key.endswith("_avainsanat") else []:
+            # a host named with a title must use the canonical title (keyword lists are
+            # comma-separated, so a comma after a name there is no title)
             m = re.search(re.escape(h["nimi"]) + r",\s*([^.,]+)", text)
             if m and not h["titteli"].startswith(m.group(1).strip().split(" sekä")[0]):
                 errors.append(f"{key}: {h['nimi']} titled {m.group(1)!r}, canonical {h['titteli']!r}")

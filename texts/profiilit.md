@@ -36,6 +36,12 @@ Kuka hallitsee tekoälyä ja mitä se merkitsee Suomen turvallisuudelle? Santeri
 Jokainen jakso julkaistaan kokonaisena videona tällä kanavalla ja ääniversiona podcast-sovelluksissa. Lyhyet klipit ovat Shortseissa, Instagramissa ja TikTokissa tunnuksella @aikamatkapodcast.
 ```
 
+## youtube_avainsanat (244/500 merkkiä)
+
+```text
+AIkamatka, podcast, tekoäly, AI, tekoäly Suomessa, yhteiskunta, teknologia, turvallisuuspolitiikka, digitaalinen itsenäisyys, kielimallit, tekoälyagentit, julkinen sektori, digitalisaatio, Santeri Leinonen, Lauri Lavanti, suomenkielinen podcast
+```
+
 ## linkedin_iskulause (55/120 merkkiä)
 
 ```text
