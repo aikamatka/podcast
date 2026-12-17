@@ -33,10 +33,10 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       Buffer, GitHub-organisaatio). Toinen omistaja varalle jokaiseen, jos alusta sen sallii.
 - [x] YouTube: kanavan banneri, kuvaus (`youtube_kanava`) ja kahva @aikamatka ovat livenä
       (8.12.2026). Kuvauksen kaksi kirjoitusvirhettä korjataan käsin.
-- [ ] YouTube: kanavan oletusasetukset: kieli suomi, kategoria Tiede ja tekniikka, "ei
-      lapsille suunnattu", maa Suomi (asetettu Studiossa 17.12.2026). Jaksojen lataus
-      asettaa nämä jokaiselle videolle itse, mutta Bufferin Shorts-klipit nojaavat kanavan
-      oletuksiin. Kanavan avainsanat puuttuvat vielä.
+- [x] YouTube: kanavan oletusasetukset: kieli suomi, kategoria Tiede ja tekniikka, "ei
+      lapsille suunnattu", maa Suomi ja avainsanat (`youtube_avainsanat`), asetettu
+      Studiossa 17.12.2026. Jaksojen lataus asettaa nämä jokaiselle videolle itse, mutta
+      Bufferin Shorts-klipit nojaavat kanavan oletuksiin.
 - [x] YouTube: podcast-soittolista "AIkamatka" luotu (10.12.2026, YouTube Studio → Luo →
       Uusi podcast), id `podcast.yaml` → `kanavat.youtube.soittolista`.
 - [x] YouTube: puhelinvahvistus tehty (rajapinta: pitkät videot sallittu, 10.12.2026).
