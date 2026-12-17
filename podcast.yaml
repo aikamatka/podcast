@@ -148,11 +148,11 @@ some:
     ei_paivina: [5]             # Saturday
   # Buffer ids are not secrets (the API key is): fill them from `buffer_post.py channels`.
   buffer:
-    organization_id: null
+    organization_id: 6b162b5908247dae688467a1
     channels:
-      instagram: null   # Reels, shared to feed
-      tiktok: null
-      youtube: null     # Shorts
+      instagram: 6b1675925ead0a865d41dfba   # Reels, shared to feed
+      tiktok: 6b1650b85ead0a865d405181
+      youtube: 6b162b965ead0a865d3e0246     # Shorts
 
 # Theme music credit, appended to every episode description. Approved 2026-12-11:
 # see docs/tunnusmusiikki.md. Change this only together with the audio itself.

@@ -34,17 +34,15 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 - [x] YouTube: kanavan banneri, kuvaus (`youtube_kanava`) ja kahva @aikamatka ovat livenä
       (8.12.2026). Kuvauksen kaksi kirjoitusvirhettä korjataan käsin.
 - [ ] YouTube: kanavan oletusasetukset: kieli suomi, kategoria Tiede ja tekniikka, "ei
-      lapsille suunnattu". Rajapinnan mukaan (16.12.2026) kanavan kieli ja maa ovat
-      asettamatta. Yleisöasetus ja latausten oletukset näkyvät vain Studiossa. Jaksojen
-      lataus asettaa nämä jokaiselle videolle itse, mutta Bufferin Shorts-klipit nojaavat
-      kanavan oletuksiin.
+      lapsille suunnattu", maa Suomi (asetettu Studiossa 17.12.2026). Jaksojen lataus
+      asettaa nämä jokaiselle videolle itse, mutta Bufferin Shorts-klipit nojaavat kanavan
+      oletuksiin. Kanavan avainsanat puuttuvat vielä.
 - [x] YouTube: podcast-soittolista "AIkamatka" luotu (10.12.2026, YouTube Studio → Luo →
       Uusi podcast), id `podcast.yaml` → `kanavat.youtube.soittolista`.
 - [x] YouTube: puhelinvahvistus tehty (rajapinta: pitkät videot sallittu, 10.12.2026).
 - [x] Instagram- ja TikTok-biot ovat livenä (8.12.2026, `instagram_bio`, `tiktok_bio`).
-- [ ] Instagram @aikamatkapodcast: ammattilaistili (Creator) ja bion linkki sivustolle
-      <https://aikamatka.github.io/podcast/>. Bion linkki osoittaa 16.12.2026 vielä
-      YouTube-kanavaan.
+- [x] Instagram @aikamatkapodcast: ammattilaistili (Buffer hyväksyi tilin) ja bion linkki
+      sivustolle <https://aikamatka.github.io/podcast/> (17.12.2026).
 - [ ] LinkedIn-sivu AIkamatka (linkedin.com/company/setup/new, tyyppi "Yritys", toimiala
       Online Audio and Video Media, koko 0–1, verkkosivusto
       <https://aikamatka.github.io/podcast/>). Logo `assets/avatar.png`, kansikuva
@@ -59,8 +57,8 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       collab-kutsut molemmille juontajille lisätään Bufferissa käsin ennen julkaisua, koska
       Bufferin rajapinnassa ei ole niille kenttää. `buffer_post.py` tulostaa listan.
       Juontajien pitää hyväksyä kutsu, jotta postaus näkyy myös heidän profiilissaan.
-- [ ] Buffer: liitä Instagram, TikTok ja YouTube podcastin Buffer-organisaatioon. Aja
-      `python3 scripts/buffer_post.py channels` ja kirjaa id:t `podcast.yaml`:iin.
+- [x] Buffer: Instagram, TikTok ja YouTube liitetty podcastin Buffer-organisaatioon, id:t
+      `podcast.yaml` → `some.buffer` (17.12.2026).
 - [x] `BUFFER_API_KEY` on asetettu (9.12.2026) organisaation salaisuudeksi. Arvoja ei
       liitetä chattiin. Oikea ajo `buffer.yml`:llä odottaa `buffer`-ympäristössä sen
       juontajan hyväksyntää, joka ei käynnistänyt ajoa (AGENTS.md sääntö 4). Kun
