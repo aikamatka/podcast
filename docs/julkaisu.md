@@ -138,6 +138,20 @@ jälkeen tulee yksi jakso kahden viikon välein.
 | RSS.com | mp3, sama kuvaus, julkaisuaika | käsin (ilmaistasolla ei rajapintaa) |
 | Spotify, Apple Podcasts, Amazon Music, Podimo, Pocket Casts, Overcast, Podcast Index | hakevat jakson RSS.com:n syötteestä itse | automaattinen sen jälkeen, kun syöte on lisätty kerran |
 | Spotify-video (valinnainen) | jakson äänen korvaaminen videolla Spotify for Creatorsissa | käsin, noin 2 min |
+| YouTube-yhteistyö | molempien juontajien kanavat kanssatekijöiksi videoon | käsin Studiossa, ks. alla |
+
+**YouTube-yhteistyö (Collaborations).** Videoon voi kutsua enintään viisi kanavaa
+kanssatekijöiksi. Kun kutsu on hyväksytty, video näkyy myös juontajien kanavilla, ja
+katsojat näkevät jokaisen kanavan nimen ja tilauspainikkeen. Tulot menevät kanavalle, jolla
+video on. Rajapintaa ominaisuudelle ei ole (tarkistettu 17.12.2026), joten:
+
+1. Avaa video YouTube Studiossa (`youtube_upload.py` tulostaa osoitteen).
+2. Yksityiskohdat → Yleisö → Näytä lisää → Yhteistyö → Kutsu yhteistyökumppani.
+3. Kutsu juontajien kanavat `hosts.yml`:n järjestyksessä: ensin Santeri, sitten Lauri.
+4. Tallenna. Kumpikin hyväksyy kutsun omalla kanavallaan kirjautuneena.
+
+Sama tehdään jokaiselle Shortsille, kun Buffer on julkaissut sen.
+Lähde: <https://support.google.com/youtube/answer/16554898>
 
 **Klipit, jakson jälkeisinä päivinä** (`scripts/schedule_clips.py`):
 
@@ -149,7 +163,9 @@ jälkeen tulee yksi jakso kahden viikon välein.
   YouTube Shorts klo 20.00 (`some.aikataulu.ajat`). Ajat säädetään alustojen
   analytiikan mukaan, kun dataa kertyy.
 - Klipin kuvateksti, juontajien tägit ja ajastus menevät Bufferiin komennolla
-  `scripts/buffer_post.py`. Instagramin collab-kutsu lisätään Bufferissa käsin.
+  `scripts/buffer_post.py`. Instagramin collab-kutsut molemmille juontajille lähtevät
+  postauksen mukana (`metadata.instagram.collaborators`), ja juontajat hyväksyvät ne.
+  Shortsien YouTube-yhteistyö lisätään Studiossa käsin (ks. yllä).
 - Klippien videot ovat Cloudflare R2:ssa (ämpäri `aikamatka-media`, osoite
   `https://aikamatka.lavanti.fi/klipit/NNN/<tiedosto>`, käytössä 9.12.2026 alkaen). Buffer
   hakee videon suorasta osoitteesta, joka ei saa ohjata eteenpäin ja jossa tiedosto on alle

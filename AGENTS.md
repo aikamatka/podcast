@@ -43,8 +43,10 @@ scheduling for clips. The RSS feed itself is RSS.com's.
    it first, then run the real command only after approval.
 9. **Tag the hosts.** `hosts.yml` holds both hosts' accounts per platform. Clip captions
    @-mention both on Instagram and TikTok and link both channels on YouTube (automatic via
-   `{juontajat}`); every Instagram post also invites both as collaborators, which Buffer's
-   API cannot set, so `buffer_post.py` prints it as a step to finish in Buffer.
+   `{juontajat}`). Every Instagram post also invites both as collaborators
+   (`buffer_post.py` sets Buffer's `metadata.instagram.collaborators`), and every YouTube
+   video and Short invites both channels as collaborators in YouTube Studio by hand (no API).
+   The hosts accept the invites themselves.
 10. **Buffer media must be direct HTTPS URLs** (no redirects, ≤ 1 GB). GitHub release URLs
    redirect and do not work.
 

@@ -26,15 +26,18 @@ argument-hint: <N> <delivered-folder>
 7. **Publish (each step only on the user's yes; public and irreversible = both hosts):**
    - YouTube: `python3 scripts/youtube_upload.py N <video> --dry-run`, then without the flag.
      It uploads a scheduled private video with description, thumbnail and playlist, and
-     records `youtube_id` (docs/youtube.md).
+     records `youtube_id` (docs/youtube.md). Then the user invites both hosts' channels as
+     collaborators in YouTube Studio (no API; steps in docs/julkaisu.md), and each host
+     accepts on their own channel.
    - Audio: upload the mp3 to RSS.com in the browser with the description from
      `texts/jakso-NNN.md` and the same release time. Spotify, Apple and the rest read the
      RSS.com feed. Record `julkaisu.spotify_url` / `apple_url` once they exist (site players).
    - Clips: `python3 scripts/upload_clips.py N <clip-folder>` sets `video_url`. Show
      `python3 scripts/buffer_post.py create N --dry-run`, then run the `buffer` workflow
      with dry run off; the other host approves it in the `buffer` environment, and the
-     workflow commits the post ids. Add the Instagram collaborators in Buffer by hand (the
-     run summary lists them).
+     workflow commits the post ids. Instagram collab invites go out with each post; the
+     hosts accept them. Once each Short is live, invite both channels as collaborators on
+     it in YouTube Studio as with the full episode.
 8. Report what is live, with links, and what is still manual (e.g. the Spotify video upload).
 
 Never retype a caption or description by hand: they come from the scripts.

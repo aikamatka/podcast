@@ -54,8 +54,8 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 - [ ] TikTok @aikamatkapodcast: bion linkki vaatii yritystilin tai 1000 seuraajaa.
 - [ ] Juontajien tilit ovat tiedostossa `hosts.yml`. Klippien kuvateksteihin tulevat
       automaattisesti @-maininnat (Instagram, TikTok) ja kanavalinkit (YouTube). Instagramin
-      collab-kutsut molemmille juontajille lisätään Bufferissa käsin ennen julkaisua, koska
-      Bufferin rajapinnassa ei ole niille kenttää. `buffer_post.py` tulostaa listan.
+      collab-kutsut molemmille juontajille lähtevät postauksen mukana (`buffer_post.py`).
+      YouTuben yhteistyökutsut lisätään Studiossa käsin (ks. [julkaisu.md](julkaisu.md)).
       Juontajien pitää hyväksyä kutsu, jotta postaus näkyy myös heidän profiilissaan.
 - [x] Buffer: Instagram, TikTok ja YouTube liitetty podcastin Buffer-organisaatioon, id:t
       `podcast.yaml` → `some.buffer` (17.12.2026).
@@ -94,6 +94,9 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 - [x] Klipit ladattu (`scripts/upload_clips.py N <klippikansio>`) ja `video_url`:t
       kirjattu jaksoille 1–3 (9.12.2026). Klipit ovat julkisesti ladattavissa heti, kun osoitteet
       ovat repossa.
+- [x] Jaksot 1–3 ladattu YouTubeen ja ajastettu 12.1.2027 klo 7.00 (17.12.2026).
+- [ ] YouTube-yhteistyökutsut jaksoihin 1–3 molempien juontajien kanaville ja kutsujen
+      hyväksyntä, ks. [julkaisu.md](julkaisu.md).
 - [ ] Jakson 1 video on 2,6 Gt. Se on YouTubeen ja Spotifyhin sopiva, mutta Bufferiin vain
       klipit (alle 1 Gt).
 - [ ] Pikkukuvat ovat 1280×720 (YouTube). Tarkista tekstin luettavuus mobiilikoossa.

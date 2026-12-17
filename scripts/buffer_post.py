@@ -98,9 +98,10 @@ def host_line(show: dict, service: str) -> str:
 
 
 def collaborators(show: dict) -> list[str]:
-    """Instagram collab invites: Buffer's API has no field for them (lavanti-2027 found the
-    same in 2026-10), so they are printed as a step to finish in Buffer before publishing."""
-    return [h["instagram"] for h in show["tilit"] if h.get("instagram")]
+    """Instagram collab invites, sent with the post: `metadata.instagram.collaborators`,
+    bare usernames, up to 5 (developers.buffer.com/types/InstagramPostMetadataInput.md,
+    field confirmed by schema introspection 2026-12-17). Each host still accepts the invite."""
+    return [h["instagram"].lstrip("@") for h in show["tilit"] if h.get("instagram")]
 
 
 def caption(show: dict, ep: dict, clip: dict, service: str) -> str:
@@ -156,7 +157,10 @@ def plan(show: dict, ep: dict) -> tuple[list[dict], list[str]]:
                 findings.append(f"{tag} {service}: caption {len(text)} > {LIMITS[service]}")
             meta: dict = {}
             if service == "instagram":
-                meta = {"instagram": {"type": "reel", "shouldShareToFeed": True}}
+                collab = collaborators(show)
+                if len(collab) > 5:
+                    findings.append(f"{tag}: Instagram allows at most 5 collaborators, hosts.yml has {len(collab)}")
+                meta = {"instagram": {"type": "reel", "shouldShareToFeed": True, "collaborators": collab}}
             elif service == "tiktok":
                 meta = {"tiktok": {"title": clip["otsikko"][:90]}}
             elif service == "youtube":
@@ -179,7 +183,9 @@ def cmd_create(n: int, dry: bool) -> int:
     posts, findings = plan(show, ep)
     for p in posts:
         i = p["input"]
-        print(f"{p['key']:15} clip {p['clip'] + 1}  {i['dueAt']}  {i['text'].splitlines()[0][:60]}")
+        collab = i["metadata"].get("instagram", {}).get("collaborators")
+        extra = f"  collab: {', '.join('@' + c for c in collab)}" if collab else ""
+        print(f"{p['key']:15} clip {p['clip'] + 1}  {i['dueAt']}  {i['text'].splitlines()[0][:60]}{extra}")
     for f in findings:
         print("FAIL", f)
     if findings:
@@ -220,13 +226,13 @@ def cmd_create(n: int, dry: bool) -> int:
 
 
 def report(show: dict, ep: dict, created: list[dict]) -> None:
-    """Instagram collab invites have no API field: list them here and, in Actions, in
-    the run summary where they are hard to miss."""
+    """Instagram collab invites go out with each post; each host must accept them, so list
+    them here and, in Actions, in the run summary where they are hard to miss."""
     ig = [p for p in created if p["key"] == "instagram"]
     if not ig:
         return
     names = ", ".join(f"@{c}" for c in collaborators(show))
-    lines = [f"TODO in Buffer before each Instagram post goes out: add collaborators {names}"]
+    lines = [f"Instagram collab invites to {names} go out with each post: each host accepts them in Instagram"]
     for p in ig:
         lines.append(f"- clip {p['clip'] + 1}  {ep['klipit'][p['clip']]['julkaisu']['instagram']}  {p['input']['dueAt']}")
     print("\n" + "\n".join(lines))
