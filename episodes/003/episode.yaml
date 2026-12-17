@@ -11,31 +11,31 @@ kuvaus: AIkamatkan kolmannessa jaksossa Santeri Leinonen ja Lauri Lavanti keskus
 luvut:
 - aika: 0:00
   otsikko: Alkupala ja tunnari
-- aika: 0:53
+- aika: 0:52
   otsikko: Yhdysvallat rajoittaa uusimpia tekoälymalleja
-- aika: '3:33'
+- aika: '3:32'
   otsikko: Mitä digitaalinen itsenäisyys tarkoittaa?
-- aika: '6:25'
+- aika: '6:23'
   otsikko: Tekoäly ja vaihtoehdot amerikkalaisille malleille
-- aika: '8:42'
+- aika: '8:40'
   otsikko: Yhdysvaltojen tekoälystrategia ja teknologiapino
-- aika: '13:21'
+- aika: '13:20'
   otsikko: Luottamus ja riippuvuudet
-- aika: '15:39'
+- aika: '15:38'
   otsikko: Suljetut ja avoimet mallit
-- aika: '23:21'
+- aika: '23:19'
   otsikko: Parempi malli vai parempi arkkitehtuuri?
-- aika: '26:46'
+- aika: '26:45'
   otsikko: 'Euroopan valtti: ASML'
-- aika: '31:00'
+- aika: '30:59'
   otsikko: Päätökset yhdessä ja Euroopan oma paikka
 media:
   video:
-    kesto_s: 2020.2
-    koko_tavua: 903037350
+    kesto_s: 2019.0
+    koko_tavua: 887462692
   audio:
-    kesto_s: 2020.2
-    koko_tavua: 40405004
+    kesto_s: 2019.0
+    koko_tavua: 40380524
 julkaisu:
   youtube_id: null
   audio_url: null

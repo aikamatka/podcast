@@ -10,31 +10,31 @@ kuvaus: AIkamatkan ensimmäisessä jaksossa turvallisuuspolitiikan asiantuntija 
 luvut:
 - aika: 0:00
   otsikko: Alkupala ja tunnari
-- aika: '1:03'
+- aika: '1:01'
   otsikko: 'Alku: hypeä vai iso muutos?'
-- aika: '1:49'
+- aika: '1:48'
   otsikko: Ensimmäiset kosketukset tekoälyyn
-- aika: '7:18'
+- aika: '7:17'
   otsikko: Hetki, jolloin tekoäly tuntui isolta
-- aika: '10:26'
+- aika: '10:25'
   otsikko: AI safety ja AI 2027 -skenaario
-- aika: '13:35'
+- aika: '13:34'
   otsikko: Tekoälyagentit ja raha
-- aika: '15:12'
+- aika: '15:11'
   otsikko: 'Arvauskone: miten tekoäly toimii'
-- aika: '28:02'
+- aika: '28:01'
   otsikko: Hyökyaaltoteknologia ja The Coming Wave
-- aika: '37:16'
+- aika: '37:15'
   otsikko: Teollistuminen, taide ja AI-ryönä
-- aika: '42:35'
+- aika: '42:34'
   otsikko: Mitä seuraamme seuraavaksi
 media:
   video:
-    kesto_s: 2735.6
-    koko_tavua: 2697767191
+    kesto_s: 2734.4
+    koko_tavua: 2695150634
   audio:
-    kesto_s: 2735.6
-    koko_tavua: 54713324
+    kesto_s: 2734.4
+    koko_tavua: 54688364
 julkaisu:
   youtube_id: null
   audio_url: null

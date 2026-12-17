@@ -11,15 +11,15 @@ AIkamatkan kolmannessa jaksossa Santeri Leinonen ja Lauri Lavanti keskustelevat 
 
 Luvut:
 0:00 Alkupala ja tunnari
-0:53 Yhdysvallat rajoittaa uusimpia tekoälymalleja
-3:33 Mitä digitaalinen itsenäisyys tarkoittaa?
-6:25 Tekoäly ja vaihtoehdot amerikkalaisille malleille
-8:42 Yhdysvaltojen tekoälystrategia ja teknologiapino
-13:21 Luottamus ja riippuvuudet
-15:39 Suljetut ja avoimet mallit
-23:21 Parempi malli vai parempi arkkitehtuuri?
-26:46 Euroopan valtti: ASML
-31:00 Päätökset yhdessä ja Euroopan oma paikka
+0:52 Yhdysvallat rajoittaa uusimpia tekoälymalleja
+3:32 Mitä digitaalinen itsenäisyys tarkoittaa?
+6:23 Tekoäly ja vaihtoehdot amerikkalaisille malleille
+8:40 Yhdysvaltojen tekoälystrategia ja teknologiapino
+13:20 Luottamus ja riippuvuudet
+15:38 Suljetut ja avoimet mallit
+23:19 Parempi malli vai parempi arkkitehtuuri?
+26:45 Euroopan valtti: ASML
+30:59 Päätökset yhdessä ja Euroopan oma paikka
 
 Keskustelemassa: Santeri Leinonen (https://www.youtube.com/@santeri.p.leinonen) ja Lauri Lavanti (https://www.youtube.com/@laurilavanti).
 

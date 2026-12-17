@@ -11,15 +11,15 @@ AIkamatkan ensimmäisessä jaksossa turvallisuuspolitiikan asiantuntija Santeri 
 
 Luvut:
 0:00 Alkupala ja tunnari
-1:03 Alku: hypeä vai iso muutos?
-1:49 Ensimmäiset kosketukset tekoälyyn
-7:18 Hetki, jolloin tekoäly tuntui isolta
-10:26 AI safety ja AI 2027 -skenaario
-13:35 Tekoälyagentit ja raha
-15:12 Arvauskone: miten tekoäly toimii
-28:02 Hyökyaaltoteknologia ja The Coming Wave
-37:16 Teollistuminen, taide ja AI-ryönä
-42:35 Mitä seuraamme seuraavaksi
+1:01 Alku: hypeä vai iso muutos?
+1:48 Ensimmäiset kosketukset tekoälyyn
+7:17 Hetki, jolloin tekoäly tuntui isolta
+10:25 AI safety ja AI 2027 -skenaario
+13:34 Tekoälyagentit ja raha
+15:11 Arvauskone: miten tekoäly toimii
+28:01 Hyökyaaltoteknologia ja The Coming Wave
+37:15 Teollistuminen, taide ja AI-ryönä
+42:34 Mitä seuraamme seuraavaksi
 
 Keskustelemassa: Santeri Leinonen (https://www.youtube.com/@santeri.p.leinonen) ja Lauri Lavanti (https://www.youtube.com/@laurilavanti).
 

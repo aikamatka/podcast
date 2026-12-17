@@ -49,7 +49,9 @@ def parse_kuvaus(text: str) -> dict:
             c = CHAPTER_RE.match(s)
             if c:
                 chapters.append({"aika": c.group(1), "otsikko": c.group(2)})
-    return {"numero": int(m.group(1)), "otsikko": m.group(2).strip(), "kuvaus": " ".join(body), "luvut": chapters}
+    # The editor still writes the old "AI-kamatka"; the name is spelled "AIkamatka".
+    kuvaus = re.sub(r"AI-kamatka", "AIkamatka", " ".join(body))
+    return {"numero": int(m.group(1)), "otsikko": m.group(2).strip(), "kuvaus": kuvaus, "luvut": chapters}
 
 
 def parse_klipit(text: str) -> list[dict]:
