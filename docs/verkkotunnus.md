@@ -34,8 +34,9 @@ Domainin osto on maksu, joten siihen tarvitaan molempien juontajien hyväksyntä
    myy .fi-päätteitä. Halvimmat tarkistettiin 18.12.2026 rekisteröijien omilta sivuilta:
    Nordweb ja Domainkeskus maksavat 12 € vuodessa + alv sekä ensimmäisenä vuonna että
    jatkossa, ja kummassakin nimipalvelimet voi vaihtaa itse. Zoner maksaa ensimmäisenä
-   vuonna 10,80 € mutta sen jälkeen 26,40 € vuodessa (molemmat + alv). Kirjaa haltija: yksityishenkilö (tiedot eivät näy julkisesti) tai
-   yhdistys tai yritys (tiedot ovat julkisia).
+   vuonna 10,80 € mutta sen jälkeen 26,40 € vuodessa (molemmat + alv). Kirjaa haltija:
+   yksityishenkilö (tiedot eivät näy julkisesti) tai yhdistys tai yritys (tiedot ovat
+   julkisia).
 2. **Cloudflare.** Lisää domain Cloudflareen (Add a domain, Free-taso) ja vaihda
    rekisteröijän hallinnassa nimipalvelimiksi ne kaksi, jotka Cloudflare antaa. Odota,
    kunnes Cloudflare näyttää domainin tilaksi Active.

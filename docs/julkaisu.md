@@ -223,6 +223,6 @@ välilehdeltä. Jakso tulee sivulle itsestään, kun sen
 `youtube_id` ja `spotify_url` on kirjattu. Ennen ensimmäistä julkaisua sivulla lukee
 "Ensimmäiset jaksot julkaistaan tammikuussa 2027".
 
-Osoite on <https://aikamatka.github.io/podcast/>. Oma verkkotunnus on valittu
-(aikamatkapodcast.fi, 18.12.2026). Sen käyttöönotto, myös syötteen oma osoite, on
-ohjeessa [verkkotunnus.md](verkkotunnus.md).
+Osoite on <https://aikamatkapodcast.fi/> (19.12.2026). Vanha osoite
+`aikamatka.github.io/podcast/` ohjautuu siihen. Verkkotunnus ja syötteen oma osoite on
+kuvattu ohjeessa [verkkotunnus.md](verkkotunnus.md).
