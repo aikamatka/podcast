@@ -91,6 +91,9 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       jakso kerrallaan (toinen ajastus ohjaa maksulliseen tilaukseen).
 - [ ] **12.1.2027 klo 7.00 jälkeen:** RSS.com → Episodes: jakson 2 "Publish", sitten jakson 3
       "Publish", tässä järjestyksessä, jotta jakso 3 on syötteessä uusin.
+- [ ] Oma verkkotunnus `aikamatkapodcast.fi` ja syötteen osoite
+      `https://feed.aikamatkapodcast.fi/` (ohje: [verkkotunnus.md](verkkotunnus.md)). Tee tämä
+      ennen seuraavaa kohtaa, jotta hakemistot saavat heti oman osoitteen.
 - [ ] Kun ensimmäinen jakso on RSS.com:ssa: Spotify for Creators: ohjelman omistuksen vahvistus RSS:n kautta. Apple Podcasts
       Connect: syötteen lisäys. Lisäksi Amazon Music, Podimo, Pocket Casts ja Podcast Index.
 

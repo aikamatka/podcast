@@ -14,7 +14,9 @@ muuttuvat, joten tarkista ne uudelleen ennen kuin maksat mitään.
     Jakson numero, tyyppi Full, explicit No ja AI content No täytetään lomakkeeseen.
     Ajastuksen kellonaika on selaimen aikavyöhykkeessä.
   - RSS.com:n syöte lisätään kerran Spotifyyn, Apple Podcastsiin, Amazon Musiciin, Podimoon,
-    Pocket Castsiin ja Podcast Indexiin.
+    Pocket Castsiin ja Podcast Indexiin, kaikkiin omalla osoitteella
+    `https://feed.aikamatkapodcast.fi/`, joka ohjaa RSS.com:iin 302:lla (18.12.2026,
+    ks. [verkkotunnus.md](verkkotunnus.md)).
   - Video menee YouTubeen (`scripts/youtube_upload.py`). Spotifyyn sen voi halutessaan
     ladata käsin Spotify for Creatorsissa (reitti 3 alla).
   - `scripts/build_feed.py` jää käyttämättä. Jos myöhemmin siirrytään Buzzsproutiin tai
@@ -221,7 +223,6 @@ välilehdeltä. Jakso tulee sivulle itsestään, kun sen
 `youtube_id` ja `spotify_url` on kirjattu. Ennen ensimmäistä julkaisua sivulla lukee
 "Ensimmäiset jaksot julkaistaan tammikuussa 2027".
 
-Osoite on <https://aikamatka.github.io/podcast/>. Oma verkkotunnus otetaan käyttöön
-asettamalla `podcast.yaml` → `sivusto.verkkotunnus` (esim. aikamatka.fi), DNS-tietue
-GitHubin ohjeen mukaan ja verkkotunnus repon Pages-asetuksiin. Lisää osoite sen jälkeen
-kaikkien profiilien linkkikenttään.
+Osoite on <https://aikamatka.github.io/podcast/>. Oma verkkotunnus on valittu
+(aikamatkapodcast.fi, 18.12.2026). Sen käyttöönotto, myös syötteen oma osoite, on
+ohjeessa [verkkotunnus.md](verkkotunnus.md).
