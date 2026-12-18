@@ -33,17 +33,17 @@ kanavat:
   tiktok:    {kahva: "@aikamatkapodcast", url: "https://www.tiktok.com/@aikamatkapodcast"}
   spotify:   {url: null}
   apple:     {url: null}
-  # RSS.com, live 2026-12-08. Planned: https://feed.aikamatkapodcast.fi/ (302 to this URL,
-  # docs/verkkotunnus.md); switch here only once that URL answers.
-  rss:       {url: "https://media.rss.com/aikamatka/feed.xml"}
+  # Our own feed URL: Cloudflare 302 to https://media.rss.com/aikamatka/feed.xml (RSS.com, live
+  # 2026-12-08); give directories this URL, never RSS.com's (docs/verkkotunnus.md).
+  rss:       {url: "https://feed.aikamatkapodcast.fi/"}
   rsscom:    {url: "https://rss.com/podcasts/aikamatka/"}
   github:    {url: "https://github.com/aikamatka/podcast"}
   linkedin:  {url: null}   # company page; no Buffer: hosts post by hand from their own profiles
 
 # Website (scripts/build_site.py, published to GitHub Pages by .github/workflows/pages.yml).
 sivusto:
-  osoite: "https://aikamatka.github.io/podcast/"   # change with the domain
-  verkkotunnus: null        # planned aikamatkapodcast.fi: writes CNAME; set DNS first (docs/verkkotunnus.md)
+  osoite: "https://aikamatkapodcast.fi/"
+  verkkotunnus: aikamatkapodcast.fi   # writes CNAME; the live domain is the repo's Pages setting (docs/verkkotunnus.md)
 
 # Clip hosting for Buffer (scripts/upload_clips.py): Cloudflare R2 bucket on a custom domain
 # (created 2026-12-09). Objects are klipit/NNN/<tiedosto>.

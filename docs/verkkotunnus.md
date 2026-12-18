@@ -1,6 +1,7 @@
 # Oma verkkotunnus: aikamatkapodcast.fi
 
-Valittu 18.12.2026, ei vielä ostettu. Verkkotunnuksella on kaksi osoitetta:
+Valittu ja ostettu (Nordweb) 18.12.2026. Nimipalvelimet ovat Cloudflaressa, ja
+syötteen ohjaus toimii (tarkistettu 19.12.2026). Verkkotunnuksella on kaksi osoitetta:
 
 | Osoite | Mihin | Missä |
 |---|---|---|
@@ -71,9 +72,11 @@ Domainin osto on maksu, joten siihen tarvitaan molempien juontajien hyväksyntä
    - `podcast.yaml` → `kanavat.rss.url: "https://feed.aikamatkapodcast.fi/"`. Silloin
      sivun RSS-linkki käyttää omaa osoitetta.
    - `python3 scripts/texts.py check`, `python3 scripts/texts.py render`,
-     `python3 scripts/leak_scan.py`. Push `main`iin, jolloin `pages` kirjoittaa CNAME-tiedoston.
-7. **GitHub Pages.** Repon `aikamatka/podcast` asetuksissa: Pages → Custom domain. Kenttä
-   täyttyy CNAME-tiedostosta. Kun varmenne on valmis (yleensä alle tunti), laita päälle
+     `python3 scripts/leak_scan.py`. Push `main`iin.
+7. **GitHub Pages.** Sivu julkaistaan Actions-työnkululla, joten GitHub ei lue
+   CNAME-tiedostoa. Domain asetetaan repon `aikamatka/podcast` asetuksissa: Pages → Custom
+   domain → `aikamatkapodcast.fi` → Save. Tee tämä samaan aikaan, kun kohdan 6 muutos
+   yhdistetään `main`iin. Kun varmenne on valmis (yleensä alle tunti), laita päälle
    **Enforce HTTPS**. Vanha osoite `aikamatka.github.io/podcast/` ohjautuu uuteen itsestään.
 8. **Muut paikat:**
    - RSS.com: ohjelman asetuksissa verkkosivuksi `https://aikamatkapodcast.fi/`. Tämä on
