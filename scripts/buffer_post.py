@@ -1,26 +1,38 @@
 #!/usr/bin/env python3
-"""Schedule an episode's vertical clips to Instagram, TikTok and YouTube Shorts via Buffer.
+"""Schedule vertical clips to Instagram, TikTok and YouTube Shorts via Buffer.
 
     python3 scripts/buffer_post.py channels                 # list channel ids for podcast.yaml
-    python3 scripts/buffer_post.py create 3 --dry-run       # print every post it would make
-    python3 scripts/buffer_post.py create 3                 # create, read back, write ids
+    python3 scripts/buffer_post.py create 3 --dry-run       # every post episode 3 still needs
+    python3 scripts/buffer_post.py create ennakko           # the pre-launch posts (ennakko.yaml)
+    python3 scripts/buffer_post.py fill --dry-run           # all sources, up to the queue limit
+    python3 scripts/buffer_post.py fill                     # what the daily workflow runs
     python3 scripts/buffer_post.py verify 3                 # read every recorded post back
 
-Input: ``episodes/NNN/episode.yaml`` → ``klipit[]``. Each clip needs ``video_url`` (a direct,
-non-redirecting HTTPS URL to the mp4, max 1 GB: Buffer fetches it, so GitHub release
-links do not work) and ``ajastus``: a date written by ``schedule_clips.py`` (each platform
-then posts at its own time from ``some.aikataulu.ajat``) or a full local time. Captions are
-built from ``podcast.yaml`` → ``some.kuvateksti``; nobody retypes them.
+Sources (scripts/sources.py): an episode's ``klipit[]`` or ``ennakko.yaml`` →
+``postaukset[]``. Each item needs ``video_url`` (a direct HTTPS link to the mp4, max 1 GB),
+``ajastus`` (a date from ``schedule_clips.py``, each platform then posts at its own time
+from ``some.aikataulu.ajat``, or a full local time) and ``puhujat`` (who speaks; they are the
+Instagram collaborators). Captions are built from ``podcast.yaml``; nobody retypes them.
 
-The post id goes into ``klipit[].julkaisu.<platform>`` the moment Buffer accepts the post,
-so a re-run skips it even if a later step fails; then the post is read back and its text
-compared with what was sent. A clip already carrying an id is never posted again. Exit 0 =
-all good, 1 = finding, failed create (halts) or mismatch (warns, goes on), 2 = usage or
-missing key. ``BUFFER_API_KEY`` comes from the environment (GitHub Secret in CI) or
-``.env`` in the repo root (git-ignored).
+Media: Buffer fetches the clip from ``video_url`` into its own asset library once
+(``uploads.buffer.com/uploads/url``) and the post attaches it by id; ``video.url`` on a
+post is removed from the API on 14.4.2027. The asset id and the clip's ETag are kept in
+``buffer_asset``, so a re-rendered clip (new ETag) is fetched again and an unchanged one is
+not. Instagram and TikTok take their cover from ``some.kansifreimi_ms`` (frame 0 is the
+designed cover); YouTube Shorts has no cover control in the API.
 
-This is a small, fresh client for the Buffer GraphQL API (https://api.buffer.com/graphql),
-the same approach the hosts use elsewhere: no MCP tool, no model in the loop.
+Queue limit: Buffer's free plan holds ``some.buffer.jonoraja`` scheduled posts per channel.
+``create`` and ``fill`` read how many are queued and create only the earliest posts that
+fit; ``fill`` runs daily in CI, so later clips go in as earlier ones are published.
+
+The post id goes into ``julkaisu.<platform>`` the moment Buffer accepts the post, so a
+re-run skips it even if a later step fails; then the post is read back and its text and
+collaborators compared with what was sent. Exit 0 = all good, 1 = finding, failed create
+(halts) or mismatch (warns, goes on), 2 = usage or missing key. ``BUFFER_API_KEY`` comes
+from the environment (GitHub Secret in CI) or ``.env`` in the repo root (git-ignored).
+
+A small client for the Buffer GraphQL API (https://api.buffer.com/graphql): no MCP tool,
+no model in the loop.
 """
 
 from __future__ import annotations
@@ -29,16 +41,21 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import yaml
 
+import sources
+
 ROOT = Path(__file__).resolve().parent.parent
 URL = "https://api.buffer.com/graphql"
-PLATFORMS = {  # episode.yaml key -> Buffer service
+UPLOAD_URL = "https://uploads.buffer.com/uploads/url"
+PLATFORMS = {  # item julkaisu key -> Buffer service
     "instagram": "instagram",
     "tiktok": "tiktok",
     "youtube_shorts": "youtube",
@@ -46,11 +63,15 @@ PLATFORMS = {  # episode.yaml key -> Buffer service
 LIMITS = {"instagram": 2200, "tiktok": 2200, "youtube": 5000}
 YOUTUBE_META = {"categoryId": "28", "privacy": "public", "license": "youtube",  # 28 = Science & Technology
                 "madeForKids": False, "notifySubscribers": True, "embeddable": True}
+LEAD = timedelta(minutes=30)  # never create a post due sooner than this
 
 CREATE = """mutation CreatePost($input: CreatePostInput!) {
   createPost(input: $input) { __typename ... on PostActionSuccess { post { id dueAt status } } ... on MutationError { message } } }"""
-GET = """query GetPost($input: PostInput!) { post(input: $input) { id status dueAt channelService text } }"""
+GET = """query GetPost($input: PostInput!) { post(input: $input) { id status dueAt channelService text
+  metadata { __typename ... on InstagramPostMetadata { collaborators } } } }"""
 CHANNELS = """query Channels($input: ChannelsInput!) { channels(input: $input) { id service name } }"""
+QUEUED = """query Queued($input: PostsInput!) { posts(input: $input, first: 100) { edges { node { id channelId } } } }"""
+ASSETS = """query Assets($input: AssetsInput!) { assets(input: $input) { edges { node { id status } } } }"""
 
 
 def api_key() -> str | None:
@@ -75,11 +96,10 @@ def gql(key: str, query: str, variables: dict) -> dict:
     return body["data"]
 
 
-def load(n: int):
+def load_show() -> dict:
     show = yaml.safe_load((ROOT / "podcast.yaml").read_text(encoding="utf-8"))
     show["tilit"] = yaml.safe_load((ROOT / "hosts.yml").read_text(encoding="utf-8"))["juontajat"]
-    path = ROOT / "episodes" / f"{n:03d}" / "episode.yaml"
-    return show, path, yaml.safe_load(path.read_text(encoding="utf-8"))
+    return show
 
 
 def host_line(show: dict, service: str) -> str:
@@ -97,16 +117,18 @@ def host_line(show: dict, service: str) -> str:
     return " ja ".join(parts)
 
 
-def collaborators(show: dict) -> list[str]:
-    """Instagram collab invites, sent with the post: `metadata.instagram.collaborators`,
-    bare usernames, up to 5 (developers.buffer.com/types/InstagramPostMetadataInput.md,
-    field confirmed by schema introspection 2026-12-17). Each host still accepts the invite."""
-    return [h["instagram"].lstrip("@") for h in show["tilit"] if h.get("instagram")]
+def collaborators(show: dict, item: dict) -> list[str]:
+    """Instagram collab invites, sent with the post: the hosts who speak in the clip (Lauri,
+    2026-12-18). `metadata.instagram.collaborators` takes bare usernames, up to 5; each host
+    still accepts the invite in Instagram."""
+    return [h["instagram"].lstrip("@") for h in show["tilit"]
+            if h.get("tunnus") in (item.get("puhujat") or []) and h.get("instagram")]
 
 
-def caption(show: dict, ep: dict, clip: dict, service: str) -> str:
-    return show["some"]["kuvateksti"].format(
-        otsikko=clip["otsikko"], teksti=clip["teksti"], numero=ep["numero"], jakso=ep["otsikko"],
+def caption(show: dict, src: sources.Source, item: dict, service: str) -> str:
+    return show["some"][src.template].format(
+        otsikko=item["otsikko"], teksti=item["teksti"],
+        numero=src.doc.get("numero", ""), jakso=src.doc.get("otsikko", ""),
         juontajat=host_line(show, service),
         linkki=" Linkki biossa." if service in ("instagram", "tiktok") else "",
     ).strip()
@@ -128,135 +150,239 @@ def due_at(show: dict, local: str, key: str) -> str:
     return dt.isoformat()
 
 
-def plan(show: dict, ep: dict) -> tuple[list[dict], list[str]]:
-    """Every post still to create, plus findings that block the whole batch."""
+def plan(show: dict, src: sources.Source, now: datetime) -> tuple[list[dict], list[str]]:
+    """Every post this source still needs, plus findings that block it."""
     posts, findings = [], []
     channels = show["some"]["buffer"]["channels"]
-    now = datetime.now(ZoneInfo(show["some"]["aikavyohyke"]))
-    for i, clip in enumerate(ep.get("klipit") or []):
-        tag = f"clip {i + 1}"
-        url = clip.get("video_url") or ""
+    cover_ms = int(show["some"].get("kansifreimi_ms") or 0)
+    for i, item in enumerate(src.items):
+        tag = f"{src.label} #{i + 1}"
+        url = item.get("video_url") or ""
+        bad = []
         if not url.startswith("https://"):
-            findings.append(f"{tag}: video_url missing or not https")
+            bad.append("video_url missing or not https")
         if "github.com" in url:
-            findings.append(f"{tag}: GitHub URLs redirect; Buffer needs a direct link")
-        if not clip.get("ajastus"):
-            findings.append(f"{tag}: ajastus missing")
+            bad.append("GitHub URLs redirect; Buffer needs a direct link")
+        if not item.get("ajastus"):
+            bad.append("ajastus missing")
+        if not collaborators(show, item):
+            bad.append("puhujat missing: Instagram would invite no collaborator")
+        elif len(collaborators(show, item)) > 5:
+            bad.append("Instagram allows at most 5 collaborators")
+        if bad:
+            if any(not (item.get("julkaisu") or {}).get(k) for k in PLATFORMS):  # something still to post
+                findings += [f"{tag}: {b}" for b in bad]
             continue
         for key, service in PLATFORMS.items():
-            if (clip.get("julkaisu") or {}).get(key):
+            if (item.get("julkaisu") or {}).get(key):
                 continue  # already posted
-            when = due_at(show, clip["ajastus"], key)
-            if datetime.fromisoformat(when) <= now:
-                findings.append(f"{tag} {service}: {when} is in the past")
-            text = caption(show, ep, clip, service)
+            when = due_at(show, item["ajastus"], key)
+            if datetime.fromisoformat(when) <= now + LEAD:
+                findings.append(f"{tag} {service}: {when} is in the past or too close; give it a new ajastus")
+                continue
+            text = caption(show, src, item, service)
             if not channels.get(service):
                 findings.append(f"{tag}: podcast.yaml has no Buffer channel id for {service}")
                 continue
             if len(text) > LIMITS[service]:
                 findings.append(f"{tag} {service}: caption {len(text)} > {LIMITS[service]}")
-            meta: dict = {}
+            video_meta: dict = {}
             if service == "instagram":
-                collab = collaborators(show)
-                if len(collab) > 5:
-                    findings.append(f"{tag}: Instagram allows at most 5 collaborators, hosts.yml has {len(collab)}")
-                meta = {"instagram": {"type": "reel", "shouldShareToFeed": True, "collaborators": collab}}
+                meta = {"instagram": {"type": "reel", "shouldShareToFeed": True,
+                                      "collaborators": collaborators(show, item)}}
+                video_meta = {"thumbnailOffset": cover_ms}
             elif service == "tiktok":
-                meta = {"tiktok": {"title": clip["otsikko"][:90]}}
-            elif service == "youtube":
-                if len(clip["otsikko"]) > 100:
+                meta = {"tiktok": {"title": item["otsikko"][:90]}}
+                video_meta = {"thumbnailOffset": cover_ms}
+            else:
+                if len(item["otsikko"]) > 100:
                     findings.append(f"{tag}: YouTube title over 100 chars")
-                meta = {"youtube": {"title": clip["otsikko"], **YOUTUBE_META}}
+                meta = {"youtube": {"title": item["otsikko"], **YOUTUBE_META}}
             posts.append({
-                "clip": i, "key": key,
+                "src": src, "i": i, "key": key, "tag": tag, "service": service, "dueAt": when,
+                "video_meta": video_meta,
                 "input": {
                     "channelId": channels[service], "schedulingType": "automatic", "mode": "customScheduled",
-                    "dueAt": when, "text": text, "assets": [{"video": {"url": clip.get("video_url")}}],
-                    "metadata": meta,
+                    "dueAt": when, "text": text, "metadata": meta,
                 },
             })
     return posts, findings
 
 
-def cmd_create(n: int, dry: bool) -> int:
-    show, path, ep = load(n)
-    posts, findings = plan(show, ep)
-    for p in posts:
-        i = p["input"]
-        collab = i["metadata"].get("instagram", {}).get("collaborators")
-        extra = f"  collab: {', '.join('@' + c for c in collab)}" if collab else ""
-        print(f"{p['key']:15} clip {p['clip'] + 1}  {i['dueAt']}  {i['text'].splitlines()[0][:60]}{extra}")
+def queued(key: str, show: dict) -> dict[str, int]:
+    """Scheduled posts per service now in Buffer's queue."""
+    buf = show["some"]["buffer"]
+    by_id = {v: k for k, v in buf["channels"].items()}
+    data = gql(key, QUEUED, {"input": {"organizationId": buf["organization_id"],
+                                       "filter": {"channelIds": list(by_id), "status": ["scheduled", "needs_approval"]}}})
+    out = {s: 0 for s in buf["channels"]}
+    for e in data["posts"]["edges"]:
+        s = by_id.get(e["node"]["channelId"])
+        if s:
+            out[s] += 1
+    return out
+
+
+def fit(posts: list[dict], free: dict[str, int]) -> tuple[list[dict], list[dict]]:
+    """The earliest posts per channel that fit in the free queue slots."""
+    take, wait = [], []
+    left = dict(free)
+    for p in sorted(posts, key=lambda p: p["dueAt"]):
+        if left.get(p["service"], 0) > 0:
+            left[p["service"]] -= 1
+            take.append(p)
+        else:
+            wait.append(p)
+    return take, wait
+
+
+def etag(url: str) -> str:
+    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "aikamatka-buffer/1"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return (r.headers.get("ETag") or "").strip('"')
+
+
+def asset_id(key: str, show: dict, src: sources.Source, item: dict) -> str:
+    """Buffer's asset id for the clip, fetched into Buffer once per clip version."""
+    tag = etag(item["video_url"])
+    have = item.get("buffer_asset") or {}
+    if have.get("id") and have.get("etag") == tag:
+        return have["id"]
+    org = show["some"]["buffer"]["organization_id"]
+    # ?v= makes a re-rendered clip a new URL for any cache between R2 and Buffer
+    body = {"url": f"{item['video_url']}?v={tag}", "metadata": {"name": item["tiedosto"], "organizationId": org}}
+    req = urllib.request.Request(UPLOAD_URL, data=json.dumps(body).encode(), method="POST", headers={
+        "Content-Type": "application/json", "Authorization": f"Bearer {key}", "Prefer": "wait=60"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            asset = json.load(r)
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"Buffer upload of {item['tiedosto']}: HTTP {e.code} {e.read()[:300]!r}") from e
+    aid, status, delay = asset["id"], asset.get("status"), 5
+    while status == "processing":
+        time.sleep(delay)
+        delay = min(delay * 2, 60)
+        edges = gql(key, ASSETS, {"input": {"organizationId": org, "ids": [aid]}})["assets"]["edges"]
+        status = edges[0]["node"]["status"] if edges else "missing"
+    if status != "ready":
+        raise RuntimeError(f"Buffer asset {aid} for {item['tiedosto']} is {status}")
+    item["buffer_asset"] = {"id": aid, "etag": tag}
+    src.save()
+    print(f"asset {item['tiedosto']}  {aid}")
+    return aid
+
+
+def run(names: list[str], dry: bool, strict: bool) -> int:
+    """create (strict: any finding blocks) and fill (findings are reported, the rest goes on)."""
+    show = load_show()
+    now = datetime.now(ZoneInfo(show["some"]["aikavyohyke"]))
+    srcs = [sources.load(n) for n in names]
+    posts, findings = [], []
+    for s in srcs:
+        p, f = plan(show, s, now)
+        posts += p
+        findings += f
     for f in findings:
-        print("FAIL", f)
-    if findings:
+        print("FAIL" if strict else "WARN", f)
+    if strict and findings:
         return 1
-    if dry or not posts:
-        print(f"{len(posts)} posts {'planned (dry run, nothing sent)' if dry else 'to create'}")
-        return 0
+    cap = int(show["some"]["buffer"].get("jonoraja") or 10)
     key = api_key()
-    if not key:
+    if key:
+        free = {s: max(0, cap - n) for s, n in queued(key, show).items()}
+    elif dry:
+        free = {s: cap for s in PLATFORMS.values()}
+        print(f"(no BUFFER_API_KEY: assuming an empty queue of {cap} per channel)")
+    else:
         print("BUFFER_API_KEY is not set")
         return 2
+    take, wait = fit(posts, free)
+    for p in take:
+        collab = p["input"]["metadata"].get("instagram", {}).get("collaborators")
+        extra = f"  collab: {', '.join('@' + c for c in collab)}" if collab else ""
+        print(f"{'plan' if dry else 'post'} {p['service']:9} {p['dueAt'][:16]}  {p['tag']:12} "
+              f"{p['input']['text'].splitlines()[0][:50]}{extra}")
+    for p in wait:
+        print(f"wait {p['service']:9} {p['dueAt'][:16]}  {p['tag']:12} queue full ({cap}/channel): a later fill adds it")
+    if dry or not take:
+        print(f"{len(take)} posts {'fit now (dry run, nothing sent)' if dry else 'to create'}, {len(wait)} wait for queue room")
+        return 0
     created, status = [], 0
-    for p in posts:
+    for p in take:
+        src, item = p["src"], p["src"].items[p["i"]]
+        try:
+            aid = asset_id(key, show, src, item)
+        except Exception as e:  # noqa: BLE001 - stop before creating a post without media
+            print(f"FAIL {p['tag']}: {e}")
+            status = 1
+            break
+        p["input"]["assets"] = [{"video": {"id": aid, **({"metadata": p["video_meta"]} if p["video_meta"] else {})}}]
         res = gql(key, CREATE, {"input": p["input"]})["createPost"]
+        if res["__typename"] == "LimitReachedError":
+            # the queue filled up meanwhile (a post scheduled by hand): the next fill goes on
+            print(f"full {p['service']} {p['tag']}: {res.get('message')}; a later fill adds it")
+            continue
         if res["__typename"] != "PostActionSuccess":
-            print(f"FAIL {p['key']} clip {p['clip'] + 1}: {res.get('message')}")
+            print(f"FAIL {p['service']} {p['tag']}: {res.get('message')}")
             status = 1
             break
         # Record the id the moment the post exists, before anything else can fail:
         # a post without an id here would be created again on the next run.
         pid = res["post"]["id"]
-        ep["klipit"][p["clip"]].setdefault("julkaisu", {})[p["key"]] = pid
-        path.write_text(yaml.safe_dump(ep, allow_unicode=True, sort_keys=False, width=100), encoding="utf-8")
+        item.setdefault("julkaisu", {})[p["key"]] = pid
+        src.save()
         created.append(p)
-        try:
-            back = gql(key, GET, {"input": {"id": pid}})["post"] or {}
-        except Exception as e:  # noqa: BLE001 - the post exists; report and go on
-            print(f"WARN {pid} created but read-back failed ({e}); run `verify {n}`")
+        if not check_back(key, show, src, item, p["key"], pid):
             status = 1
             continue
-        if (back.get("text") or "").strip() != p["input"]["text"].strip():
-            print(f"WARN {pid} created but its text differs from what was sent; check it in Buffer")
-            status = 1
-            continue
-        print(f"ok   {p['key']:15} clip {p['clip'] + 1}  {pid}  {back.get('dueAt')}")
-    report(show, ep, created)
+        print(f"ok   {p['service']:9} {p['tag']:12} {pid}  {res['post'].get('dueAt')}")
+    summary(created, wait)
     return status
 
 
-def report(show: dict, ep: dict, created: list[dict]) -> None:
-    """Instagram collab invites go out with each post; each host must accept them, so list
-    them here and, in Actions, in the run summary where they are hard to miss."""
-    ig = [p for p in created if p["key"] == "instagram"]
-    if not ig:
-        return
-    names = ", ".join(f"@{c}" for c in collaborators(show))
-    lines = [f"Instagram collab invites to {names} go out with each post: each host accepts them in Instagram"]
-    for p in ig:
-        lines.append(f"- clip {p['clip'] + 1}  {ep['klipit'][p['clip']]['julkaisu']['instagram']}  {p['input']['dueAt']}")
-    print("\n" + "\n".join(lines))
-    summary = os.environ.get("GITHUB_STEP_SUMMARY")
-    if summary:
-        with open(summary, "a", encoding="utf-8") as f:
-            f.write("### Instagram\n\n" + "\n".join(lines) + "\n")
+def check_back(key: str, show: dict, src: sources.Source, item: dict, k: str, pid: str) -> bool:
+    try:
+        back = gql(key, GET, {"input": {"id": pid}})["post"] or {}
+    except Exception as e:  # noqa: BLE001 - the post exists; report and go on
+        print(f"WARN {pid} read-back failed ({e}); run `verify {src.name}`")
+        return False
+    if (back.get("text") or "").strip() != caption(show, src, item, PLATFORMS[k]):
+        print(f"WARN {pid} text differs from what was sent; check it in Buffer")
+        return False
+    if k == "instagram":
+        got = sorted((back.get("metadata") or {}).get("collaborators") or [])
+        if got != sorted(collaborators(show, item)):
+            print(f"WARN {pid} Instagram collaborators {got} differ from {collaborators(show, item)}; fix in Buffer")
+            return False
+    return True
 
 
-def cmd_verify(n: int) -> int:
-    show, _, ep = load(n)
+def summary(created: list[dict], wait: list[dict]) -> None:
+    lines = [f"- {p['service']} {p['dueAt'][:16]} {p['tag']}" for p in created]
+    if any(p["key"] == "instagram" for p in created):
+        lines.append("\nInstagram collab invites go out with each Reel: the invited host accepts them in Instagram.")
+    if wait:
+        lines.append(f"\n{len(wait)} posts wait for queue room; the daily fill adds them.")
+    out = os.environ.get("GITHUB_STEP_SUMMARY")
+    if out and lines:
+        with open(out, "a", encoding="utf-8") as f:
+            f.write("### Buffer\n\n" + "\n".join(lines) + "\n")
+
+
+def cmd_verify(name: str) -> int:
+    show, src = load_show(), sources.load(name)
     key = api_key()
     if not key:
         print("BUFFER_API_KEY is not set")
         return 2
     bad = 0
-    for i, clip in enumerate(ep.get("klipit") or []):
-        for k, pid in (clip.get("julkaisu") or {}).items():
+    for i, item in enumerate(src.items):
+        for k, pid in (item.get("julkaisu") or {}).items():
             if not pid:
                 continue
-            back = gql(key, GET, {"input": {"id": pid}})["post"]
-            ok = bool(back) and (back.get("text") or "").strip() == caption(show, ep, clip, PLATFORMS[k])
+            ok = check_back(key, show, src, item, k, pid)
             bad += not ok
-            print(f"{'ok  ' if ok else 'FAIL'} {k:15} clip {i + 1}  {pid}  {back['status'] if back else 'MISSING'}")
+            print(f"{'ok  ' if ok else 'FAIL'} {k:15} {src.label} #{i + 1}  {pid}")
     return 1 if bad else 0
 
 
@@ -272,14 +398,17 @@ def cmd_channels() -> int:
 
 
 def main(argv: list[str]) -> int:
-    if not argv:
+    dry = "--dry-run" in argv
+    args = [a for a in argv if a != "--dry-run"]
+    if not args:
         print(__doc__)
         return 2
-    if argv[0] == "channels":
+    if args[0] == "channels":
         return cmd_channels()
-    if argv[0] in ("create", "verify") and len(argv) >= 2:
-        n = int(argv[1])
-        return cmd_create(n, "--dry-run" in argv) if argv[0] == "create" else cmd_verify(n)
+    if args[0] == "fill":
+        return run(sources.all_names(), dry, strict=False)
+    if args[0] in ("create", "verify") and len(args) >= 2:
+        return run([args[1]], dry, strict=True) if args[0] == "create" else cmd_verify(args[1])
     print(__doc__)
     return 2
 

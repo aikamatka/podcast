@@ -153,6 +153,18 @@ some:
     Koko jakso {numero}, ”{jakso}”, YouTubessa ja podcast-sovelluksissa.{linkki}
 
     #AIkamatka #tekoäly #turvallisuuspolitiikka #geopolitiikka #podcast
+  # Posts that belong to no episode (ennakko.yaml: the pre-launch trailer).
+  kuvateksti_ennakko: |-
+    {otsikko}
+
+    {teksti}
+
+    Juontajina {juontajat}.{linkki}
+
+    #AIkamatka #tekoäly #turvallisuuspolitiikka #geopolitiikka #podcast
+  # Cover for Instagram and TikTok: ms into the clip. Video-editori draws the cover on
+  # frame 0 (Lauri, 2026-12-18); YouTube Shorts has no cover control in Buffer's API.
+  kansifreimi_ms: 0
   aikavyohyke: Europe/Helsinki
   # scripts/schedule_clips.py: when clips go out. A clip's `ajastus` is a date; each
   # platform posts it at its own time that day so the same clip never lands everywhere at
@@ -170,6 +182,9 @@ some:
   # Buffer ids are not secrets (the API key is): fill them from `buffer_post.py channels`.
   buffer:
     organization_id: 6b162b5908247dae688467a1
+    # Free plan: at most this many scheduled posts per channel (limits.scheduledPosts,
+    # read 2026-12-18). buffer_post.py fill tops the queue up daily as posts go out.
+    jonoraja: 10
     channels:
       instagram: 6b1675925ead0a865d41dfba   # Reels, shared to feed
       tiktok: 6b1650b85ead0a865d405181

@@ -79,6 +79,25 @@ def remote_size(creds: dict, bucket: str, key: str) -> int | None:
         raise
 
 
+def remote_etag(creds: dict, bucket: str, key: str) -> str | None:
+    """The object's ETag: the MD5 of the file for a single-part PUT like upload() makes."""
+    try:
+        with OPENER.open(s3_request(creds, "HEAD", bucket, key), timeout=60) as r:
+            return (r.headers.get("ETag") or "").strip('"')
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+
+
+def md5(path: Path) -> str:
+    h = hashlib.md5()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def upload(creds: dict, bucket: str, key: str, src: Path, content_type: str) -> None:
     size = src.stat().st_size
     with src.open("rb") as f:

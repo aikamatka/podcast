@@ -4,12 +4,14 @@
     python3 scripts/upload_clips.py <N> <clip-folder>             # upload, verify, write video_url
     python3 scripts/upload_clips.py <N> <clip-folder> --dry-run   # show what would happen
     python3 scripts/upload_clips.py <N> --verify                  # only HEAD-check recorded URLs
+    python3 scripts/upload_clips.py ennakko <folder>              # the trailer (ennakko.yaml)
 
-For each ``episodes/NNN/episode.yaml`` → ``klipit[].tiedosto`` the file is looked up in
-``<clip-folder>`` (or its ``someklipit/`` subfolder), uploaded to the bucket in
-``podcast.yaml`` → ``klippimedia`` as ``klipit/NNN/<tiedosto>`` with type video/mp4, and
-``klipit[].video_url`` is set. A clip already in the bucket with the same size is not
-uploaded again. Every URL is then checked the way Buffer will fetch it: HEAD must return
+For each ``episodes/NNN/episode.yaml`` → ``klipit[].tiedosto`` (or ``ennakko.yaml`` →
+``postaukset[]``, see scripts/sources.py) the file is looked up in ``<clip-folder>`` (or its
+``someklipit/`` subfolder), uploaded to the bucket in ``podcast.yaml`` → ``klippimedia`` as
+``klipit/NNN/<tiedosto>`` (``klipit/ennakko/…``) with type video/mp4, and ``video_url`` is
+set. A clip already in the bucket with the same content (MD5 = ETag) is not uploaded again;
+a re-render under the same name replaces the old one. Every URL is then checked the way Buffer will fetch it: HEAD must return
 200, ``video/mp4``, no redirect, and a size under 1 GB. Exit 0 = all good, 1 = a check
 failed, 2 = usage or missing credentials.
 
@@ -29,7 +31,8 @@ from pathlib import Path
 
 import yaml
 
-from r2 import OPENER, credentials, remote_size, upload
+import sources
+from r2 import OPENER, credentials, md5, remote_etag, upload
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_BYTES = 1_000_000_000  # Buffer's video limit
@@ -69,16 +72,14 @@ def find_clip(folder: Path, name: str) -> Path | None:
 def main(argv: list[str]) -> int:
     args = [a for a in argv if not a.startswith("--")]
     dry, verify_only = "--dry-run" in argv, "--verify" in argv
-    if not args or not args[0].isdigit() or (len(args) < 2 and not verify_only):
+    if not args or not (args[0].isdigit() or args[0] == sources.PROMO) or (len(args) < 2 and not verify_only):
         print(__doc__)
         return 2
-    n = int(args[0])
+    src = sources.load(args[0])
     show = yaml.safe_load((ROOT / "podcast.yaml").read_text(encoding="utf-8"))
     conf = show["klippimedia"]
     bucket, base = conf["r2_bucket"], conf["julkinen_osoite"].rstrip("/")
-    path = ROOT / "episodes" / f"{n:03d}" / "episode.yaml"
-    ep = yaml.safe_load(path.read_text(encoding="utf-8"))
-    clips = ep.get("klipit") or []
+    clips = src.items
 
     if not verify_only:
         folder = Path(args[1]).expanduser()
@@ -87,29 +88,31 @@ def main(argv: list[str]) -> int:
             print("needs R2_ACCOUNT_ID, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY (env or .env)")
             return 2
         for i, clip in enumerate(clips, 1):
-            src = find_clip(folder, clip["tiedosto"])
-            if not src:
+            file = find_clip(folder, clip["tiedosto"])
+            if not file:
                 print(f"FAIL clip {i}: {clip['tiedosto']} not found in the clip folder")
                 return 1
-            size = src.stat().st_size
+            size = file.stat().st_size
             if size >= MAX_BYTES:
                 print(f"FAIL clip {i}: {size} bytes, Buffer takes under 1 GB")
                 return 1
-            key = f"klipit/{n:03d}/{clip['tiedosto']}"
+            key = f"klipit/{src.prefix}/{clip['tiedosto']}"
             url = f"{base}/{urllib.parse.quote(key)}"
             if dry:
                 print(f"would upload clip {i}  {size / 1e6:6.1f} MB  -> {url}")
                 continue
-            if remote_size(creds, bucket, key) == size:
+            # Same name, new render: compare content, not size, so a re-render always goes up
+            # (buffer_post.py then sees the new ETag and fetches it into Buffer again).
+            if remote_etag(creds, bucket, key) == md5(file):
                 print(f"same  clip {i}  already in the bucket")
             else:
-                upload(creds, bucket, key, src, "video/mp4")
+                upload(creds, bucket, key, file, "video/mp4")
                 print(f"up    clip {i}  {size / 1e6:6.1f} MB")
             clip["video_url"] = url
         if dry:
-            print("dry run: nothing uploaded, episode.yaml unchanged")
+            print(f"dry run: nothing uploaded, {src.path.name} unchanged")
             return 0
-        path.write_text(yaml.safe_dump(ep, allow_unicode=True, sort_keys=False, width=100), encoding="utf-8")
+        src.save()
 
     bad = 0
     for i, clip in enumerate(clips, 1):
