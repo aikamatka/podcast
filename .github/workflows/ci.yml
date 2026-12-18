@@ -52,9 +52,10 @@ jobs:
         # Plans only. Findings (exit 1, e.g. a missing video_url) are expected before
         # posting; a crash (traceback) is not.
         run: |
-          for d in episodes/[0-9][0-9][0-9]; do
-            n=$((10#${d##*/})); rc=0
-            out=$(python3 scripts/buffer_post.py create "$n" --dry-run 2>&1) || rc=$?
+          for d in episodes/[0-9][0-9][0-9] ennakko fill; do
+            case "$d" in fill) args=(fill) ;; ennakko) args=(create ennakko) ;; *) args=(create "$((10#${d##*/}))") ;; esac
+            rc=0
+            out=$(python3 scripts/buffer_post.py "${args[@]}" --dry-run 2>&1) || rc=$?
             echo "$out"
             if [ "$rc" -gt 1 ] || grep -q Traceback <<<"$out"; then exit 1; fi
           done

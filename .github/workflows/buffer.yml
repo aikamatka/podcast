@@ -1,19 +1,30 @@
 name: buffer
 
-# Schedules an episode's clips to Instagram, TikTok and YouTube Shorts via Buffer.
-# Manual only. A dry run needs no approval. A real run is an irreversible, public action, so
-# it runs in the `buffer` environment: both hosts are its reviewers and self-review is off,
-# so the host who did not start the run approves it (AGENTS.md rule 4).
+# Schedules clips to Instagram, TikTok and YouTube Shorts via Buffer (scripts/buffer_post.py).
+#
+# Manual: a dry run needs no approval. A real run is a public action, so it runs in the
+# `buffer` environment: both hosts are its reviewers and self-review is off, so the host who
+# did not start the run approves it (AGENTS.md rule 4).
+#
+# Daily: Buffer's free plan holds 10 scheduled posts per channel, so `fill` adds the next
+# posts every morning as earlier ones go out. It posts only what is already in the repo
+# (dates, captions, media approved through pull requests to main), and runs only when the
+# repository variable BUFFER_AUTO is "true", which a host sets once both hosts have agreed
+# to the principle (docs/julkaisu.md):
+#   gh variable set BUFFER_AUTO --body true --repo aikamatka/podcast
 on:
   workflow_dispatch:
     inputs:
-      episode:
-        description: "Episode number"
+      source:
+        description: "Episode number, 'ennakko', or 'fill' (everything that fits the queue)"
         required: true
+        default: fill
       dry_run:
         description: "Dry run only"
         type: boolean
         default: true
+  schedule:
+    - cron: "15 5 * * *"   # 07:15 / 08:15 Helsinki, after the 07:00 episode slot
 
 permissions:
   contents: read
@@ -24,7 +35,7 @@ concurrency:
 
 jobs:
   dry-run:
-    if: ${{ inputs.dry_run }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,19 +47,26 @@ jobs:
       - run: pip install PyYAML==6.0.3
       - name: Plan
         env:
-          EPISODE: ${{ inputs.episode }}
+          SOURCE: ${{ inputs.source }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}   # reads the queue only
         run: |
-          [[ "$EPISODE" =~ ^[0-9]+$ ]] || { echo "episode must be a number"; exit 2; }
-          python3 scripts/buffer_post.py create "$EPISODE" --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ "$SOURCE" =~ ^([0-9]+|ennakko|fill)$ ]] || { echo "source must be a number, ennakko or fill"; exit 2; }
+          if [ "$SOURCE" = fill ]; then args=(fill); else args=(create "$SOURCE"); fi
+          python3 scripts/buffer_post.py "${args[@]}" --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
 
   schedule:
-    if: ${{ !inputs.dry_run }}
+    if: >-
+      ${{ (github.event_name == 'workflow_dispatch' && !inputs.dry_run) ||
+          (github.event_name == 'schedule' && vars.BUFFER_AUTO == 'true') }}
     runs-on: ubuntu-latest
-    environment: buffer
+    # The daily fill runs without a reviewer: what it posts was approved when it was merged.
+    environment: ${{ github.event_name == 'schedule' && 'buffer-auto' || 'buffer' }}
     permissions:
-      contents: write   # writes Buffer post ids back to episode.yaml
+      contents: write   # writes Buffer asset and post ids back to the yaml files
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -56,23 +74,24 @@ jobs:
       - name: Schedule
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-          EPISODE: ${{ inputs.episode }}
+          SOURCE: ${{ inputs.source || 'fill' }}
         run: |
-          [[ "$EPISODE" =~ ^[0-9]+$ ]] || { echo "episode must be a number"; exit 2; }
-          python3 scripts/buffer_post.py create "$EPISODE"
-      - name: Commit post ids
+          [[ "$SOURCE" =~ ^([0-9]+|ennakko|fill)$ ]] || { echo "source must be a number, ennakko or fill"; exit 2; }
+          if [ "$SOURCE" = fill ]; then args=(fill); else args=(create "$SOURCE"); fi
+          python3 scripts/buffer_post.py "${args[@]}"
+      - name: Commit ids
         # Also after a failure: ids of the posts already created must reach the repo, or a
         # re-run would create them again.
         if: ${{ !cancelled() }}
         env:
-          EPISODE: ${{ inputs.episode }}
+          SOURCE: ${{ inputs.source || 'fill' }}
         run: |
-          git diff -- episodes/ | tee -a "$GITHUB_STEP_SUMMARY"
+          git diff -- episodes/ ennakko.yaml | tee -a "$GITHUB_STEP_SUMMARY"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add episodes/
+          git add episodes/ ennakko.yaml
           git diff --cached --quiet && exit 0
-          git commit -m "buffer: episode $EPISODE post ids"
+          git commit -m "buffer: $SOURCE post ids"
           for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
-          echo "::error::push failed; the ids are in the run summary, add them to episode.yaml by hand"
+          echo "::error::push failed; the ids are in the run summary, add them to the yaml by hand"
           exit 1

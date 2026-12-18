@@ -45,12 +45,14 @@ site, mp3s on R2 via `scripts/upload_episode.py`); it replaced RSS.com on 2026-1
    it first, then run the real command only after approval.
 9. **Tag the hosts.** `hosts.yml` holds both hosts' accounts per platform. Clip captions
    @-mention both on Instagram and TikTok and link both channels on YouTube (automatic via
-   `{juontajat}`). Every Instagram post also invites both as collaborators
-   (`buffer_post.py` sets Buffer's `metadata.instagram.collaborators`), and every YouTube
-   video and Short invites both channels as collaborators in YouTube Studio by hand (no API).
-   The hosts accept the invites themselves.
+   `{juontajat}`). Every Instagram post invites the hosts who *speak in the clip*
+   (`klipit[].puhujat`, from Video-editori's `Puhujat:` line) as collaborators;
+   `buffer_post.py` sets Buffer's `metadata.instagram.collaborators` (Lauri, 2026-12-18).
+   Every YouTube video and Short invites both channels as collaborators in YouTube Studio
+   by hand (no API). The hosts accept the invites themselves.
 10. **Buffer media must be direct HTTPS URLs** (no redirects, ≤ 1 GB). GitHub release URLs
-   redirect and do not work.
+   redirect and do not work. Buffer fetches each clip into its asset library and posts
+   attach it by id (`buffer_asset`); `video.url` on posts is removed on 2027-04-14.
 
 ## Commands
 

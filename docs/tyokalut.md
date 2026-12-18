@@ -33,9 +33,10 @@ Polku annetaan komennolle argumenttina.
 | `python3 scripts/contact_sheet.py` | kokoaa kaikki brändikuvat yhteen esikatselukuvaan `build/` |
 | `python3 scripts/build_site.py [--today PVM]` | rakentaa sivuston `build/site/`; jakso näkyy `julkaistu`-päivästä alkaen |
 | `python3 scripts/schedule_clips.py episode N PVM` / `launch PVM N… --until PVM` | suunnittelee jakson ja klippien päivät; `--write` tallentaa, `--force` siirtää jo päivätyn jakson |
-| `python3 scripts/upload_clips.py N <klippikansio>` | lataa jakson N klipit R2:een, kirjaa `video_url`:t ja tarkistaa ne (`--dry-run`, `--verify`) |
+| `python3 scripts/upload_clips.py N\|ennakko <klippikansio>` | lataa jakson N klipit (tai trailerin) R2:een, kirjaa `video_url`:t ja tarkistaa ne (`--dry-run`, `--verify`) |
 | `python3 scripts/buffer_post.py channels` | listaa Buffer-kanavien id:t `podcast.yaml`:iin |
-| `python3 scripts/buffer_post.py create N --dry-run` | näyttää jakson N klippipostaukset |
+| `python3 scripts/buffer_post.py create N\|ennakko --dry-run` | näyttää jakson N klippipostaukset (tai ennakkopostaukset) ja sen, mitkä mahtuvat jonoon |
+| `python3 scripts/buffer_post.py fill --dry-run` | kaikki lähteet aikajärjestyksessä jonorajaan (10/kanava) asti; työnkulku `buffer` ajaa tämän päivittäin |
 | `python3 scripts/buffer_post.py create N` | ajastaa ne Bufferiin ja kirjaa id:t heti; käytä mieluummin työnkulkua `buffer` |
 | `python3 scripts/buffer_post.py verify N` | lukee jakson N kirjatut postaukset Bufferista ja vertaa tekstit |
 | `python3 scripts/upload_episode.py N <jaksokansio>` | lataa jakson N mp3:n R2:een, kirjaa `audio_url`:n ja tarkistaa sen kuten Apple (`--dry-run`, `--verify`); `cover` lataa kansikuvan |
@@ -55,5 +56,7 @@ Dependabot ehdottaa päivitykset kuukausittain) sekä ffprobe (vain tuonnissa).
 - `pages` julkaisee sivuston ja syötteen, kun `ci` menee läpi `main`-haarassa, ja joka aamu
   7.00 ja 7.20 Suomen aikaa (UTC-ajastus kattaa kesä- ja talviajan).
 - `buffer` ajastaa klipit käsin käynnistettynä. Kuivaharjoitus ei tarvitse hyväksyntää;
-  oikea ajo odottaa `buffer`-ympäristössä toisen juontajan hyväksyntää.
+  oikea ajo odottaa `buffer`-ympäristössä toisen juontajan hyväksyntää. Kun
+  `BUFFER_AUTO` on `true`, se täydentää jonon myös joka aamu (`fill`,
+  ympäristö `buffer-auto`, ks. docs/julkaisu.md).
 - Actionit on lukittu commit-SHA:han ja fontit commitiin ja tarkistussummiin.

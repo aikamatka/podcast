@@ -62,9 +62,15 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 - [ ] TikTok @aikamatkapodcast: bion linkki vaatii yritystilin tai 1000 seuraajaa.
 - [ ] Juontajien tilit ovat tiedostossa `hosts.yml`. Klippien kuvateksteihin tulevat
       automaattisesti @-maininnat (Instagram, TikTok) ja kanavalinkit (YouTube). Instagramin
-      collab-kutsut molemmille juontajille lähtevät postauksen mukana (`buffer_post.py`).
-      YouTuben yhteistyökutsut lisätään Studiossa käsin (ks. [julkaisu.md](julkaisu.md)).
-      Juontajien pitää hyväksyä kutsu, jotta postaus näkyy myös heidän profiilissaan.
+      collab-kutsu lähtee klipissä puhuville juontajille postauksen mukana
+      (`buffer_post.py`, päätetty 18.12.2026). YouTuben yhteistyökutsut lisätään Studiossa
+      käsin (ks. [julkaisu.md](julkaisu.md)). Juontajan pitää hyväksyä kutsu, jotta
+      postaus näkyy myös hänen profiilissaan.
+- [ ] **P** Päivittäinen Buffer-täydennys (`fill`, docs/julkaisu.md): Lauri hyväksyi
+      periaatteen 18.12.2026, Santerin hyväksyntä puuttuu. Sen jälkeen:
+      `gh variable set BUFFER_AUTO --body true --repo aikamatka/podcast` ja ympäristö
+      `buffer-auto` rajataan `main`-haaraan (Settings → Environments → buffer-auto →
+      Deployment branches).
 - [x] Buffer: Instagram, TikTok ja YouTube liitetty podcastin Buffer-organisaatioon, id:t
       `podcast.yaml` → `some.buffer` (17.12.2026).
 - [x] `BUFFER_API_KEY` on asetettu (9.12.2026) organisaation salaisuudeksi. Arvoja ei
@@ -137,8 +143,14 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       kun osoitteet ovat tiedossa (`podcast.yaml` → `kanavat`).
 - [ ] Tekstitykset YouTubeen. Video-editorin litterointi tuottaa sanatason ajat, joista
       saa .srt-tiedoston. Tekstitys parantaa saavutettavuutta ja hakunäkyvyyttä.
-- [ ] Traileri, noin 60 s, esim. kolmesta parhaasta klipistä, sekä Spotifyyn ja Applelle
-      "trailer"-jakso.
+- [ ] Traileri, noin 45–60 s pystyvideo jaksojen 1–3 parhaista hetkistä, julkaistaan somessa
+      7.1.2027 (`ennakko.yaml`, päätetty 18.12.2026). Video-editori renderöi sen, ja sen
+      jälkeen `upload_clips.py ennakko <kansio>`. Teksti hyväksytään `ennakko.yaml`:ssa.
+      Spotifyyn ja Applelle "trailer"-jakso erikseen (RSS.com).
+- [ ] Jaksojen 1–3 klipit uudella kansifreimillä ja pikkukuvat luettavammalla tekstillä
+      (Video-editori, 18.12.2026). Sen jälkeen `import_episode.py`, `upload_clips.py` ja
+      YouTuben pikkukuvan vaihto: `youtube_upload.py N <video>` asettaa pikkukuvan
+      uudelleen jaksolle, jolla on jo `youtube_id`.
 - [ ] Kanavatraileri YouTubeen tilaamattomille katsojille.
 - [ ] Julkaisupostaus omistajien omilla tileillä samana päivänä (Santeri ja Lauri), ja
       podcastin tili mainittuna.

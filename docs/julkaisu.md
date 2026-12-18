@@ -205,9 +205,27 @@ Lähde: <https://support.google.com/youtube/answer/16554898>
   YouTube Shorts klo 20.00 (`some.aikataulu.ajat`). Ajat säädetään alustojen
   analytiikan mukaan, kun dataa kertyy.
 - Klipin kuvateksti, juontajien tägit ja ajastus menevät Bufferiin komennolla
-  `scripts/buffer_post.py`. Instagramin collab-kutsut molemmille juontajille lähtevät
-  postauksen mukana (`metadata.instagram.collaborators`), ja juontajat hyväksyvät ne.
-  Shortsien YouTube-yhteistyö lisätään Studiossa käsin (ks. yllä).
+  `scripts/buffer_post.py`. Instagramissa klipissä puhuvat juontajat (`klipit[].puhujat`)
+  kutsutaan kanssatekijöiksi postauksen mukana (`metadata.instagram.collaborators`,
+  päätetty 18.12.2026), ja he hyväksyvät kutsun. Shortsien YouTube-yhteistyö lisätään
+  Studiossa käsin (ks. yllä).
+- Klipin ensimmäinen freimi on kansikuva: puhuja terävänä, logo ja jakson numero sekä iso
+  otsikko tummalla pohjalla, jotta teksti erottuu kaikesta kuvasta (Video-editori, päätetty
+  18.12.2026). Instagram ja TikTok saavat kannen freimistä `some.kansifreimi_ms` (0).
+  YouTube Shortsissa kantta ei voi valita rajapinnasta.
+- Ennakkotraileri (`ennakko.yaml`) julkaistaan 7.1.2027 samoin porrastettuna. Se ladataan
+  komennolla `upload_clips.py ennakko <kansio>`.
+- **Jonoraja ja päivittäinen täydennys.** Bufferin ilmaistasolla jonossa voi olla enintään
+  10 ajastettua postausta kanavaa kohden (`some.buffer.jonoraja`). `buffer_post.py fill`
+  käy läpi kaikki jaksot ja ennakkopostaukset ja ajastaa aikaisimmat, jotka mahtuvat
+  jonoon. `buffer`-työnkulku ajaa sen joka aamu klo 7.15, kun repomuuttuja `BUFFER_AUTO`
+  on `true`. Silloin päivät, tekstit ja klipit hyväksytään kerran, kun ne yhdistetään
+  `main`-haaraan, eikä jokaista täydennystä erikseen. Periaate vaatii molempien
+  juontajien hyväksynnän (sääntö 4), ja sen jälkeen toinen juontaja asettaa muuttujan.
+- Buffer hakee klipin omaan mediakirjastoonsa kerran (`buffer_asset`: id ja ETag), ja
+  postaus viittaa siihen id:llä. Jos klippi renderöidään uudelleen samalla nimellä,
+  `upload_clips.py` vertaa sisältöä (MD5) ja lataa sen uudelleen. Buffer hakee uuden
+  version, kun ETag muuttuu. Postaukseen jo liitetty video ei vaihdu itsestään.
 - Klippien videot ovat Cloudflare R2:ssa (ämpäri `aikamatka-media`, osoite
   `https://aikamatka.lavanti.fi/klipit/NNN/<tiedosto>`, käytössä 9.12.2026 alkaen). Buffer
   hakee videon suorasta osoitteesta, joka ei saa ohjata eteenpäin ja jossa tiedosto on alle
@@ -221,6 +239,7 @@ python3 scripts/upload_clips.py 1 <klippikansio> --dry-run
 python3 scripts/upload_clips.py 1 <klippikansio>
 python3 scripts/schedule_clips.py launch 2027-01-05 1 2 3 --until 2027-01-19 --write
 python3 scripts/buffer_post.py create 1 --dry-run
+python3 scripts/buffer_post.py fill --dry-run
 ```
 
 Klippien järjestys on Video-editorin oma: klippi 1 on jakson vahvin poiminta. Järjestystä voi
