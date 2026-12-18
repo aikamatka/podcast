@@ -45,44 +45,44 @@ klipit:
   otsikko: Jos tietokone on näppäimistö, tekoäly voi tehdä kaiken
   teksti: Santeri perustelee humanistin näkökulmasta, miksi merkkejä arvaava kone pystyy periaatteessa
     tekemään tietokoneella mitä tahansa, mitä ihminenkin.
-  puhujat:
-  - santeri
   lahde_s:
   - 1126.2
   - 1166.2
+  puhujat:
+  - santeri
   julkaisu:
     instagram: null
     tiktok: null
     youtube_shorts: null
-  video_url: null
   ajastus: '2027-01-13'
+  video_url: https://aikamatka.lavanti.fi/klipit/001/ai-kamatka-01-klippi-1-jos-tietokone-on-nappaimisto-tekoaly-voi.mp4
 - tiedosto: ai-kamatka-01-klippi-2-kymmenen-vuoden-koodarikokemus-viidessa.mp4
   otsikko: Kymmenen vuoden koodarikokemus viidessä minuutissa
   teksti: Lauri vertaa kymmenen vuoden ohjelmistokehittäjän uraansa siihen, että nyt kuka tahansa voi
     tilata nettisivun tekoälyltä minuuteissa.
-  puhujat:
-  - lauri
   lahde_s:
   - 1945.6
   - 1993.4
+  puhujat:
+  - lauri
   julkaisu:
     instagram: null
     tiktok: null
     youtube_shorts: null
-  video_url: null
   ajastus: '2027-01-17'
+  video_url: https://aikamatka.lavanti.fi/klipit/001/ai-kamatka-01-klippi-2-kymmenen-vuoden-koodarikokemus-viidessa.mp4
 - tiedosto: ai-kamatka-01-klippi-3-nykyinen-tekoaly-on-huonoin-mita-tulemme.mp4
   otsikko: Nykyinen tekoäly on huonoin, mitä tulemme näkemään
   teksti: Santeri muistuttaa, että oletukset siitä, mihin tekoäly ei pysty, vanhenevat nopeasti, koska
     kehitys ei ole pysähtynyt.
-  puhujat:
-  - santeri
   lahde_s:
   - 2160.8
   - 2202.1
+  puhujat:
+  - santeri
   julkaisu:
     instagram: null
     tiktok: null
     youtube_shorts: null
-  video_url: null
   ajastus: '2027-01-22'
+  video_url: https://aikamatka.lavanti.fi/klipit/001/ai-kamatka-01-klippi-3-nykyinen-tekoaly-on-huonoin-mita-tulemme.mp4

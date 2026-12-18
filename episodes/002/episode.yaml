@@ -44,44 +44,44 @@ klipit:
   otsikko: Voiko tekoäly päättää toimeentulotuesta?
   teksti: Lauri Lavanti selittää, miksi toimeentulotuen ohjelmointi on vaikeaa ja miksi tekoälyn tekemän
     päätöksen pitäisi silti olla tarkistettavissa ja toistettavissa.
-  puhujat:
-  - lauri
   lahde_s:
   - 353.5
   - 397.8
+  puhujat:
+  - lauri
   julkaisu:
     instagram: null
     tiktok: null
     youtube_shorts: null
-  video_url: null
   ajastus: '2027-01-14'
+  video_url: https://aikamatka.lavanti.fi/klipit/002/ai-kamatka-02-klippi-1-voiko-tekoaly-paattaa-toimeentulotuesta.mp4
 - tiedosto: ai-kamatka-02-klippi-2-hallintoa-ei-automatisoida-ilman.mp4
   otsikko: Hallintoa ei automatisoida ilman yhteistä dataa
   teksti: Santeri Leinonen epäilee, että julkisen hallinnon automatisointi kompastuu ensin siihen, ettei
     tieto kulje ministeriöstä toiseen.
-  puhujat:
-  - santeri
   lahde_s:
   - 448.5
   - 492.6
+  puhujat:
+  - santeri
   julkaisu:
     instagram: null
     tiktok: null
     youtube_shorts: null
-  video_url: null
   ajastus: '2027-01-19'
+  video_url: https://aikamatka.lavanti.fi/klipit/002/ai-kamatka-02-klippi-2-hallintoa-ei-automatisoida-ilman.mp4
 - tiedosto: ai-kamatka-02-klippi-3-digipalveluissa-pitaa-tietaa-mista-etsia.mp4
   otsikko: Digipalveluissa pitää tietää, mistä etsiä
   teksti: Lauri Lavanti kuvaa, miten tekoäly voisi poistaa tarpeen tuntea oikeat valikot, lomakkeet ja
     avainsanat.
-  puhujat:
-  - lauri
   lahde_s:
   - 1752.9
   - 1795.5
+  puhujat:
+  - lauri
   julkaisu:
     instagram: null
     tiktok: null
     youtube_shorts: null
-  video_url: null
   ajastus: '2027-01-24'
+  video_url: https://aikamatka.lavanti.fi/klipit/002/ai-kamatka-02-klippi-3-digipalveluissa-pitaa-tietaa-mista-etsia.mp4

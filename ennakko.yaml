@@ -1,15 +1,12 @@
-# Social posts that belong to no single episode (scripts/sources.py → "ennakko").
-# Same fields as an episode's klipit[]; captions from podcast.yaml → some.kuvateksti_ennakko.
-# Upload: python3 scripts/upload_clips.py ennakko <folder>; schedule: buffer_post.py create ennakko.
 postaukset:
 - tiedosto: aikamatka-traileri.mp4
   otsikko: Uusi podcast tekoälystä ja Suomen turvallisuudesta
-  teksti: AIkamatka alkaa tiistaina 12.1. Kolme ensimmäistä jaksoa julkaistaan samana päivänä
-    YouTubessa ja podcast-sovelluksissa.
+  teksti: AIkamatka alkaa tiistaina 12.1. Kolme ensimmäistä jaksoa julkaistaan samana päivänä YouTubessa
+    ja podcast-sovelluksissa.
   puhujat:
   - santeri
   - lauri
-  video_url: null
+  video_url: https://aikamatka.lavanti.fi/klipit/ennakko/aikamatka-traileri.mp4
   ajastus: '2027-01-07'
   julkaisu:
     instagram: null
