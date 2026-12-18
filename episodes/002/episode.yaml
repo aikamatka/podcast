@@ -53,7 +53,7 @@ klipit:
     instagram: null
     tiktok: null
     youtube_shorts: null
-  video_url: https://aikamatka.lavanti.fi/klipit/002/ai-kamatka-02-klippi-1-voiko-tekoaly-paattaa-toimeentulotuesta.mp4
+  video_url: null
   ajastus: '2027-01-14'
 - tiedosto: ai-kamatka-02-klippi-2-hallintoa-ei-automatisoida-ilman.mp4
   otsikko: Hallintoa ei automatisoida ilman yhteistä dataa
@@ -68,7 +68,7 @@ klipit:
     instagram: null
     tiktok: null
     youtube_shorts: null
-  video_url: https://aikamatka.lavanti.fi/klipit/002/ai-kamatka-02-klippi-2-hallintoa-ei-automatisoida-ilman.mp4
+  video_url: null
   ajastus: '2027-01-19'
 - tiedosto: ai-kamatka-02-klippi-3-digipalveluissa-pitaa-tietaa-mista-etsia.mp4
   otsikko: Digipalveluissa pitää tietää, mistä etsiä
@@ -83,5 +83,5 @@ klipit:
     instagram: null
     tiktok: null
     youtube_shorts: null
-  video_url: https://aikamatka.lavanti.fi/klipit/002/ai-kamatka-02-klippi-3-digipalveluissa-pitaa-tietaa-mista-etsia.mp4
+  video_url: null
   ajastus: '2027-01-24'

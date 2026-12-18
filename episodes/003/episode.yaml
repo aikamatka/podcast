@@ -55,7 +55,7 @@ klipit:
     instagram: null
     tiktok: null
     youtube_shorts: null
-  video_url: https://aikamatka.lavanti.fi/klipit/003/ai-kamatka-03-klippi-1-miten-tekoalyn-etumatka-kasvattaa.mp4
+  video_url: null
   ajastus: '2027-01-15'
 - tiedosto: ai-kamatka-03-klippi-2-huonompikin-kielimalli-riittaa-hyvalla.mp4
   otsikko: Huonompikin kielimalli riittää hyvällä arkkitehtuurilla
@@ -70,7 +70,7 @@ klipit:
     instagram: null
     tiktok: null
     youtube_shorts: null
-  video_url: https://aikamatka.lavanti.fi/klipit/003/ai-kamatka-03-klippi-2-huonompikin-kielimalli-riittaa-hyvalla.mp4
+  video_url: null
   ajastus: '2027-01-20'
 - tiedosto: ai-kamatka-03-klippi-3-asml-on-euroopan-ainoa-vipuvarsi.mp4
   otsikko: ASML on Euroopan ainoa vipuvarsi tekoälykisassa
@@ -85,5 +85,5 @@ klipit:
     instagram: null
     tiktok: null
     youtube_shorts: null
-  video_url: https://aikamatka.lavanti.fi/klipit/003/ai-kamatka-03-klippi-3-asml-on-euroopan-ainoa-vipuvarsi.mp4
+  video_url: null
   ajastus: '2027-01-25'
