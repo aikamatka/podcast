@@ -28,7 +28,9 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 
 - [x] Podcastille yhteinen sähköposti, jota molemmat lukevat (16.12.2026). Sitä
       tarvitaan RSS-syötteen omistajaosoitteeksi, joka on julkinen, sekä tilien palautukseen.
-      Vaihda se RSS.com:n omistajaosoitteeksi ennen kuin syöte lisätään Spotifyyn ja Applelle.
+      Se on RSS.com-tilin sähköposti (tarkistettu 18.12.2026), jota RSS.com käyttää syötteen
+      omistajaosoitteena. Erillistä kenttää ei ole. Syötteessä ei vielä ollut osoitetta
+      ennen ensimmäistä jaksoa; tarkista `<itunes:email>` ennen Spotify-vahvistusta.
 - [ ] Kaksivaiheinen tunnistautuminen kaikilla tileillä (YouTube, Instagram, TikTok,
       Buffer, GitHub-organisaatio). Toinen omistaja varalle jokaiseen, jos alusta sen sallii.
 - [x] YouTube: kanavan banneri, kuvaus (`youtube_kanava`) ja kahva @aikamatka ovat livenä
