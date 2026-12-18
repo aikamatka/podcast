@@ -10,6 +10,9 @@ muuttuvat, joten tarkista ne uudelleen ennen kuin maksat mitään.
   - Jakson mp3 ladataan RSS.com:iin selaimessa. Kuvaus on tiedostossa `texts/jakso-NNN.md`
     ja kansikuva `assets/kansikuva-3000.jpg`. Ilmaistasolla ei ole rajapintaa, joten tämä
     vaihe on käsityötä.
+  - Ilmaistasolla voi olla ajastettuna vain yksi jakso kerrallaan (todettu 18.12.2026).
+    Jakson numero, tyyppi Full, explicit No ja AI content No täytetään lomakkeeseen.
+    Ajastuksen kellonaika on selaimen aikavyöhykkeessä.
   - RSS.com:n syöte lisätään kerran Spotifyyn, Apple Podcastsiin, Amazon Musiciin, Podimoon,
     Pocket Castsiin ja Podcast Indexiin.
   - Video menee YouTubeen (`scripts/youtube_upload.py`). Spotifyyn sen voi halutessaan

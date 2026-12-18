@@ -84,6 +84,11 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       `YOUTUBE_REFRESH_TOKEN` organisaation salaisuuksina ja paikallisessa `.env`:ssä,
       soittolistan id `podcast.yaml`:ssa. Ohje: docs/youtube.md.
 - [x] RSS.com:n syöte on livenä (`podcast.yaml` → `kanavat.rss`), jaksoja ei vielä ole.
+- [x] Jaksot 1–3 ladattu RSS.com:iin (18.12.2026). Jakso 1 on ajastettu 12.1.2027 klo 7.00.
+      Jaksot 2 ja 3 ovat luonnoksina, koska ilmaistasolla voi olla ajastettuna vain yksi
+      jakso kerrallaan (toinen ajastus ohjaa maksulliseen tilaukseen).
+- [ ] **12.1.2027 klo 7.00 jälkeen:** RSS.com → Episodes: jakson 2 "Publish", sitten jakson 3
+      "Publish", tässä järjestyksessä, jotta jakso 3 on syötteessä uusin.
 - [ ] Kun ensimmäinen jakso on RSS.com:ssa: Spotify for Creators: ohjelman omistuksen vahvistus RSS:n kautta. Apple Podcasts
       Connect: syötteen lisäys. Lisäksi Amazon Music, Podimo, Pocket Casts ja Podcast Index.
 
