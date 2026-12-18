@@ -314,13 +314,12 @@ def read_back(token: Token, vid: str, body: dict) -> bool:
         return False
     sn, st = res[0]["snippet"], res[0]["status"]
     ok = sn["title"] == body["snippet"]["title"] and st["privacyStatus"] == "private"
-    ok = ok and sorted(sn.get("tags", [])) == sorted(body["snippet"]["tags"])  # YouTube sorts them
     want = body["status"].get("publishAt")
     if want:
         ok = ok and st.get("publishAt", "").replace(".000", "") == want
+    # Tags are reported, not checked: a GET right after a write can lag behind it.
     print(f"{'ok  ' if ok else 'FAIL'} read-back: {st['privacyStatus']}, publishAt {st.get('publishAt')}, "
-          f"upload {st.get('uploadStatus')}, {len(sn.get('tags', []))} tags, "
-          f"containsSyntheticMedia {st.get('containsSyntheticMedia', '-')}")
+          f"upload {st.get('uploadStatus')}, {len(sn.get('tags', []))} tags")
     return ok
 
 
@@ -374,13 +373,16 @@ def cmd_upload(n: int, video: Path, dry: bool, private: bool) -> int:
 def cmd_update(n: int, dry: bool) -> int:
     """Rewrite snippet and status of an uploaded video from the repo (videos.update replaces
     both parts whole: a title or description edited in Studio is overwritten, so the diff
-    against the live video is printed first)."""
+    against the live video is printed first). Visibility and schedule stay as they are live."""
     show, _, ep = load(n)
     vid = (ep.get("julkaisu") or {}).get("youtube_id")
     if not vid:
         print(f"FAIL episode {n} has no julkaisu.youtube_id")
         return 1
     p, findings, warnings = plan(show, ep, None, False)
+    # Visibility is never changed here: privacyStatus and publishAt come from the live video
+    # below, so a schedule in the past (the video is already public) is not a finding.
+    findings = [f for f in findings if "publishAt" not in f and "julkaistu" not in f]
     body = {"id": vid, **p["body"]}
     for w in warnings:
         print("WARN", w)
@@ -399,6 +401,10 @@ def cmd_update(n: int, dry: bool) -> int:
     live = res[0]
     # Writable but not managed here: keep the live value rather than reset it to a default.
     body["status"].setdefault("publicStatsViewable", live["status"].get("publicStatsViewable", True))
+    body["status"]["privacyStatus"] = live["status"]["privacyStatus"]
+    body["status"].pop("publishAt", None)
+    if live["status"].get("publishAt"):
+        body["status"]["publishAt"] = live["status"]["publishAt"].replace(".000", "")
     changes = 0
     for part in ("snippet", "status"):
         for k, want in body[part].items():

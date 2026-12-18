@@ -122,7 +122,8 @@ python3 scripts/youtube_upload.py update 4 --dry-run
 
 Kuivaharjoitus näyttää, mitkä kentät eroavat repon ja YouTuben välillä. Ilman lippua komento
 kirjoittaa otsikon, kuvauksen, tunnisteet, kategorian, kielen ja tilan reposta videoon. Studiossa
-käsin muutettu otsikko tai kuvaus korvautuu siis repon versiolla. Tee tekstimuutokset siksi
+käsin muutettu otsikko tai kuvaus korvautuu siis repon versiolla. Näkyvyyteen ja ajastukseen
+komento ei koske, eivätkä Studiossa tehdyt yhteistyökutsut, loppunäytöt tai kortit muutu. Tee tekstimuutokset siksi
 repoon (`episode.yaml`, sitten `texts.py check`). Tämä on peruttava muutos, joten siihen riittää
 toisen juontajan hyväksyntä (AGENTS.md, sääntö 4).
 
