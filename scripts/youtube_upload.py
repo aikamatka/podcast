@@ -314,7 +314,7 @@ def read_back(token: Token, vid: str, body: dict) -> bool:
         return False
     sn, st = res[0]["snippet"], res[0]["status"]
     ok = sn["title"] == body["snippet"]["title"] and st["privacyStatus"] == "private"
-    ok = ok and sn.get("tags", []) == body["snippet"]["tags"]
+    ok = ok and sorted(sn.get("tags", [])) == sorted(body["snippet"]["tags"])  # YouTube sorts them
     want = body["status"].get("publishAt")
     if want:
         ok = ok and st.get("publishAt", "").replace(".000", "") == want
@@ -405,6 +405,10 @@ def cmd_update(n: int, dry: bool) -> int:
             got = live[part].get(k)
             if k == "publishAt" and got:
                 got = got.replace(".000", "")
+            if k == "tags" and got:  # YouTube stores tags sorted
+                got, want = sorted(got), sorted(want)
+            if k == "containsSyntheticMedia" and got is None:
+                continue  # write-only: in the update response, never in a later GET
             if got != want:
                 changes += 1
                 short = (lambda v: f"{len(v)} chars" if k == "description" else repr(v))
@@ -415,9 +419,15 @@ def cmd_update(n: int, dry: bool) -> int:
     if dry:
         print(f"dry run: nothing sent ({changes} changes to {vid})")
         return 0
-    call("PUT", f"{API}/videos?part=snippet,status", token, body)
-    print(f"ok   updated {vid}")
-    return 0 if read_back(token, vid, body) else 1
+    res = call("PUT", f"{API}/videos?part=snippet,status", token, body)
+    ok = (sorted(res["snippet"].get("tags", [])) == sorted(body["snippet"]["tags"])
+          and res["status"].get("containsSyntheticMedia") == body["status"]["containsSyntheticMedia"]
+          and res["status"].get("publishAt", "").replace(".000", "") == body["status"].get("publishAt", ""))
+    print(f"{'ok  ' if ok else 'FAIL'} updated {vid}: {len(res['snippet'].get('tags', []))} tags, "
+          f"containsSyntheticMedia {res['status'].get('containsSyntheticMedia')}, "
+          f"publishAt {res['status'].get('publishAt')} (from the update response; a GET right "
+          "after may still show the old values)")
+    return 0 if ok else 1
 
 
 def cmd_playlists() -> int:
