@@ -109,5 +109,22 @@ jälkeen.
 - `--private` tekee testilatauksen: yksityinen, ei ajastusta eikä soittolistaa, eikä
   mitään kirjata tiedostoon. Poista testivideo YouTube Studiosta heti tarkistuksen jälkeen.
 
+Tunnisteet ovat kanavan avainsanat (`podcast.yaml` → `johdetut.youtube_avainsanat`, enintään
+500 merkkiä). Kysymykseen "Muokattu sisältö" skripti vastaa "ei". Jos jaksossa joskus on
+aidolta näyttävää tekoälyllä tehtyä tai muokattua ääntä, kuvaa tai tapahtumaa, muuta
+`containsSyntheticMedia` skriptissä ennen latausta.
+
+### Jo ladatun videon tiedot
+
+```bash
+python3 scripts/youtube_upload.py update 4 --dry-run
+```
+
+Kuivaharjoitus näyttää, mitkä kentät eroavat repon ja YouTuben välillä. Ilman lippua komento
+kirjoittaa otsikon, kuvauksen, tunnisteet, kategorian, kielen ja tilan reposta videoon. Studiossa
+käsin muutettu otsikko tai kuvaus korvautuu siis repon versiolla. Tee tekstimuutokset siksi
+repoon (`episode.yaml`, sitten `texts.py check`). Tämä on peruttava muutos, joten siihen riittää
+toisen juontajan hyväksyntä (AGENTS.md, sääntö 4).
+
 Kiintiö: lataus maksaa 1 yksikön omasta latauskiintiöstään (100 päivässä), pikkukuva ja
 soittolista 50 yksikköä kumpikin tavallisesta 10 000 yksikön päiväkiintiöstä.

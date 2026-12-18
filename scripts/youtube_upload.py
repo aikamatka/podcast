@@ -5,13 +5,17 @@
     python3 scripts/youtube_upload.py 3 <video.mp4>             # upload, schedule, write youtube_id
     python3 scripts/youtube_upload.py 3 <video.mp4> --private   # test upload: private, no schedule,
                                                                 # no playlist, nothing written back
+    python3 scripts/youtube_upload.py update 3 --dry-run        # diff an uploaded video's metadata
+    python3 scripts/youtube_upload.py update 3                  # ... and rewrite it from the repo
     python3 scripts/youtube_upload.py playlists                 # list the channel's playlist ids
     python3 scripts/youtube_upload.py auth | gh secret set YOUTUBE_REFRESH_TOKEN --org aikamatka --visibility all
 
 What it sends (YouTube Data API v3):
 
 - title ``AIkamatka #N | <otsikko>``, description = ``scripts/texts.py episode N`` (same function)
-- category 28 (Science & Technology), language fi, not made for kids
+- category 28 (Science & Technology), language fi, not made for kids, no altered or
+  synthetic content (Studio's "Altered content": no)
+- tags = the channel keywords ``podcast.yaml`` → ``johdetut.youtube_avainsanat``
 - ``privacyStatus: private`` with ``publishAt`` = ``julkaistu`` + ``some.aikataulu.jakso_klo``
   (Finnish time), so YouTube makes it public at that moment by itself
 - resumable upload in 32 MiB chunks, retried on network and 5xx errors, token refreshed as
@@ -55,7 +59,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from texts import episode_description  # noqa: E402
+from texts import derived, episode_description  # noqa: E402
 
 API = "https://www.googleapis.com/youtube/v3"
 UPLOAD = "https://www.googleapis.com/upload/youtube/v3"
@@ -68,6 +72,9 @@ ENV = ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN")
 CHUNK = 128 * 256 * 1024  # 32 MiB; resumable chunks must be multiples of 256 KiB
 RETRY_STATUS = {500, 502, 503, 504}
 TITLE_MAX, DESC_MAX_BYTES, THUMB_MAX = 100, 5000, 2 * 1024 * 1024
+# Video tags: 500 characters in all, a tag with a space counts with its quotes and tags are
+# joined by commas (YouTube Data API reference, videos resource, snippet.tags).
+TAGS_MAX = 500
 
 
 # ---------------------------------------------------------------- credentials and HTTP
@@ -153,12 +160,25 @@ def publish_at(show: dict, ep: dict) -> str | None:
     return local.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def plan(show: dict, ep: dict, video: Path, private: bool) -> tuple[dict, list[str], list[str]]:
-    """The video resource to send, plus blocking findings and warnings."""
+def tags(show: dict) -> list[str]:
+    """Video tags = the channel keywords (podcast.yaml johdetut.youtube_avainsanat)."""
+    return [t.strip() for t in derived(show)["youtube_avainsanat"].split(",") if t.strip()]
+
+
+def tags_length(tags: list[str]) -> int:
+    return sum(len(t) + (2 if " " in t else 0) for t in tags) + max(len(tags) - 1, 0)
+
+
+def plan(show: dict, ep: dict, video: Path | None, private: bool) -> tuple[dict, list[str], list[str]]:
+    """The video resource to send, plus blocking findings and warnings. video None = metadata
+    update of a video already on YouTube: no file checks."""
     n = ep["numero"]
     findings, warnings = [], []
     title = f"{show['nimi']} #{n} | {ep['otsikko']}"
     desc = episode_description(show, ep)
+    tag_list = tags(show)
+    if tags_length(tag_list) > TAGS_MAX:
+        findings.append(f"tags {tags_length(tag_list)} chars > {TAGS_MAX}")
     if private:
         title = f"TESTI {title}"[:TITLE_MAX]
     if len(title) > TITLE_MAX:
@@ -169,7 +189,9 @@ def plan(show: dict, ep: dict, video: Path, private: bool) -> tuple[dict, list[s
         if "<" in text or ">" in text:
             findings.append(f"{what} contains < or >, which YouTube rejects")
 
-    if not video.is_file():
+    if video is None:
+        pass
+    elif not video.is_file():
         findings.append(f"video file not found: {video.name}")
     else:
         if video.suffix.lower() != ".mp4":
@@ -184,10 +206,12 @@ def plan(show: dict, ep: dict, video: Path, private: bool) -> tuple[dict, list[s
     elif thumb.stat().st_size > THUMB_MAX:
         findings.append(f"{thumb.relative_to(ROOT)} is over 2 MB")
 
+    # containsSyntheticMedia answers Studio's "Altered content" question: no realistic
+    # AI-generated or altered people, voices or events. Change it if an episode ever has some.
     status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False,
-              "embeddable": True, "license": "youtube"}
+              "containsSyntheticMedia": False, "embeddable": True, "license": "youtube"}
     if not private:
-        if (ep.get("julkaisu") or {}).get("youtube_id"):
+        if video is not None and (ep.get("julkaisu") or {}).get("youtube_id"):
             warnings.append(f"already uploaded as {ep['julkaisu']['youtube_id']}: "
                             "only the thumbnail and playlist steps run")
         at = publish_at(show, ep)
@@ -203,7 +227,7 @@ def plan(show: dict, ep: dict, video: Path, private: bool) -> tuple[dict, list[s
 
     body = {
         "snippet": {"title": title, "description": desc, "categoryId": "28",  # Science & Technology
-                    "defaultLanguage": "fi", "defaultAudioLanguage": "fi"},
+                    "tags": tag_list, "defaultLanguage": "fi", "defaultAudioLanguage": "fi"},
         "status": status,
     }
     return {"body": body, "thumb": thumb}, findings, warnings
@@ -290,11 +314,13 @@ def read_back(token: Token, vid: str, body: dict) -> bool:
         return False
     sn, st = res[0]["snippet"], res[0]["status"]
     ok = sn["title"] == body["snippet"]["title"] and st["privacyStatus"] == "private"
+    ok = ok and sn.get("tags", []) == body["snippet"]["tags"]
     want = body["status"].get("publishAt")
     if want:
         ok = ok and st.get("publishAt", "").replace(".000", "") == want
     print(f"{'ok  ' if ok else 'FAIL'} read-back: {st['privacyStatus']}, publishAt {st.get('publishAt')}, "
-          f"upload {st.get('uploadStatus')}")
+          f"upload {st.get('uploadStatus')}, {len(sn.get('tags', []))} tags, "
+          f"containsSyntheticMedia {st.get('containsSyntheticMedia', '-')}")
     return ok
 
 
@@ -306,6 +332,7 @@ def cmd_upload(n: int, video: Path, dry: bool, private: bool) -> int:
     body = p["body"]
     playlist = None if private else show["kanavat"]["youtube"].get("soittolista")
     print(f"title       {body['snippet']['title']}")
+    print(f"tags        {len(body['snippet']['tags'])}, {tags_length(body['snippet']['tags'])}/{TAGS_MAX} chars")
     print(f"publishAt   {body['status'].get('publishAt', '-')} (private until then)")
     print(f"thumbnail   {p['thumb'].relative_to(ROOT)}")
     print(f"playlist    {playlist or '-'}")
@@ -341,6 +368,55 @@ def cmd_upload(n: int, video: Path, dry: bool, private: bool) -> int:
             path.write_text(yaml.safe_dump(ep, allow_unicode=True, sort_keys=False, width=100), encoding="utf-8")
             print(f"ok   julkaisu.youtube_id written to {path.relative_to(ROOT)}: commit it")
     finish(token, show, vid, p["thumb"], playlist)
+    return 0 if read_back(token, vid, body) else 1
+
+
+def cmd_update(n: int, dry: bool) -> int:
+    """Rewrite snippet and status of an uploaded video from the repo (videos.update replaces
+    both parts whole: a title or description edited in Studio is overwritten, so the diff
+    against the live video is printed first)."""
+    show, _, ep = load(n)
+    vid = (ep.get("julkaisu") or {}).get("youtube_id")
+    if not vid:
+        print(f"FAIL episode {n} has no julkaisu.youtube_id")
+        return 1
+    p, findings, warnings = plan(show, ep, None, False)
+    body = {"id": vid, **p["body"]}
+    for w in warnings:
+        print("WARN", w)
+    for f in findings:
+        print("FAIL", f)
+    if findings:
+        return 1
+    if not all(env(k) for k in ENV):
+        print("credentials missing (docs/youtube.md)")
+        return 2
+    token = Token()
+    res = call("GET", f"{API}/videos?part=snippet,status&id={vid}", token).get("items") or []
+    if not res:
+        print(f"FAIL video {vid} not found")
+        return 1
+    live = res[0]
+    # Writable but not managed here: keep the live value rather than reset it to a default.
+    body["status"].setdefault("publicStatsViewable", live["status"].get("publicStatsViewable", True))
+    changes = 0
+    for part in ("snippet", "status"):
+        for k, want in body[part].items():
+            got = live[part].get(k)
+            if k == "publishAt" and got:
+                got = got.replace(".000", "")
+            if got != want:
+                changes += 1
+                short = (lambda v: f"{len(v)} chars" if k == "description" else repr(v))
+                print(f"change {part}.{k}: {short(got) if got is not None else '-'} -> {short(want)}")
+    if not changes:
+        print(f"ok   {vid} already matches the repo")
+        return 0
+    if dry:
+        print(f"dry run: nothing sent ({changes} changes to {vid})")
+        return 0
+    call("PUT", f"{API}/videos?part=snippet,status", token, body)
+    print(f"ok   updated {vid}")
     return 0 if read_back(token, vid, body) else 1
 
 
@@ -413,6 +489,12 @@ def main(argv: list[str]) -> int:
     if argv and argv[0] == "playlists":
         return cmd_playlists()
     args = [a for a in argv if not a.startswith("--")]
+    if len(args) == 2 and args[0] == "update" and args[1].isdigit():
+        try:
+            return cmd_update(int(args[1]), "--dry-run" in argv)
+        except RuntimeError as e:
+            print("FAIL", e)
+            return 1
     if len(args) != 2 or not args[0].isdigit():
         print(__doc__)
         return 2

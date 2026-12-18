@@ -39,6 +39,7 @@ Polku annetaan komennolle argumenttina.
 | `python3 scripts/buffer_post.py verify N` | lukee jakson N kirjatut postaukset Bufferista ja vertaa tekstit |
 | `python3 scripts/build_feed.py` | oman syötteen rakentaja; ei käytössä, koska syöte on RSS.com:n |
 | `python3 scripts/youtube_upload.py N <video> --dry-run` | näyttää jakson N YouTube-latauksen; ilman lippua lataa, ajastaa ja kirjaa `youtube_id`:n (docs/youtube.md) |
+| `python3 scripts/youtube_upload.py update N --dry-run` | näyttää, miten jo ladatun jakson N YouTube-tiedot eroavat reposta; ilman lippua kirjoittaa ne reposta videoon |
 | `python3 scripts/leak_scan.py` | estää yksityisten polkujen, sähköpostien ja avainten pääsyn julki |
 
 Riippuvuudet ovat Python 3.11+, PyYAML ja Pillow (versiot lukittu `requirements.txt`:ssä,
