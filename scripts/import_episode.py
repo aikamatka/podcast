@@ -67,6 +67,8 @@ def parse_klipit(text: str) -> list[dict]:
                 cur["otsikko"] = val.strip()
             elif key == "teksti":
                 cur["teksti"] = val.strip()
+            elif key == "puhujat":  # who speaks in the clip (hosts.yml `tunnus`), screen order
+                cur["puhujat"] = [p.strip().lower() for p in val.split(",") if p.strip()]
             elif key == "lähde":
                 r = re.search(r"([\d.]+)-([\d.]+)\s*s", val)
                 if r:

@@ -152,9 +152,34 @@ def check(show: dict, eps: list[dict]) -> tuple[list[str], list[str]]:
         # owners decided 2026-12-08: the name is written "AIkamatka", never "AI-kamatka"
         if "AI-kamatka" in (ep.get("kuvaus") or "") + (ep.get("otsikko") or ""):
             errors.append(f"episode {n}: spell the show 'AIkamatka', not 'AI-kamatka'")
+        ids = [h.get("tunnus") for h in show["tilit"]]
         for c in ep.get("klipit") or []:
             if len(c.get("otsikko") or "") > 100:
                 errors.append(f"episode {n} clip {c.get('tiedosto')}: title over 100 chars (YouTube Shorts)")
+            # Instagram collaborators are the speakers: an empty or unknown list would invite nobody
+            p = c.get("puhujat")
+            if not p or not isinstance(p, list) or any(x not in ids for x in p):
+                errors.append(f"episode {n} clip {c.get('tiedosto')}: puhujat {p!r} must list hosts.yml tunnus values {ids}")
+            elif p != [x for x in ids if x in p]:
+                errors.append(f"episode {n} clip {c.get('tiedosto')}: puhujat out of screen order (Santeri first)")
+    promo = ROOT / "ennakko.yaml"
+    ids = [h.get("tunnus") for h in show["tilit"]]
+    for i, c in enumerate(((yaml.safe_load(promo.read_text(encoding="utf-8")) or {}) if promo.exists() else {})
+                          .get("postaukset") or []):
+        where = f"ennakko.yaml #{i + 1}"
+        for f in ("tiedosto", "otsikko", "teksti"):
+            if not isinstance(c.get(f), str) or not c[f].strip():
+                errors.append(f"{where}: missing {f}")
+        text = f"{c.get('otsikko') or ''} {c.get('teksti') or ''}"
+        if len(c.get("otsikko") or "") > 100:
+            errors.append(f"{where}: title over 100 chars (YouTube Shorts)")
+        if "<" in text or ">" in text or unicodedata.normalize("NFC", text) != text:
+            errors.append(f"{where}: < or > or non-NFC text")
+        if "AI-kamatka" in text:
+            errors.append(f"{where}: spell the show 'AIkamatka', not 'AI-kamatka'")
+        p = c.get("puhujat")
+        if not p or any(x not in ids for x in p) or p != [x for x in ids if x in p]:
+            errors.append(f"{where}: puhujat {p!r} must list hosts.yml tunnus values in screen order")
     aik = show["some"]["aikataulu"]
     for k, v in {"jakso_klo": aik["jakso_klo"], **{f"ajat.{a}": b for a, b in aik["ajat"].items()}}.items():
         # unquoted 17:00 is YAML for 1020, which buffer_post would turn into 10:20

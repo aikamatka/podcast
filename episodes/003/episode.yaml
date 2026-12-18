@@ -46,6 +46,8 @@ klipit:
   otsikko: Miten tekoälyn etumatka kasvattaa itseään
   teksti: Lauri Lavanti selittää pokkarikustantamon esimerkillä, miten paremmilla malleilla puolen vuoden
     etumatka voi kasvaa vuodeksi.
+  puhujat:
+  - lauri
   lahde_s:
   - 1397.5
   - 1446.5
@@ -59,6 +61,8 @@ klipit:
   otsikko: Huonompikin kielimalli riittää hyvällä arkkitehtuurilla
   teksti: Santeri Leinonen jakaa tekoälyn kolmeen tasoon ja perustelee, miksi arkkitehtuuri voi ratkaista
     enemmän kuin uusin malli.
+  puhujat:
+  - santeri
   lahde_s:
   - 1451.7
   - 1496.3
@@ -72,6 +76,8 @@ klipit:
   otsikko: ASML on Euroopan ainoa vipuvarsi tekoälykisassa
   teksti: Lauri Lavanti kertoo, miksi hollantilaisen ASML:n sirukoneet ovat Euroopan tärkein neuvotteluvaltti
     Yhdysvaltoja ja Kiinaa vastaan.
+  puhujat:
+  - lauri
   lahde_s:
   - 1692.0
   - 1734.0
