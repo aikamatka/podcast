@@ -39,9 +39,11 @@ argument-hint: <N> <delivered-folder>
    - Clips: `python3 scripts/upload_clips.py N <clip-folder>` sets `video_url`. Show
      `python3 scripts/buffer_post.py create N --dry-run`, then run the `buffer` workflow
      with dry run off; the other host approves it in the `buffer` environment, and the
-     workflow commits the post ids. Instagram collab invites go out with each post; the
-     hosts accept them. Once each Short is live, invite both channels as collaborators on
-     it in YouTube Studio as with the full episode.
+     workflow commits the post ids. Only the earliest 10 posts per channel fit Buffer's
+     queue; with `BUFFER_AUTO` on, the daily `fill` adds the rest. Check that every clip
+     has `puhujat` (from Video-editori's `Puhujat:` line): Instagram collab invites go to
+     the hosts who speak in the clip, and they accept them. Once each Short is live, invite
+     both channels as collaborators on it in YouTube Studio as with the full episode.
 8. Report what is live, with links, and what is still manual (e.g. the Spotify video upload).
 
 Never retype a caption or description by hand: they come from the scripts.

@@ -250,7 +250,7 @@ def asset_id(key: str, show: dict, src: sources.Source, item: dict) -> str:
         return have["id"]
     org = show["some"]["buffer"]["organization_id"]
     # ?v= makes a re-rendered clip a new URL for any cache between R2 and Buffer
-    body = {"url": f"{item['video_url']}?v={tag}", "metadata": {"name": item["tiedosto"], "organizationId": org}}
+    body = {"url": f"{item['video_url']}?v={tag}", "metadata": {"filename": item["tiedosto"], "organizationId": org}}
     req = urllib.request.Request(UPLOAD_URL, data=json.dumps(body).encode(), method="POST", headers={
         "Content-Type": "application/json", "Authorization": f"Bearer {key}", "Prefer": "wait=60"})
     try:
