@@ -15,96 +15,25 @@ failed, 2 = usage or missing credentials.
 
 The clip folder is private: pass it as an argument, never write it into the repo.
 Credentials ``R2_ACCOUNT_ID``, ``R2_ACCESS_KEY_ID`` and ``R2_SECRET_ACCESS_KEY`` come from
-the environment (GitHub Secrets in CI) or ``.env`` in the repo root (git-ignored). The
-S3-compatible upload is signed here with the standard library (AWS SigV4), no SDK.
+the environment (GitHub Secrets in CI) or ``.env`` in the repo root (git-ignored); the
+S3 calls are in scripts/r2.py.
 """
 
 from __future__ import annotations
 
-import hashlib
-import hmac
-import os
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
 
+from r2 import OPENER, credentials, remote_size, upload
+
 ROOT = Path(__file__).resolve().parent.parent
 MAX_BYTES = 1_000_000_000  # Buffer's video limit
 USER_AGENT = "aikamatka-upload-clips/1"
-CREDS = ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY")
-
-
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):  # a redirect becomes an HTTPError (3xx)
-        return None
-
-
-OPENER = urllib.request.build_opener(NoRedirect)
-
-
-def credentials() -> dict[str, str] | None:
-    vals = {k: os.environ.get(k, "") for k in CREDS}
-    env = ROOT / ".env"
-    if env.exists():
-        for line in env.read_text().splitlines():
-            k, _, v = line.partition("=")
-            if k.strip() in vals and not vals[k.strip()]:
-                vals[k.strip()] = v.strip().strip('"').strip("'")
-    return vals if all(vals.values()) else None
-
-
-def _sign(key: bytes, msg: str) -> bytes:
-    return hmac.new(key, msg.encode(), hashlib.sha256).digest()
-
-
-def s3_request(creds: dict, method: str, bucket: str, key: str, body=None, length: int = 0,
-               content_type: str | None = None) -> urllib.request.Request:
-    """A SigV4-signed request to R2's S3 API (region ``auto``, unsigned payload)."""
-    host = f"{creds['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com"
-    path = "/" + urllib.parse.quote(f"{bucket}/{key}", safe="/-_.~")
-    now = datetime.now(timezone.utc)
-    amz_date, day = now.strftime("%Y%m%dT%H%M%SZ"), now.strftime("%Y%m%d")
-    headers = {"host": host, "x-amz-content-sha256": "UNSIGNED-PAYLOAD", "x-amz-date": amz_date}
-    if content_type:
-        headers["content-type"] = content_type
-    names = sorted(headers)
-    canonical = "\n".join([method, path, "", *(f"{h}:{headers[h]}" for h in names), "",
-                           ";".join(names), "UNSIGNED-PAYLOAD"])
-    scope = f"{day}/auto/s3/aws4_request"
-    to_sign = "\n".join(["AWS4-HMAC-SHA256", amz_date, scope, hashlib.sha256(canonical.encode()).hexdigest()])
-    k = _sign(("AWS4" + creds["R2_SECRET_ACCESS_KEY"]).encode(), day)
-    for part in ("auto", "s3", "aws4_request"):
-        k = _sign(k, part)
-    sig = hmac.new(k, to_sign.encode(), hashlib.sha256).hexdigest()
-    headers["authorization"] = (f"AWS4-HMAC-SHA256 Credential={creds['R2_ACCESS_KEY_ID']}/{scope}, "
-                                f"SignedHeaders={';'.join(names)}, Signature={sig}")
-    if body is not None:
-        headers["content-length"] = str(length)
-    return urllib.request.Request(f"https://{host}{path}", data=body, method=method, headers=headers)
-
-
-def remote_size(creds: dict, bucket: str, key: str) -> int | None:
-    try:
-        with OPENER.open(s3_request(creds, "HEAD", bucket, key), timeout=60) as r:
-            return int(r.headers.get("Content-Length", -1))
-    except urllib.error.HTTPError as e:
-        if e.code == 404:
-            return None
-        raise
-
-
-def upload(creds: dict, bucket: str, key: str, src: Path) -> None:
-    size = src.stat().st_size
-    with src.open("rb") as f:
-        req = s3_request(creds, "PUT", bucket, key, body=f, length=size, content_type="video/mp4")
-        with OPENER.open(req, timeout=600) as r:
-            if r.status != 200:
-                raise RuntimeError(f"upload of {key} returned {r.status}")
 
 
 def check_url(url: str) -> list[str]:
@@ -174,7 +103,7 @@ def main(argv: list[str]) -> int:
             if remote_size(creds, bucket, key) == size:
                 print(f"same  clip {i}  already in the bucket")
             else:
-                upload(creds, bucket, key, src)
+                upload(creds, bucket, key, src, "video/mp4")
                 print(f"up    clip {i}  {size / 1e6:6.1f} MB")
             clip["video_url"] = url
         if dry:
