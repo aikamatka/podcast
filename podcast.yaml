@@ -158,7 +158,7 @@ some:
   # platform posts it at its own time that day so the same clip never lands everywhere at
   # once. Times are Finnish evening peaks; tune them from each platform's analytics.
   aikataulu:
-    jakso_klo: "07:00"          # full episode: YouTube premiere / RSS.com publish time
+    jakso_klo: "07:00"          # full episode: YouTube premiere / time it enters the feed
     ajat:
       tiktok: "17:00"
       instagram: "18:30"

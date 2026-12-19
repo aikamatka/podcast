@@ -1,25 +1,24 @@
 # Oma verkkotunnus: aikamatkapodcast.fi
 
 Valittu ja ostettu (Nordweb) 18.12.2026. Nimipalvelimet ovat Cloudflaressa, ja
-syötteen ohjaus toimii (tarkistettu 19.12.2026). Verkkotunnuksella on kaksi osoitetta:
+syötteen ohjaus toimii (tarkistettu 19.12.2026). Verkkotunnuksella on kolme osoitetta:
 
 | Osoite | Mihin | Missä |
 |---|---|---|
-| `https://aikamatkapodcast.fi/` | nettisivu | GitHub Pages tästä reposta |
-| `https://feed.aikamatkapodcast.fi/` | podcastin RSS-syöte | Cloudflaren 302-ohjaus RSS.com:n syötteeseen `https://media.rss.com/aikamatka/feed.xml` |
+| `https://aikamatkapodcast.fi/` | nettisivu ja syötetiedosto `feed.xml` | GitHub Pages tästä reposta |
+| `https://feed.aikamatkapodcast.fi/` | podcastin RSS-syöte | Cloudflaren 302-ohjaus. Kohde oli RSS.com:n syöte `https://media.rss.com/aikamatka/feed.xml`; omaan syötteeseen siirryttäessä kohde on `https://aikamatkapodcast.fi/feed.xml` (ks. [Siirto omaan syötteeseen](#siirto-omaan-syötteeseen)) |
+| `https://media.aikamatkapodcast.fi/` | jaksojen mp3:t ja kansikuva | R2-ämpärin `aikamatka-media` oma osoite (lisätty 19.12.2026); sama ämpäri näkyy myös osoitteessa `aikamatka.lavanti.fi` |
 
 ## Miksi syöte ohjataan
 
 Spotifylle, Applelle ja muille annetaan syötteen osoitteeksi `feed.aikamatkapodcast.fi`, ei
-RSS.com:n osoitetta. Ne tallentavat oman osoitteen. Jos isäntä myöhemmin vaihtuu, vain
-ohjauksen kohde muutetaan, eikä vanhan isännän tarvitse tehdä mitään. Äänitiedostot ja
-latausmäärätilastot pysyvät RSS.com:ssa.
+syötetiedoston omaa osoitetta. Ne tallentavat oman osoitteen. Jos isäntä myöhemmin vaihtuu,
+vain ohjauksen kohde muutetaan, eikä vanhan isännän tarvitse tehdä mitään.
 
 - Ohjauksen pitää olla **302** (väliaikainen). 301 on pysyvä siirto: silloin Apple tallentaa
-  RSS.com:n osoitteen, ja tämä hyöty katoaa.
-- RSS.com:n syötteessä ei ole `itunes:new-feed-url`-tagia (tarkistettu 18.12.2026).
-  `atom:link rel="self"` osoittaa RSS.com:iin, eikä sitä voi ilmaistasolla muuttaa.
-  Applen ja Spotifyn osoite ei muutu sen takia.
+  kohteen osoitteen, ja tämä hyöty katoaa.
+- Oman syötteen `atom:link rel="self"` on `https://feed.aikamatkapodcast.fi/`.
+  RSS.com:n syötteessä se osoitti RSS.com:iin, eikä sitä voinut ilmaistasolla muuttaa.
 - Syöte on omassa alidomainissaan, jotta nettisivu voi olla suoraan GitHubissa ilman
   Cloudflaren välitystä. GitHub tekee silloin HTTPS-varmenteen itse.
 - Syöte pitää lisätä hakemistoihin omalla osoitteella **heti alusta**. Jälkikäteen vaihto
@@ -80,13 +79,44 @@ Domainin osto on maksu, joten siihen tarvitaan molempien juontajien hyväksyntä
    yhdistetään `main`iin. Kun varmenne on valmis (yleensä alle tunti), laita päälle
    **Enforce HTTPS**. Vanha osoite `aikamatka.github.io/podcast/` ohjautuu uuteen itsestään.
 8. **Muut paikat:**
-   - RSS.com: ohjelman asetuksissa verkkosivuksi `https://aikamatkapodcast.fi/`. Tämä on
-     syötteen `<link>`.
+   - RSS.com: ohjelman asetuksissa verkkosivuksi `https://aikamatkapodcast.fi/` (tarpeeton,
+     jos siirrytään omaan syötteeseen; oman syötteen `<link>` on `syote.sivu`).
    - Profiilien linkkikentät (`texts/profiilit.md` päivittyy renderöinnissä).
    - Google Cloudin suostumusnäyttö (docs/youtube.md): kotisivu ja tietosuojasivu uuteen
      osoitteeseen. Authorised domains: `aikamatkapodcast.fi`.
 9. **Hakemistot** (docs/ennen-julkaisua.md): Spotify, Apple, Amazon Music, Podimo, Pocket
    Casts ja Podcast Index saavat syötteen osoitteeksi `https://feed.aikamatkapodcast.fi/`.
+
+## Siirto omaan syötteeseen
+
+Ehdotettu 19.12.2026 (ks. [julkaisu.md](julkaisu.md#päätökset)). Tee kohdat järjestyksessä.
+Kaikki ennen kohtaa 5 ehtii tehdä ennen 12.1.2027.
+
+1. **Santeri hyväksyy** siirron, koska se kumoaa yhteisen 8.12. päätöksen.
+2. **Kansikuva ja jaksot R2:een** (R2-avain `.env`:ssä, ks. ennen-julkaisua.md):
+
+   ```bash
+   python3 scripts/upload_episode.py cover --dry-run
+   python3 scripts/upload_episode.py cover
+   python3 scripts/upload_episode.py 1 <jaksokansio-1> --dry-run
+   python3 scripts/upload_episode.py 1 <jaksokansio-1>
+   ```
+
+   ja samoin jaksot 2 ja 3. Sitten `python3 scripts/build_feed.py --now 2027-01-12T07:00:59 --check`
+   (jaksot 3, 2, 1, feed ok), `python3 scripts/leak_scan.py`, commit ja push `main`iin.
+3. **Syötetiedosto on julki:** `pages`-ajon jälkeen
+   `curl -s https://aikamatkapodcast.fi/feed.xml | grep -c '<item>'` näyttää ennen
+   12.1.2027 klo 7.00 nollan.
+4. **Ohjauksen kohde** Cloudflaressa (palautettava, Lauri voi hyväksyä): zone
+   `aikamatkapodcast.fi` → Rules → Redirect Rules → muokkaa sääntöä "Podcast feed: 302 to
+   RSS.com" → kohde *Static* `https://aikamatkapodcast.fi/feed.xml`, tilakoodi pysyy
+   **302**, *Preserve query string* pois. Nimeä sääntö "Podcast feed: 302 to own feed
+   (keep 302, never 301)". Tarkista: `curl -sI https://feed.aikamatkapodcast.fi/` näyttää
+   `HTTP/2 302` ja `location: https://aikamatkapodcast.fi/feed.xml`. Paluu RSS.com:iin on
+   sama muutos toisin päin.
+5. **RSS.com:n jaksot** (ks. ennen-julkaisua.md): jakson 1 ajastus perutaan ennen
+   12.1.2027, jotta samalla GUID:llä ei julkaista kahta syötettä.
+6. **Hakemistot 12.1.2027 klo 7.30 jälkeen**, kun syötteessä on jaksoja (kohta 9 yllä).
 
 Lähteet: <https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site>,
 <https://developers.cloudflare.com/rules/url-forwarding/single-redirects/>,

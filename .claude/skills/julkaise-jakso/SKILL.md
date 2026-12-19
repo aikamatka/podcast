@@ -29,9 +29,13 @@ argument-hint: <N> <delivered-folder>
      records `youtube_id` (docs/youtube.md). Then the user invites both hosts' channels as
      collaborators in YouTube Studio (no API; steps in docs/julkaisu.md), and each host
      accepts on their own channel.
-   - Audio: upload the mp3 to RSS.com in the browser with the description from
-     `texts/jakso-NNN.md` and the same release time. Spotify, Apple and the rest read the
-     RSS.com feed. Record `julkaisu.spotify_url` / `apple_url` once they exist (site players).
+   - Audio (own feed): `python3 scripts/upload_episode.py N <episode-folder> --dry-run`, then
+     without the flag; it uploads the mp3 to R2 and records `julkaisu.audio_url`. Show
+     `python3 scripts/build_feed.py --now <date>T07:00:59 --check` (episode N listed) and
+     `--now <date>T06:59` (not listed), then commit and push. The `pages` workflow adds the
+     episode to the feed at 07:00 on its date; Spotify, Apple and the rest read the feed.
+     Record `julkaisu.spotify_url` / `apple_url` once they exist (site players). If the hosts
+     are still on RSS.com, upload the mp3 there by hand instead (docs/julkaisu.md).
    - Clips: `python3 scripts/upload_clips.py N <clip-folder>` sets `video_url`. Show
      `python3 scripts/buffer_post.py create N --dry-run`, then run the `buffer` workflow
      with dry run off; the other host approves it in the `buffer` environment, and the

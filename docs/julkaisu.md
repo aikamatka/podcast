@@ -5,24 +5,36 @@ muuttuvat, joten tarkista ne uudelleen ennen kuin maksat mitään.
 
 ## Päätökset
 
-- **Ääni ja syöte: RSS.com, ilmainen taso** (8.12.2026). Se maksaa 0 €, siinä on tilastot,
-  eikä omaa verkkotunnusta tarvita.
-  - Jakson mp3 ladataan RSS.com:iin selaimessa. Kuvaus on tiedostossa `texts/jakso-NNN.md`
-    ja kansikuva `assets/kansikuva-3000.jpg`. Ilmaistasolla ei ole rajapintaa, joten tämä
-    vaihe on käsityötä.
-  - Ilmaistasolla voi olla ajastettuna vain yksi jakso kerrallaan (todettu 18.12.2026).
-    Jakson numero, tyyppi Full, explicit No ja AI content No täytetään lomakkeeseen.
-    Ajastuksen kellonaika on selaimen aikavyöhykkeessä.
-  - RSS.com:n syöte lisätään kerran Spotifyyn, Apple Podcastsiin, Amazon Musiciin, Podimoon,
-    Pocket Castsiin ja Podcast Indexiin, kaikkiin omalla osoitteella
-    `https://feed.aikamatkapodcast.fi/`, joka ohjaa RSS.com:iin 302:lla (18.12.2026,
-    ks. [verkkotunnus.md](verkkotunnus.md)).
+- **Ääni ja syöte: oma syöte** (Laurin ehdotus 19.12.2026, **odottaa Santerin
+  hyväksyntää**, koska se kumoaa yhteisen 8.12. päätöksen RSS.com:sta). Syy: RSS.com:n
+  ilmaistasolla mp3 ladataan käsin selaimessa, eikä siinä voi ajastaa kuin yhden jakson
+  kerrallaan. Oma syöte maksaa 0 € ja julkaisee jakson itse oikeaan aikaan.
+  - Syöte rakennetaan reposta (`scripts/build_feed.py`) ja julkaistaan nettisivun mukana
+    GitHub Pagesissa osoitteessa `https://aikamatkapodcast.fi/feed.xml`. Hakemistoille
+    annetaan sama oma osoite kuin ennenkin, `https://feed.aikamatkapodcast.fi/`, joka ohjaa
+    tiedostoon 302:lla (ks. [verkkotunnus.md](verkkotunnus.md)).
+  - Jakso tulee syötteeseen, kun sen `julkaistu`-päivän kellonaika `some.aikataulu.jakso_klo`
+    (7.00) on mennyt. Työnkulku `pages` ajaa joka aamu 7.00 ja 7.20 Suomen aikaa, joten
+    jakso näkyy syötteessä yleensä 7.00–7.30. GitHub käynnistää ajastetut ajot usein
+    myöhässä. Samana päivänä julkaistavat jaksot saavat sekunnin välein peräkkäiset ajat,
+    jotta suurin numero on sovelluksissa uusin.
+  - mp3 ja kansikuva ovat Cloudflare R2:ssa (ämpäri `aikamatka-media`, osoite
+    `https://media.aikamatkapodcast.fi/`). `scripts/upload_episode.py` lataa ne. Ämpäri on
+    julkinen, joten mp3 on ladattavissa jo ennen julkaisua, jos osoitteen löytää reposta.
+    Tämä on hyväksytty (Lauri 19.12.2026). Syöte ja nettisivu odottavat julkaisuaikaa.
+  - Latausmäärät: [OP3](https://op3.dev) (avoin, ilmainen, ei rekisteröitymistä).
+    Syötteen jokainen mp3-osoite kulkee OP3:n kautta (`syote.tilastot_etuliite`), ja OP3
+    ohjaa kuuntelijan R2:een 302:lla. OP3 tallentaa IP-osoitteet vain tiivisteinä, joiden
+    avain vaihtuu kuukausittain. Tilastot: <https://op3.dev/show/3614e347-bdfb-500a-b843-8843d3694a3d>.
+  - Ohjelman GUID (`podcast:guid`) on sama kuin RSS.com:n syötteessä, joten Podcast Index
+    ja OP3 tunnistavat ohjelman samaksi.
   - Video menee YouTubeen (`scripts/youtube_upload.py`). Spotifyyn sen voi halutessaan
     ladata käsin Spotify for Creatorsissa (reitti 3 alla).
-  - `scripts/build_feed.py` jää käyttämättä. Jos myöhemmin siirrytään Buzzsproutiin tai
-    omaan syötteeseen, RSS.com:n syötteen voi ohjata 301-uudelleenohjauksella.
-  - Käytä tilin sähköpostina podcastin yhteistä osoitetta, koska syötteen omistajasähköposti
-    on julkinen.
+  - Syötteen omistajasähköposti on podcastin yhteinen osoite `aikamatka-podcast@proton.me`.
+    Se on syötteessä julkinen, ja Apple ja Spotify lähettävät omistuksen vahvistuskoodit
+    siihen.
+- **Aiempi päätös: RSS.com, ilmainen taso** (8.12.2026–19.12.2026). Jaksot 1–3 ladattiin
+  sinne 18.12.2026; mitä niille tehdään, ks. [ennen-julkaisua.md](ennen-julkaisua.md).
 - **Klippien videot: Cloudflare R2** (9.12.2026), ks. [Jakson julkaisu vaiheittain](#jakson-julkaisu-vaiheittain).
 - **Nettisivu: GitHub Pages tästä reposta** (8.12.2026), ks. [Nettisivut](#nettisivut).
 - **Tahti:** jaksot 1–3 kerralla tammikuun 2027 alussa, sitten jakso kahden viikon välein.
@@ -106,7 +118,8 @@ voisi lisätä mp3:t (noin 50 Mt), mutta se on tarpeetonta, jos ne ovat R2:ssa t
 
 ## Taustaa: suositus ennen päätöstä (7.12.2026)
 
-Päätös oli lopulta RSS.com:n ilmainen taso (ks. [Päätökset](#päätökset)).
+Päätös oli ensin RSS.com:n ilmainen taso ja 19.12.2026 alkaen vaihtoehto B, oma syöte
+(ks. [Päätökset](#päätökset)).
 
 **Vaihtoehto A: Buzzsprout Audio + Video (25 $/kk).** Tätä suosittelen, jos video Spotifyssa
 on tärkeä.
@@ -140,10 +153,34 @@ jälkeen tulee yksi jakso kahden viikon välein.
 | Alusta | Miten | Automaatio |
 |---|---|---|
 | YouTube | koko video, kuvaus `texts/jakso-NNN.md`, pikkukuva `episodes/NNN/pikkukuva.jpg`, podcast-soittolista "AIkamatka", luvut kuvauksesta | `scripts/youtube_upload.py N <video> --dry-run`, sitten ilman lippua molempien juontajien hyväksynnällä; ajastettu yksityinen lataus, joka julkaistaan itsestään (käyttöönotto: docs/youtube.md) |
-| RSS.com | mp3, sama kuvaus, julkaisuaika | käsin (ilmaistasolla ei rajapintaa) |
-| Spotify, Apple Podcasts, Amazon Music, Podimo, Pocket Casts, Overcast, Podcast Index | hakevat jakson RSS.com:n syötteestä itse | automaattinen sen jälkeen, kun syöte on lisätty kerran |
+| Oma syöte | mp3 R2:een, kuvaus `texts/jakso-NNN.md`, julkaisuaika `julkaistu` + 7.00 | `scripts/upload_episode.py N <jaksokansio> --dry-run`, sitten ilman lippua ja commit; työnkulku `pages` lisää jakson syötteeseen julkaisuaikana (ks. alla) |
+| Spotify, Apple Podcasts, Amazon Music, Podimo, Pocket Casts, Overcast, Podcast Index | hakevat jakson omasta syötteestä itse | automaattinen sen jälkeen, kun syöte on lisätty kerran |
 | Spotify-video (valinnainen) | jakson äänen korvaaminen videolla Spotify for Creatorsissa | käsin, noin 2 min |
 | YouTube-yhteistyö | molempien juontajien kanavat kanssatekijöiksi videoon | käsin Studiossa, ks. alla |
+
+**Jakson ääni omaan syötteeseen.** Tee tämä milloin tahansa ennen julkaisupäivää, kun
+jakso on tuotu (`import_episode.py`) ja sille on päivä (`julkaistu`):
+
+1. Kuivaharjoitus: `python3 scripts/upload_episode.py N <jaksokansio> --dry-run`. Se
+   näyttää kohdeosoitteen ja tarkistaa, että mp3:n koko on sama kuin `episode.yaml`:ssa.
+   Jos koko eroaa, jakso on renderöity uudelleen tuonnin jälkeen: tuo se uudelleen ensin.
+2. Lataus: sama ilman `--dry-run`. Skripti lataa mp3:n R2:een, kirjaa
+   `julkaisu.audio_url`:n ja tarkistaa osoitteen kuten Apple (HEAD, koko, tyyppi,
+   byte-range).
+3. Tarkista syöte julkaisuhetkellä:
+   `python3 scripts/build_feed.py --now <PVM>T07:00:59 --check`. Tulosteessa pitää
+   näkyä jakso N, ja ennen sitä (`--now <PVM>T06:59`) ei.
+4. `python3 scripts/leak_scan.py`, commit (`episodes: jakso N audio R2:ssa`) ja push
+   `main`iin. Push ajastaa jakson julkaisun, joten se tarvitsee molempien juontajien
+   hyväksynnän jakson julkaisulle (AGENTS.md sääntö 4), kuten YouTube-ajastuskin.
+
+Julkaisuaamuna ei tarvitse tehdä mitään: `pages` lisää jakson syötteeseen 7.00 jälkeen.
+Tarkista kello 7.30 jälkeen `curl -sL https://feed.aikamatkapodcast.fi/ | grep '<title>'`.
+Jos jakso puuttuu, aja `pages` käsin Actions-välilehdeltä (Run workflow).
+
+Kansikuva ladataan vain, kun `assets/kansikuva-3000.jpg` muuttuu:
+`python3 scripts/upload_episode.py cover --dry-run`, sitten ilman lippua ja commit. Uusi
+kuva saa uuden osoitteen, jotta sovellukset hakevat sen.
 
 **YouTube-yhteistyö (Collaborations).** Videoon voi kutsua enintään viisi kanavaa
 kanssatekijöiksi. Kun kutsu on hyväksytty, video näkyy myös juontajien kanavilla, ja

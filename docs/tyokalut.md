@@ -14,7 +14,8 @@ Jakso kulkee kahden repon läpi:
 2. **Tämä repo** julkaisee. `scripts/import_episode.py <jaksokansio> <N>` tuo kansiosta
    julkiset metatiedot ja pikkukuvan. Media jää repon ulkopuolelle. Sen jälkeen tekstit
    tarkistetaan, jakso ladataan YouTubeen, klipit R2:een ja ajastetaan Bufferiin, ja
-   sivusto päivittyy. Äänen syöte on RSS.com:n.
+   sivusto päivittyy. Jakson mp3 ladataan R2:een, ja oma RSS-syöte rakennetaan sivuston
+   mukana (siirto RSS.com:sta odottaa Santerin hyväksyntää, ks. docs/julkaisu.md).
 
 Jaksokansio on omistajien yksityisessä tallennuksessa, eikä sen polkua kirjata tähän repoon.
 Polku annetaan komennolle argumenttina.
@@ -37,7 +38,8 @@ Polku annetaan komennolle argumenttina.
 | `python3 scripts/buffer_post.py create N --dry-run` | näyttää jakson N klippipostaukset |
 | `python3 scripts/buffer_post.py create N` | ajastaa ne Bufferiin ja kirjaa id:t heti; käytä mieluummin työnkulkua `buffer` |
 | `python3 scripts/buffer_post.py verify N` | lukee jakson N kirjatut postaukset Bufferista ja vertaa tekstit |
-| `python3 scripts/build_feed.py` | oman syötteen rakentaja; ei käytössä, koska syöte on RSS.com:n |
+| `python3 scripts/upload_episode.py N <jaksokansio>` | lataa jakson N mp3:n R2:een, kirjaa `audio_url`:n ja tarkistaa sen kuten Apple (`--dry-run`, `--verify`); `cover` lataa kansikuvan |
+| `python3 scripts/build_feed.py [--now AIKA] [--check]` | rakentaa syötteen `build/feed.xml`; jakso on mukana `julkaistu`-päivän klo 7.00 alkaen; `--check` tarkistaa Applen vaatimukset ja mediaosoitteet, `--planned --offline` toimii ennen latausta |
 | `python3 scripts/youtube_upload.py N <video> --dry-run` | näyttää jakson N YouTube-latauksen; ilman lippua lataa, ajastaa ja kirjaa `youtube_id`:n (docs/youtube.md) |
 | `python3 scripts/youtube_upload.py update N --dry-run` | näyttää, miten jo ladatun jakson N YouTube-tiedot eroavat reposta; ilman lippua kirjoittaa ne reposta videoon |
 | `python3 scripts/leak_scan.py` | estää yksityisten polkujen, sähköpostien ja avainten pääsyn julki |
@@ -50,7 +52,8 @@ Dependabot ehdottaa päivitykset kuukausittain) sekä ffprobe (vain tuonnissa).
 - `ci` ajaa jokaisessa pull requestissa ja `main`-pushissa vuototarkistuksen (myös koko
   historian), tekstien ja jaksodatan tarkistuksen, generoitujen tekstien ja kuvien
   ajantasaisuuden, sivuston rakennuksen ja Buffer-suunnitelman.
-- `pages` julkaisee sivuston, kun `ci` menee läpi `main`-haarassa, ja joka aamu.
+- `pages` julkaisee sivuston ja syötteen, kun `ci` menee läpi `main`-haarassa, ja joka aamu
+  7.00 ja 7.20 Suomen aikaa (UTC-ajastus kattaa kesä- ja talviajan).
 - `buffer` ajastaa klipit käsin käynnistettynä. Kuivaharjoitus ei tarvitse hyväksyntää;
   oikea ajo odottaa `buffer`-ympäristössä toisen juontajan hyväksyntää.
 - Actionit on lukittu commit-SHA:han ja fontit commitiin ja tarkistussummiin.

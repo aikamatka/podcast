@@ -9,6 +9,12 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       hylkää muodon "AI-kamatka". Puhuttu intro voi jäädä ennalleen, koska nimi äännetään
       samoin.
 - [x] **P** Isännöinti: **RSS.com, ilmainen taso** (päätetty 8.12.2026), ks. [julkaisu.md](julkaisu.md).
+- [ ] **P** Santeri hyväksyy siirron RSS.com:sta omaan syötteeseen (Laurin ehdotus
+      19.12.2026, ks. [julkaisu.md](julkaisu.md#päätökset)). Siirron vaiheet:
+      [verkkotunnus.md](verkkotunnus.md#siirto-omaan-syötteeseen).
+- [ ] **P** RSS.com:n jaksot 1–3 ja tili: poistetaanko? Poisto on peruuttamaton, joten se
+      vaatii molempien hyväksynnän. Siihen asti ne voivat jäädä luonnoksiksi; RSS.com:n
+      syöte ei ole missään hakemistossa omalla osoitteellaan.
 - [x] **P** Tunnusmusiikki (päätetty 11.12.2026): **"Background Music", JonasBlakewood
       (Pixabay)**, ks. [tunnusmusiikki.md](tunnusmusiikki.md). Jaksot 1–3 on
       renderöity uudelleen uudella tunnarilla 16.12.2026.
@@ -30,7 +36,8 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       tarvitaan RSS-syötteen omistajaosoitteeksi, joka on julkinen, sekä tilien palautukseen.
       Se on RSS.com-tilin sähköposti (tarkistettu 18.12.2026), jota RSS.com käyttää syötteen
       omistajaosoitteena. Erillistä kenttää ei ole. Syötteessä ei vielä ollut osoitetta
-      ennen ensimmäistä jaksoa; tarkista `<itunes:email>` ennen Spotify-vahvistusta.
+      ennen ensimmäistä jaksoa; tarkista `<itunes:email>` ennen Spotify-vahvistusta. Omassa
+      syötteessä osoite on `podcast.yaml` → `syote.omistaja_sahkoposti` (19.12.2026).
 - [ ] Kaksivaiheinen tunnistautuminen kaikilla tileillä (YouTube, Instagram, TikTok,
       Buffer, GitHub-organisaatio). Toinen omistaja varalle jokaiseen, jos alusta sen sallii.
 - [x] YouTube: kanavan banneri, kuvaus (`youtube_kanava`) ja kahva @aikamatka ovat livenä
@@ -72,7 +79,8 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 - [ ] Santeri hyväksyy repokutsun (maintain). Lisää hänet sen jälkeen `buffer`-ympäristön
       hyväksyjäksi: Settings → Environments → buffer → Required reviewers. Siihen asti
       Lauri hyväksyy omat ajonsa ylläpitäjän ohituksella.
-- [ ] Klippien R2-lataus (`scripts/upload_clips.py`) tarvitsee R2-avaimen, joka on rajattu
+- [ ] Klippien ja jaksojen R2-lataus (`scripts/upload_clips.py`, `scripts/upload_episode.py`)
+      tarvitsee R2-avaimen, joka on rajattu
       ämpäriin `aikamatka-media` (Object Read & Write, Cloudflaressa R2 → Manage API
       tokens). Samat arvot menevät myös paikalliseen `.env`-tiedostoon:
 
@@ -89,15 +97,29 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 - [x] Jaksot 1–3 ladattu RSS.com:iin (18.12.2026). Jakso 1 on ajastettu 12.1.2027 klo 7.00.
       Jaksot 2 ja 3 ovat luonnoksina, koska ilmaistasolla voi olla ajastettuna vain yksi
       jakso kerrallaan (toinen ajastus ohjaa maksulliseen tilaukseen).
-- [ ] **12.1.2027 klo 7.00 jälkeen:** RSS.com → Episodes: jakson 2 "Publish", sitten jakson 3
-      "Publish", tässä järjestyksessä, jotta jakso 3 on syötteessä uusin.
+- [ ] **Jos siirrytään omaan syötteeseen, ennen 12.1.2027:** RSS.com → Episodes → jakso 1 →
+      ajastus pois (takaisin luonnokseksi). Muuten RSS.com julkaisee sen omaan syötteeseensä,
+      jolla on sama `podcast:guid` kuin omalla syötteellä, ja Podcast Index voi nähdä kaksi
+      syötettä samalle ohjelmalle. Tarkista samalla RSS.com:n asetuksista, onko se lähettänyt
+      syötteen itse Podcast Indexiin tai muihin hakemistoihin.
+- [ ] Oma syöte: kansikuva ja jaksojen 1–3 mp3:t R2:een (`scripts/upload_episode.py`),
+      `audio_url`:t commitattu ja `feed.aikamatkapodcast.fi` ohjattu omaan syötteeseen,
+      ks. [verkkotunnus.md](verkkotunnus.md#siirto-omaan-syötteeseen).
+- [ ] **12.1.2027 klo 7.30 jälkeen:** `curl -sL https://feed.aikamatkapodcast.fi/ | grep '<title>'`
+      näyttää jaksot 3, 2 ja 1. Jos ei, aja `pages` käsin Actions-välilehdeltä.
+- [ ] **Vain jos jäädään RSS.com:iin, 12.1.2027 klo 7.00 jälkeen:** RSS.com → Episodes:
+      jakson 2 "Publish", sitten jakson 3 "Publish", tässä järjestyksessä, jotta jakso 3 on
+      syötteessä uusin.
 - [x] Oma verkkotunnus `aikamatkapodcast.fi` ja syötteen osoite
       `https://feed.aikamatkapodcast.fi/` (19.12.2026, ohje: [verkkotunnus.md](verkkotunnus.md)).
       Hakemistoihin annetaan syötteen osoitteeksi tämä eikä RSS.com:n osoite.
 - [ ] Verkkotunnuksen jälkityöt (ohjeen kohta 8): Enforce HTTPS, RSS.com:n verkkosivukenttä,
       profiilien linkit ja Google Cloudin suostumusnäytön osoitteet.
-- [ ] Kun ensimmäinen jakso on RSS.com:ssa: Spotify for Creators: ohjelman omistuksen vahvistus RSS:n kautta. Apple Podcasts
+- [ ] Kun ensimmäinen jakso on syötteessä (12.1.2027 klo 7.30 jälkeen; Apple ja Spotify
+      eivät hyväksy tyhjää syötettä): Spotify for Creators: ohjelman omistuksen vahvistus
+      RSS:n kautta (koodi tulee osoitteeseen `aikamatka-podcast@proton.me`). Apple Podcasts
       Connect: syötteen lisäys. Lisäksi Amazon Music, Podimo, Pocket Casts ja Podcast Index.
+      Kaikkiin osoite `https://feed.aikamatkapodcast.fi/`.
 
 ## Sisältö
 
