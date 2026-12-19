@@ -18,7 +18,8 @@ publish, or every app sees the episodes as new.
 
 --check validates the written feed against Apple's requirements: RSS 2.0, the iTunes tags
 Apple requires, HTTPS everywhere, enclosure length = the file's real size, and (unless
---offline) HEAD and a byte-range request on every enclosure and the cover. Exit 0 = ok,
+--offline) HEAD and a byte-range request on the cover and on every enclosure at its origin
+(past the OP3 prefix, so checks are not counted as downloads). Exit 0 = ok,
 1 = a finding. --allow-empty exits 0 without writing when `syote` is incomplete.
 """
 
@@ -35,6 +36,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 from zoneinfo import ZoneInfo
 
+from build_site import slug
 from texts import episode_description, fill, load
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -92,7 +94,7 @@ def build(show: dict, eps: list[dict], now: datetime, planned: bool) -> tuple[st
         if prefix:
             audio = prefix + audio.removeprefix("https://")
         a = (ep.get("media") or {}).get("audio") or {}
-        link = f"{feed['sivu'].rstrip('/')}/#jakso-{n}"
+        link = f"{feed['sivu'].rstrip('/')}/#jakso-{n}-{slug(ep['otsikko'])}"  # build_site.py's id
         items.append(f"""    <item>
       <title>{escape(ep['otsikko'])}</title>
       <itunes:title>{escape(ep['otsikko'])}</itunes:title>
@@ -166,8 +168,11 @@ def check_media(url: str, ctype: str, length: int | None) -> list[str]:
     return bad
 
 
-def check(xml: str, now: datetime, offline: bool) -> list[str]:
-    """Apple's requirements: https://podcasters.apple.com/support/823-podcast-requirements"""
+def check(xml: str, now: datetime, offline: bool, prefix: str = "") -> list[str]:
+    """Apple's requirements: https://podcasters.apple.com/support/823-podcast-requirements
+
+    Enclosures are fetched at their origin, past the OP3 `prefix`: a check must not count
+    as a download, and an OP3 outage must not stop the site deploy."""
     try:
         root = ET.fromstring(xml.encode("utf-8"))
     except ET.ParseError as e:
@@ -209,7 +214,10 @@ def check(xml: str, now: datetime, offline: bool) -> list[str]:
         for it in ch.findall("item"):
             enc = it.find("enclosure")
             if enc is not None:
-                bad += check_media(enc.get("url"), "audio/mpeg", int(enc.get("length", "0")))
+                url = enc.get("url", "")
+                if prefix and url.startswith(prefix):
+                    url = "https://" + url.removeprefix(prefix)
+                bad += check_media(url, "audio/mpeg", int(enc.get("length", "0")))
     return bad
 
 
@@ -240,7 +248,7 @@ def main(argv: list[str]) -> int:
           + (f"; not yet: {', '.join(f'{n} ({times[n]:%Y-%m-%d %H:%M:%S})' for n in waiting)}" if waiting else "")
           + (f"; time has come but no audio_url: {no_audio}" if no_audio else ""))
     if "--check" in argv:
-        bad = check(xml, now, "--offline" in argv)
+        bad = check(xml, now, "--offline" in argv, feed.get("tilastot_etuliite") or "")
         for b in bad:
             print(f"FAIL {b}")
         print("feed ok" if not bad else f"{len(bad)} finding(s)")
