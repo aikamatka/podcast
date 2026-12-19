@@ -141,7 +141,8 @@ def main(argv: list[str]) -> int:
             print("needs R2_ACCOUNT_ID, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY (env or .env)")
             return 2
         put(creds, bucket, key, src, "audio/mpeg")
-        ep.setdefault("julkaisu", {})["audio_url"] = url
+        ep["julkaisu"] = ep.get("julkaisu") or {}
+        ep["julkaisu"]["audio_url"] = url
         path.write_text(yaml.safe_dump(ep, allow_unicode=True, sort_keys=False, width=100), encoding="utf-8")
 
     url = (ep.get("julkaisu") or {}).get("audio_url") or ""

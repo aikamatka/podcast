@@ -186,9 +186,12 @@ def check(xml: str, now: datetime, offline: bool, prefix: str = "") -> list[str]
         el = ch.find(tag, NS)
         if el is None or not ((el.text or "").strip() or el.get("href") or el.get("text")):
             bad.append(f"channel: missing <{tag}>")
-    cover = ch.find("itunes:image", NS).get("href", "")
-    urls = [("cover", cover), ("link", ch.findtext("link", "")),
-            ("atom:link", ch.find("atom:link", NS).get("href", ""))]
+    def href(tag: str) -> str:
+        el = ch.find(tag, NS)
+        return el.get("href", "") if el is not None else ""
+
+    cover = href("itunes:image")
+    urls = [("cover", cover), ("link", ch.findtext("link", "")), ("atom:link", href("atom:link"))]
     guids = set()
     for it in ch.findall("item"):
         t = it.findtext("title", "?")
