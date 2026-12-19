@@ -5,8 +5,8 @@ muuttuvat, joten tarkista ne uudelleen ennen kuin maksat mitään.
 
 ## Päätökset
 
-- **Ääni ja syöte: oma syöte** (Laurin ehdotus 19.12.2026, **odottaa Santerin
-  hyväksyntää**, koska se kumoaa yhteisen 8.12. päätöksen RSS.com:sta). Syy: RSS.com:n
+- **Ääni ja syöte: oma syöte** (päätetty 19.12.2026, molemmat juontajat; kumoaa yhteisen
+  8.12. päätöksen RSS.com:sta). Syy: RSS.com:n
   ilmaistasolla mp3 ladataan käsin selaimessa, eikä siinä voi ajastaa kuin yhden jakson
   kerrallaan. Oma syöte maksaa 0 € ja julkaisee jakson itse oikeaan aikaan.
   - Syöte rakennetaan reposta (`scripts/build_feed.py`) ja julkaistaan nettisivun mukana

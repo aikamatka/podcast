@@ -8,10 +8,9 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 - [x] **P** Nimen kirjoitusasu on **AIkamatka** (päätetty 8.12.2026). `texts.py check`
       hylkää muodon "AI-kamatka". Puhuttu intro voi jäädä ennalleen, koska nimi äännetään
       samoin.
-- [x] **P** Isännöinti: **RSS.com, ilmainen taso** (päätetty 8.12.2026), ks. [julkaisu.md](julkaisu.md).
-- [ ] **P** Santeri hyväksyy siirron RSS.com:sta omaan syötteeseen (Laurin ehdotus
-      19.12.2026, ks. [julkaisu.md](julkaisu.md#päätökset)). Siirron vaiheet:
-      [verkkotunnus.md](verkkotunnus.md#siirto-omaan-syötteeseen).
+- [x] **P** Isännöinti: **oma syöte** (päätetty 19.12.2026, molemmat juontajat; aiemmin
+      RSS.com:n ilmainen taso 8.12.2026), ks. [julkaisu.md](julkaisu.md#päätökset). Siirron
+      vaiheet: [verkkotunnus.md](verkkotunnus.md#siirto-omaan-syötteeseen).
 - [ ] **P** RSS.com:n jaksot 1–3 ja tili: poistetaanko? Poisto on peruuttamaton, joten se
       vaatii molempien hyväksynnän. Siihen asti ne voivat jäädä luonnoksiksi; RSS.com:n
       syöte ei ole missään hakemistossa omalla osoitteellaan.

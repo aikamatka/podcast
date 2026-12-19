@@ -15,7 +15,7 @@ Jakso kulkee kahden repon läpi:
    julkiset metatiedot ja pikkukuvan. Media jää repon ulkopuolelle. Sen jälkeen tekstit
    tarkistetaan, jakso ladataan YouTubeen, klipit R2:een ja ajastetaan Bufferiin, ja
    sivusto päivittyy. Jakson mp3 ladataan R2:een, ja oma RSS-syöte rakennetaan sivuston
-   mukana (siirto RSS.com:sta odottaa Santerin hyväksyntää, ks. docs/julkaisu.md).
+   mukana (RSS.com:n tilalle 19.12.2026, ks. docs/julkaisu.md).
 
 Jaksokansio on omistajien yksityisessä tallennuksessa, eikä sen polkua kirjata tähän repoon.
 Polku annetaan komennolle argumenttina.

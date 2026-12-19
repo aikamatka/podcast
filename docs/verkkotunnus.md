@@ -89,10 +89,11 @@ Domainin osto on maksu, joten siihen tarvitaan molempien juontajien hyväksyntä
 
 ## Siirto omaan syötteeseen
 
-Ehdotettu 19.12.2026 (ks. [julkaisu.md](julkaisu.md#päätökset)). Tee kohdat järjestyksessä.
+Päätetty 19.12.2026 (ks. [julkaisu.md](julkaisu.md#päätökset)). Tee kohdat järjestyksessä.
 Kaikki ennen kohtaa 5 ehtii tehdä ennen 12.1.2027.
 
-1. **Santeri hyväksyy** siirron, koska se kumoaa yhteisen 8.12. päätöksen.
+1. **Molempien hyväksyntä** siirrolle, koska se kumoaa yhteisen 8.12. päätöksen (tehty
+   19.12.2026).
 2. **Kansikuva ja jaksot R2:een** (R2-avain `.env`:ssä, ks. ennen-julkaisua.md):
 
    ```bash

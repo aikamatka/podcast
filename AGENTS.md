@@ -10,8 +10,8 @@ Lavanti). Episodes are edited elsewhere, with Lauri's Video-editori tool
 (see docs/tyokalut.md). This repo takes the finished episode's public metadata and
 publishes it: texts, profile images, the website, YouTube uploads, clip hosting and Buffer
 scheduling for clips. The RSS feed is our own (`scripts/build_feed.py`, served with the
-site, mp3s on R2 via `scripts/upload_episode.py`); the switch from RSS.com awaits Santeri's
-approval (docs/julkaisu.md).
+site, mp3s on R2 via `scripts/upload_episode.py`); it replaced RSS.com on 2026-12-19
+(docs/julkaisu.md).
 
 ## Hard rules
 
