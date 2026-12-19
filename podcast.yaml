@@ -134,7 +134,7 @@ syote:
   # Download stats (https://op3.dev, no sign-up): prefix in front of every enclosure URL,
   # without its https://. Stats: https://op3.dev/show/<guid>
   tilastot_etuliite: "https://op3.dev/e,pg=3614e347-bdfb-500a-b843-8843d3694a3d/"
-  kansikuva_url: null       # written by `upload_episode.py cover`
+  kansikuva_url: "https://media.aikamatkapodcast.fi/kansi/kansikuva-bd773a94.jpg"       # written by `upload_episode.py cover`
   omistaja_nimi: AIkamatka
   omistaja_sahkoposti: aikamatka-podcast@proton.me
   guid_prefix: aikamatka-   # item GUIDs; never change after the first publish
