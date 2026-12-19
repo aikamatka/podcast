@@ -37,8 +37,10 @@ PATTERNS = {
 }
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 # noreply@github.com is the committer of every merge or edit made in GitHub's web UI;
-# support@github.com is in the Signed-off-by line of every Dependabot commit
-EMAIL_OK = re.compile(r"@(example\.(org|com)|users\.noreply\.github\.com|anthropic\.com)$|^(noreply|support)@github\.com$")
+# support@github.com is in the Signed-off-by line of every Dependabot commit;
+# aikamatka-podcast@proton.me is the podcast's shared address, public in the feed by design
+EMAIL_OK = re.compile(r"@(example\.(org|com)|users\.noreply\.github\.com|anthropic\.com)$"
+                      r"|^(noreply|support)@github\.com$|^aikamatka-podcast@proton\.me$")
 MEDIA = {".mp4", ".mp3", ".wav", ".mov", ".mkv", ".m4a", ".m4v", ".webm", ".flac", ".ogg", ".aac"}
 # files that hold credentials by their nature, whatever is in them
 SECRET_FILE = re.compile(r"(^|/)(\.env(\..*)?|.*\.pem|.*\.key|client_secret.*\.json|token.*\.json|credentials.*\.json)$")

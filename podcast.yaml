@@ -33,8 +33,8 @@ kanavat:
   tiktok:    {kahva: "@aikamatkapodcast", url: "https://www.tiktok.com/@aikamatkapodcast"}
   spotify:   {url: null}
   apple:     {url: null}
-  # Our own feed URL: Cloudflare 302 to https://media.rss.com/aikamatka/feed.xml (RSS.com, live
-  # 2026-12-08); give directories this URL, never RSS.com's (docs/verkkotunnus.md).
+  # Our own feed URL: Cloudflare 302 to syote.tiedosto_url (was RSS.com's feed until the
+  # switch); give directories this URL, never the file's own (docs/verkkotunnus.md).
   rss:       {url: "https://feed.aikamatkapodcast.fi/"}
   rsscom:    {url: "https://rss.com/podcasts/aikamatka/"}
   github:    {url: "https://github.com/aikamatka/podcast"}
@@ -118,16 +118,26 @@ johdetut:
 
       Jaksot myös videona YouTubessa: {youtube_url}
 
-# RSS feed, used only if the show is self-hosted (docs/julkaisu.md). The owner e-mail is
-# public in the feed by design (Apple and Spotify send ownership codes to it): use a
-# dedicated podcast address, never a personal one.
+# Our own RSS feed (scripts/build_feed.py, decided 2026-12-19, docs/julkaisu.md). Built into
+# the website by .github/workflows/pages.yml; an episode enters it at `julkaistu` +
+# some.aikataulu.jakso_klo. The owner e-mail is public in the feed by design (Apple and
+# Spotify send ownership codes to it): the podcast's shared address, never a personal one.
 syote:
-  osoite: null              # e.g. https://media.<domain>/feed.xml
-  sivu: null                # show web page, or the YouTube channel
-  kansikuva_url: null       # assets/kansikuva-3000.jpg uploaded next to the feed
+  osoite: "https://feed.aikamatkapodcast.fi/"   # public URL: Cloudflare 302 to tiedosto_url
+  tiedosto_url: "https://aikamatkapodcast.fi/feed.xml"   # where Pages serves the file
+  sivu: "https://aikamatkapodcast.fi/"
+  # Show GUID carried over from RSS.com's feed, so Podcast Index and OP3 keep the identity.
+  guid: 3614e347-bdfb-500a-b843-8843d3694a3d
+  # Episode mp3s and the cover: R2 bucket klippimedia.r2_bucket on this custom domain
+  # (scripts/upload_episode.py). Objects are jaksot/NNN/aikamatka-NNN.mp3 and kansi/….
+  media_osoite: "https://media.aikamatkapodcast.fi"
+  # Download stats (https://op3.dev, no sign-up): prefix in front of every enclosure URL,
+  # without its https://. Stats: https://op3.dev/show/<guid>
+  tilastot_etuliite: "https://op3.dev/e,pg=3614e347-bdfb-500a-b843-8843d3694a3d/"
+  kansikuva_url: null       # written by `upload_episode.py cover`
   omistaja_nimi: AIkamatka
-  omistaja_sahkoposti: null
-  guid_prefix: aikamatka-   # never change after the first publish
+  omistaja_sahkoposti: aikamatka-podcast@proton.me
+  guid_prefix: aikamatka-   # item GUIDs; never change after the first publish
 
 # Clip captions for Buffer (scripts/buffer_post.py). {otsikko} and {teksti} come from the
 # clip in episodes/NNN/episode.yaml, {numero} and {jakso} from the episode, {juontajat}

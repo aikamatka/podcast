@@ -1,88 +1,252 @@
 #!/usr/bin/env python3
-"""Build the podcast RSS feed (Apple / Spotify / Podimo / Amazon / Podcast Index) into build/feed.xml.
+"""Build the podcast RSS feed (Apple / Spotify / Amazon / Podimo / Podcast Index).
 
-    python3 scripts/build_feed.py [--allow-empty]
+    python3 scripts/build_feed.py [--out PATH] [--now ISO] [--planned] [--check] [--offline] [--allow-empty]
 
-Only for the self-hosted option in docs/julkaisu.md: a hosting service builds its own feed.
-Reads podcast.yaml (`syote:` section) and every episode with `julkaistu` and
-`julkaisu.audio_url` set. The description of each item is the same text as the YouTube
-description (scripts/texts.py). GUIDs are permanent: never change `syote.guid_prefix` after
-the first publish, or every app will see the episodes as new.
+Reads podcast.yaml (`syote:`) and every episode. An episode is in the feed only once its
+publish time has come: `julkaistu` (a date) at `some.aikataulu.jakso_klo` in
+`some.aikavyohyke`, compared with now (or --now, e.g. 2027-01-12T07:00+02:00). Episodes
+that share a day get one second apart in episode order, so the highest number is newest
+and apps list them in order. The episode also needs `julkaisu.audio_url` (written by
+scripts/upload_episode.py); --planned fills a missing one, and a missing cover URL, with
+the URL the upload will produce, for a dry run before anything is uploaded.
+
+Enclosure URLs go through the OP3 prefix (`syote.tilastot_etuliite`) for download stats;
+the repo keeps the direct R2 URL. The item description is the YouTube description
+(scripts/texts.py). GUIDs are permanent: never change `syote.guid_prefix` after the first
+publish, or every app sees the episodes as new.
+
+--check validates the written feed against Apple's requirements: RSS 2.0, the iTunes tags
+Apple requires, HTTPS everywhere, enclosure length = the file's real size, and (unless
+--offline) HEAD and a byte-range request on every enclosure and the cover. Exit 0 = ok,
+1 = a finding. --allow-empty exits 0 without writing when `syote` is incomplete.
 """
 
 from __future__ import annotations
 
+import hashlib
 import sys
-from datetime import datetime, time
-from email.utils import format_datetime
+import urllib.error
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import date, datetime, time, timedelta
+from email.utils import format_datetime, parsedate_to_datetime
 from pathlib import Path
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape, quoteattr
 from zoneinfo import ZoneInfo
 
-from texts import episode_description, load
+from texts import episode_description, fill, load
 
 ROOT = Path(__file__).resolve().parent.parent
+COVER = ROOT / "assets" / "kansikuva-3000.jpg"
+REQUIRED = ("osoite", "sivu", "guid", "media_osoite", "kansikuva_url", "omistaja_nimi",
+            "omistaja_sahkoposti", "guid_prefix")
+NS = {"itunes": "http://www.itunes.com/dtds/podcast-1.0.dtd",
+      "podcast": "https://podcastindex.org/namespace/1.0",
+      "atom": "http://www.w3.org/2005/Atom"}
+USER_AGENT = "aikamatka-build-feed/1"
 
 
 def cdata(s: str) -> str:
     return "<![CDATA[" + s.replace("]]>", "]]]]><![CDATA[>") + "]]>"
 
 
-def main() -> int:
-    show, eps = load()
-    feed = show.get("syote") or {}
-    missing = [k for k in ("osoite", "sivu", "kansikuva_url", "omistaja_nimi", "omistaja_sahkoposti", "guid_prefix") if not feed.get(k)]
-    if missing:
-        print(f"podcast.yaml syote: missing {', '.join(missing)}")
-        return 0 if "--allow-empty" in sys.argv else 1
+def audio_key(n: int) -> str:
+    return f"jaksot/{n:03d}/aikamatka-{n:03d}.mp3"
+
+
+def cover_key(path: Path = COVER) -> str:
+    """Content-addressed, so apps fetch the new image when the cover changes."""
+    return f"kansi/kansikuva-{hashlib.sha256(path.read_bytes()).hexdigest()[:8]}.jpg"
+
+
+def publish_times(show: dict, eps: list[dict]) -> dict[int, datetime]:
+    """Episode number → aware publish time; same-day episodes one second apart in order."""
     tz = ZoneInfo(show["some"]["aikavyohyke"])
-    items = []
-    for ep in sorted(eps, key=lambda e: e["numero"], reverse=True):
-        pub, audio = ep.get("julkaistu"), (ep.get("julkaisu") or {}).get("audio_url")
-        if not pub or not audio:
+    hh, mm = (int(x) for x in show["some"]["aikataulu"]["jakso_klo"].split(":"))
+    out, per_day = {}, {}
+    for ep in sorted((e for e in eps if e.get("julkaistu")), key=lambda e: e["numero"]):
+        day = date.fromisoformat(str(ep["julkaistu"])[:10])
+        k = per_day[day] = per_day.get(day, -1) + 1
+        out[ep["numero"]] = datetime.combine(day, time(hh, mm), tz) + timedelta(seconds=k)
+    return out
+
+
+def build(show: dict, eps: list[dict], now: datetime, planned: bool) -> tuple[str, list[int]]:
+    feed = dict(show["syote"])
+    media = feed["media_osoite"].rstrip("/")
+    if planned and not feed.get("kansikuva_url"):
+        feed["kansikuva_url"] = f"{media}/{cover_key()}"
+    prefix = feed.get("tilastot_etuliite") or ""
+    explicit = "true" if show["explicit"] else "false"
+    times = publish_times(show, eps)
+    items, shown = [], []
+    for ep in sorted(eps, key=lambda e: times.get(e["numero"], now), reverse=True):
+        n = ep["numero"]
+        when = times.get(n)
+        audio = (ep.get("julkaisu") or {}).get("audio_url")
+        if planned and not audio:
+            audio = f"{media}/{audio_key(n)}"
+        if when is None or when > now or not audio:
             continue
+        if prefix:
+            audio = prefix + audio.removeprefix("https://")
         a = (ep.get("media") or {}).get("audio") or {}
-        when = datetime.combine(datetime.fromisoformat(str(pub)).date(), time(6, 0), tz)
-        secs = int(a.get("kesto_s", 0))
+        link = f"{feed['sivu'].rstrip('/')}/#jakso-{n}"
         items.append(f"""    <item>
       <title>{escape(ep['otsikko'])}</title>
+      <itunes:title>{escape(ep['otsikko'])}</itunes:title>
+      <link>{escape(link)}</link>
       <description>{cdata(episode_description(show, ep))}</description>
-      <enclosure url="{escape(audio)}" length="{a.get('koko_tavua', 0)}" type="audio/mpeg"/>
-      <guid isPermaLink="false">{escape(feed['guid_prefix'])}{ep['numero']:03d}</guid>
+      <enclosure url={quoteattr(audio)} length="{int(a.get('koko_tavua', 0))}" type="audio/mpeg"/>
+      <guid isPermaLink="false">{escape(feed['guid_prefix'])}{n:03d}</guid>
       <pubDate>{format_datetime(when)}</pubDate>
-      <itunes:episode>{ep['numero']}</itunes:episode>
+      <itunes:episode>{n}</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
-      <itunes:duration>{secs}</itunes:duration>
-      <itunes:explicit>{'true' if show['explicit'] else 'false'}</itunes:explicit>
+      <itunes:duration>{round(float(a.get('kesto_s', 0)))}</itunes:duration>
+      <itunes:explicit>{explicit}</itunes:explicit>
     </item>""")
-    cats = "\n".join(f'    <itunes:category text="{escape(c)}"/>' for c in show["kategoria"])
+        shown.append(n)
+    cats = "\n".join(f"    <itunes:category text={quoteattr(c)}/>" for c in show["kategoria"])
     authors = " & ".join(h["nimi"] for h in show["juontajat"])
-    desc = " ".join(show["kuvaus"].split())
+    desc = fill(show["johdetut"]["podcast_sarja"]["teksti"], show)
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+<rss version="2.0" xmlns:itunes="{NS['itunes']}" xmlns:atom="{NS['atom']}" xmlns:podcast="{NS['podcast']}">
   <channel>
     <title>{escape(show['nimi'])}</title>
     <link>{escape(feed['sivu'])}</link>
-    <atom:link href="{escape(feed['osoite'])}" rel="self" type="application/rss+xml"/>
+    <atom:link href={quoteattr(feed['osoite'])} rel="self" type="application/rss+xml"/>
     <language>{show['kieli']}</language>
     <description>{cdata(desc)}</description>
+    <image><url>{escape(feed['kansikuva_url'])}</url><title>{escape(show['nimi'])}</title><link>{escape(feed['sivu'])}</link></image>
     <itunes:author>{escape(authors)}</itunes:author>
     <itunes:owner><itunes:name>{escape(feed['omistaja_nimi'])}</itunes:name><itunes:email>{escape(feed['omistaja_sahkoposti'])}</itunes:email></itunes:owner>
-    <itunes:image href="{escape(feed['kansikuva_url'])}"/>
+    <itunes:image href={quoteattr(feed['kansikuva_url'])}/>
 {cats}
-    <itunes:explicit>{'true' if show['explicit'] else 'false'}</itunes:explicit>
+    <itunes:explicit>{explicit}</itunes:explicit>
     <itunes:type>episodic</itunes:type>
-    <podcast:locked>yes</podcast:locked>
+    <podcast:guid>{escape(str(feed['guid']))}</podcast:guid>
+    <podcast:locked owner={quoteattr(feed['omistaja_sahkoposti'])}>yes</podcast:locked>
 {chr(10).join(items)}
   </channel>
 </rss>
 """
-    out = ROOT / "build"
-    out.mkdir(exist_ok=True)
-    (out / "feed.xml").write_text(xml, encoding="utf-8")
-    print(f"wrote build/feed.xml ({len(items)} episodes)")
+    return xml, shown
+
+
+def http(url: str, method: str = "HEAD", rng: str | None = None) -> tuple[int, dict, str]:
+    """Follows redirects (OP3 answers 302); returns status, headers and the final URL."""
+    headers = {"User-Agent": USER_AGENT}
+    if rng:
+        headers["Range"] = rng
+    req = urllib.request.Request(url, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.status, dict(r.headers), r.geturl()
+    except urllib.error.HTTPError as e:
+        return e.code, dict(e.headers), url
+    except urllib.error.URLError as e:
+        return 0, {}, f"unreachable: {e.reason}"
+
+
+def check_media(url: str, ctype: str, length: int | None) -> list[str]:
+    bad = []
+    status, h, final = http(url)
+    if status != 200:
+        return [f"HEAD {url}: HTTP {status} {final if not status else ''}".rstrip()]
+    if not final.startswith("https://"):
+        bad.append(f"{url}: ends at non-HTTPS {final}")
+    if h.get("Content-Type", "").split(";")[0].strip() != ctype:
+        bad.append(f"{url}: Content-Type {h.get('Content-Type')!r}, not {ctype}")
+    if length is not None and int(h.get("Content-Length", -1)) != length:
+        bad.append(f"{url}: Content-Length {h.get('Content-Length')} but the feed says {length}")
+    status, h, _ = http(url, "GET", "bytes=0-1")
+    if status != 206:
+        bad.append(f"{url}: byte-range request gave HTTP {status}, not 206")
+    return bad
+
+
+def check(xml: str, now: datetime, offline: bool) -> list[str]:
+    """Apple's requirements: https://podcasters.apple.com/support/823-podcast-requirements"""
+    try:
+        root = ET.fromstring(xml.encode("utf-8"))
+    except ET.ParseError as e:
+        return [f"not well-formed XML: {e}"]
+    bad = []
+    if root.tag != "rss" or root.get("version") != "2.0":
+        bad.append("root is not <rss version=\"2.0\">")
+    ch = root.find("channel")
+    for tag in ("title", "link", "description", "language", "itunes:author", "itunes:image",
+                "itunes:category", "itunes:explicit", "itunes:owner/itunes:email", "podcast:guid"):
+        el = ch.find(tag, NS)
+        if el is None or not ((el.text or "").strip() or el.get("href") or el.get("text")):
+            bad.append(f"channel: missing <{tag}>")
+    cover = ch.find("itunes:image", NS).get("href", "")
+    urls = [("cover", cover), ("link", ch.findtext("link", "")),
+            ("atom:link", ch.find("atom:link", NS).get("href", ""))]
+    guids = set()
+    for it in ch.findall("item"):
+        t = it.findtext("title", "?")
+        enc = it.find("enclosure")
+        for tag in ("title", "guid", "pubDate", "description"):
+            if not (it.findtext(tag) or "").strip():
+                bad.append(f"item {t!r}: missing <{tag}>")
+        if enc is None or enc.get("type") != "audio/mpeg" or not enc.get("length", "0").isdigit() \
+                or int(enc.get("length", "0")) <= 0:
+            bad.append(f"item {t!r}: enclosure needs url, type audio/mpeg and a length > 0")
+        else:
+            urls.append((f"item {t!r} enclosure", enc.get("url", "")))
+        g = it.findtext("guid")
+        if g in guids:
+            bad.append(f"item {t!r}: duplicate guid {g}")
+        guids.add(g)
+        pub = it.findtext("pubDate")
+        if pub and parsedate_to_datetime(pub) > now:
+            bad.append(f"item {t!r}: pubDate {pub} is in the future")
+    bad += [f"{what}: not HTTPS: {u!r}" for what, u in urls if not u.startswith("https://")]
+    if not offline:
+        bad += check_media(cover, "image/jpeg", None)
+        for it in ch.findall("item"):
+            enc = it.find("enclosure")
+            if enc is not None:
+                bad += check_media(enc.get("url"), "audio/mpeg", int(enc.get("length", "0")))
+    return bad
+
+
+def main(argv: list[str]) -> int:
+    def opt(name: str) -> str | None:
+        return argv[argv.index(name) + 1] if name in argv and argv.index(name) + 1 < len(argv) else None
+
+    show, eps = load()
+    feed = show.get("syote") or {}
+    planned = "--planned" in argv
+    missing = [k for k in REQUIRED if not feed.get(k) and not (planned and k == "kansikuva_url")]
+    if missing:
+        print(f"podcast.yaml syote: missing {', '.join(missing)}; feed not built")
+        return 0 if "--allow-empty" in argv else 1
+    tz = ZoneInfo(show["some"]["aikavyohyke"])
+    now = datetime.fromisoformat(opt("--now")) if opt("--now") else datetime.now(tz)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=tz)
+    xml, shown = build(show, eps, now, planned)
+    out = Path(opt("--out") or ROOT / "build" / "feed.xml")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(xml, encoding="utf-8")
+    times = publish_times(show, eps)
+    waiting = sorted(n for n in times if times[n] > now)
+    no_audio = sorted(n for n in times if times[n] <= now and n not in shown)
+    print(f"wrote {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out} at {now.isoformat()}: "
+          f"episodes {shown or 'none'}"
+          + (f"; not yet: {', '.join(f'{n} ({times[n]:%Y-%m-%d %H:%M:%S})' for n in waiting)}" if waiting else "")
+          + (f"; time has come but no audio_url: {no_audio}" if no_audio else ""))
+    if "--check" in argv:
+        bad = check(xml, now, "--offline" in argv)
+        for b in bad:
+            print(f"FAIL {b}")
+        print("feed ok" if not bad else f"{len(bad)} finding(s)")
+        return 1 if bad else 0
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
