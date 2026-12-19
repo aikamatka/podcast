@@ -1,16 +1,23 @@
 name: pages
 
-# Builds the website from the repo (scripts/build_site.py) and publishes it to GitHub Pages.
-# Runs after CI passes on main and every morning, so an episode whose `julkaistu` date has
-# come appears without a new commit. GitHub turns scheduled workflows off after 60 days with
-# no repo activity: after a long break, push something or run this by hand.
+# Builds the website and the podcast feed from the repo (scripts/build_site.py,
+# scripts/build_feed.py) and publishes them to GitHub Pages; the feed is
+# https://aikamatkapodcast.fi/feed.xml behind the 302 at https://feed.aikamatkapodcast.fi/.
+# Runs after CI passes on main and every morning, so an episode appears at its publish time
+# (`julkaistu` + some.aikataulu.jakso_klo, 07:00 Helsinki) without a new commit. Cron is UTC
+# and GitHub starts scheduled runs late, often 5-30 min: 04:00 UTC is 07:00 in summer,
+# 05:00 UTC in winter, and the :20 runs catch a dropped or early one. The feed script's own
+# time check is the gate, so a run on any day is harmless. GitHub turns scheduled workflows
+# off after 60 days with no repo activity: after a long break, push something or run this
+# by hand.
 on:
   workflow_run:
     workflows: [ci]
     types: [completed]
     branches: [main]
   schedule:
-    - cron: "15 5 * * *"   # 07:15 Helsinki winter time (08:15 summer), after the 07:00 release
+    - cron: "0 4,5 * * *"
+    - cron: "20 4,5 * * *"
   workflow_dispatch:
 
 permissions:
@@ -41,6 +48,10 @@ jobs:
           key: fonts-${{ hashFiles('scripts/fetch-fonts.sh') }}
       - run: scripts/fetch-fonts.sh
       - run: python3 scripts/build_site.py --today "$(TZ=Europe/Helsinki date +%F)"
+      # Skipped (exit 0, no feed.xml) until podcast.yaml syote is complete. A failed check
+      # stops the deploy, so the last good feed stays up.
+      - name: Feed (episodes whose publish time has come), checked like Apple fetches it
+        run: python3 scripts/build_feed.py --allow-empty --out build/site/feed.xml --check
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: build/site

@@ -46,6 +46,8 @@ jobs:
           git diff --exit-code -- assets/
       - name: Site builds (every dated episode shown)
         run: python3 scripts/build_site.py --today 2099-12-31
+      - name: Feed builds and validates (every dated episode, planned URLs, offline)
+        run: python3 scripts/build_feed.py --planned --now 2099-12-31T00:00 --check --offline
       - name: Buffer plan parses
         # Plans only. Findings (exit 1, e.g. a missing video_url) are expected before
         # posting; a crash (traceback) is not.
