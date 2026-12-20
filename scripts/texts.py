@@ -114,6 +114,11 @@ def episode_description(show: dict, ep: dict) -> str:
     )
 
 
+def clip_url(show: dict, prefix: str, tiedosto: str) -> str:
+    """Where upload_clips.py puts a clip: klippimedia.julkinen_osoite/klipit/<prefix>/<file>."""
+    return f"{show['klippimedia']['julkinen_osoite'].rstrip('/')}/klipit/{prefix}/{tiedosto}"
+
+
 def check(show: dict, eps: list[dict]) -> tuple[list[str], list[str]]:
     errors, warnings = [], []
     hosts = [h["nimi"] for h in show["juontajat"]]
@@ -153,7 +158,23 @@ def check(show: dict, eps: list[dict]) -> tuple[list[str], list[str]]:
         if "AI-kamatka" in (ep.get("kuvaus") or "") + (ep.get("otsikko") or ""):
             errors.append(f"episode {n}: spell the show 'AIkamatka', not 'AI-kamatka'")
         ids = [h.get("tunnus") for h in show["tilit"]]
+        aik = show["some"]["aikataulu"]
         for c in ep.get("klipit") or []:
+            # the link Buffer fetches is exactly this clip's file on the clip domain
+            want = clip_url(show, f"{n:03d}" if isinstance(n, int) else str(n), c.get("tiedosto") or "")
+            if c.get("video_url") and c["video_url"] != want:
+                errors.append(f"episode {n} clip {c.get('tiedosto')}: video_url {c['video_url']!r}, expected {want!r}")
+            # a clip never goes out before its episode (a moved julkaistu leaves clips behind)
+            if c.get("ajastus"):
+                when, start = str(c["ajastus"]), str(ep.get("julkaistu") or "")
+                if not start:
+                    errors.append(f"episode {n} clip {c.get('tiedosto')}: ajastus {when} but the episode has no julkaistu date")
+                else:
+                    first = f"{start[:10]}T{aik['jakso_klo']}"
+                    times = [f"{when}T{t}" for t in aik["ajat"].values()] if len(when) == 10 else [when[:16]]
+                    if min(times) <= first:
+                        errors.append(f"episode {n} clip {c.get('tiedosto')}: ajastus {when} is not after "
+                                      f"the episode ({first.replace('T', ' ')})")
             if len(c.get("otsikko") or "") > 100:
                 errors.append(f"episode {n} clip {c.get('tiedosto')}: title over 100 chars (YouTube Shorts)")
             # Instagram collaborators are the speakers: an empty or unknown list would invite nobody
@@ -177,6 +198,9 @@ def check(show: dict, eps: list[dict]) -> tuple[list[str], list[str]]:
             errors.append(f"{where}: < or > or non-NFC text")
         if "AI-kamatka" in text:
             errors.append(f"{where}: spell the show 'AIkamatka', not 'AI-kamatka'")
+        want = clip_url(show, "ennakko", c.get("tiedosto") or "")
+        if c.get("video_url") and c["video_url"] != want:
+            errors.append(f"{where}: video_url {c['video_url']!r}, expected {want!r}")
         p = c.get("puhujat")
         if not p or any(x not in ids for x in p) or p != [x for x in ids if x in p]:
             errors.append(f"{where}: puhujat {p!r} must list hosts.yml tunnus values in screen order")

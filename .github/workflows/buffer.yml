@@ -34,6 +34,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify:
+    # Daily, whatever BUFFER_AUTO says: every scheduled post against the repo (text,
+    # collaborators, due time, not deleted or failed) and its clip against R2 (not re-rendered
+    # after scheduling). Read-only; a failed run e-mails whoever watches the repository's Actions.
+    if: ${{ github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install PyYAML==6.0.3
+      - name: Verify
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}   # reads posts only
+        run: python3 scripts/buffer_post.py verify all
+
   dry-run:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
     runs-on: ubuntu-latest

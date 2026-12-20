@@ -116,7 +116,10 @@ def main(argv: list[str]) -> int:
 
     bad = 0
     for i, clip in enumerate(clips, 1):
-        problems = check_url(clip.get("video_url") or "")
+        if not clip.get("video_url"):  # not uploaded yet: buffer_post.py refuses to post it
+            print(f"skip clip {i}  no video_url yet")
+            continue
+        problems = check_url(clip["video_url"])
         bad += bool(problems)
         print(f"{'ok  ' if not problems else 'FAIL'} clip {i}  {clip.get('video_url')}  {'; '.join(problems)}")
     return 1 if bad else 0

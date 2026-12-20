@@ -227,7 +227,8 @@ Lähde: <https://support.google.com/youtube/answer/16554898>
   `upload_clips.py` vertaa sisältöä (MD5) ja lataa sen uudelleen. Buffer hakee uuden
   version, kun ETag muuttuu. Postaukseen jo liitetty video ei vaihdu itsestään.
 - Klippien videot ovat Cloudflare R2:ssa (ämpäri `aikamatka-media`, osoite
-  `https://aikamatka.lavanti.fi/klipit/NNN/<tiedosto>`, käytössä 9.12.2026 alkaen). Buffer
+  `https://media.aikamatkapodcast.fi/klipit/NNN/<tiedosto>` 20.12.2026 alkaen; sama ämpäri
+  vastaa yhä myös vanhassa osoitteessa `aikamatka.lavanti.fi`). Buffer
   hakee videon suorasta osoitteesta, joka ei saa ohjata eteenpäin ja jossa tiedosto on alle
   1 Gt. `scripts/upload_clips.py` lataa jakson klipit yksityisestä kansiosta, kirjaa
   `klipit[].video_url`:n ja tarkistaa jokaisen osoitteen HEAD-pyynnöllä (200, video/mp4, ei
@@ -244,6 +245,18 @@ python3 scripts/buffer_post.py fill --dry-run
 
 Klippien järjestys on Video-editorin oma: klippi 1 on jakson vahvin poiminta. Järjestystä voi
 muuttaa siirtämällä klippejä `episode.yaml`:ssa ennen ajastusta.
+
+Mekaaniset tarkistukset (20.12.2026):
+
+| Milloin | Mitä tarkistetaan |
+|---|---|
+| Jokainen PR (`texts.py check`) | `video_url` on täsmälleen `klippimedia.julkinen_osoite/klipit/<NNN\|ennakko>/<tiedosto>` (oikea klippi, oikea jakso, oikea osoite); klipin `ajastus` on jakson julkaisun (`julkaistu` + `jakso_klo`) jälkeen; puhujat, otsikon pituus, kirjoitusasu |
+| Jokainen PR (CI) | jokainen kirjattu klippiosoite vastaa R2:ssa: 200 ilman uudelleenohjausta, video/mp4, alle 1 Gt |
+| Ennen ajastusta (`buffer_post.py`) | samat kentät, ajankohta tulevaisuudessa eikä ennen jaksoa, media kuten Buffer sen hakee; ajastuksen jälkeen postaus luetaan takaisin ja verrataan |
+| Päivittäin (`verify all`) | ajastettu postaus vastaa yhä repoa (teksti, kanssatekijät, ajankohta) eikä ole poistettu tai epäonnistunut; klippiä ei ole renderöity uudelleen ajastuksen jälkeen. Virhe näkyy epäonnistuneena ajona ja sähköpostina |
+
+Koneellisesti ei tarkisteta, vastaako klipin sisältö otsikkoa (Video-editorin paritus ja
+juontajan silmä) eikä sitä, ovatko juontajat hyväksyneet Instagramin kanssatekijäkutsut.
 
 ## Nettisivut
 

@@ -7,6 +7,7 @@
     python3 scripts/buffer_post.py fill --dry-run           # all sources, up to the queue limit
     python3 scripts/buffer_post.py fill                     # what the daily workflow runs
     python3 scripts/buffer_post.py verify 3                 # read every recorded post back
+    python3 scripts/buffer_post.py verify all               # every source: what CI runs daily
 
 Sources (scripts/sources.py): an episode's ``klipit[]`` or ``ennakko.yaml`` →
 ``postaukset[]``. Each item needs ``video_url`` (a direct HTTPS link to the mp4, max 1 GB),
@@ -27,7 +28,15 @@ fit; ``fill`` runs daily in CI, so later clips go in as earlier ones are publish
 
 The post id goes into ``julkaisu.<platform>`` the moment Buffer accepts the post, so a
 re-run skips it even if a later step fails; then the post is read back and its text and
-collaborators compared with what was sent. Exit 0 = all good, 1 = finding, failed create
+collaborators compared with what was sent.
+
+Checks before anything is scheduled: the fields above, a clip never before its episode
+(``julkaistu`` + ``jakso_klo``), and the media as Buffer fetches it (HTTP 200 without a
+redirect, video/mp4, at most 1 GB). ``texts.py check`` (every pull request) also requires
+each ``video_url`` to be exactly ``klippimedia.julkinen_osoite/klipit/<NNN|ennakko>/<tiedosto>``.
+``verify all`` runs daily and fails when a scheduled post no longer matches the repo (text,
+collaborators, due time, deleted or failed in Buffer) or its clip changed on R2 after
+scheduling. Exit 0 = all good, 1 = finding, failed create
 (halts) or mismatch (warns, goes on), 2 = usage or missing key. ``BUFFER_API_KEY`` comes
 from the environment (GitHub Secret in CI) or ``.env`` in the repo root (git-ignored).
 
@@ -180,6 +189,15 @@ def plan(show: dict, src: sources.Source, now: datetime) -> tuple[list[dict], li
             if datetime.fromisoformat(when) <= now + LEAD:
                 findings.append(f"{tag} {service}: {when} is in the past or too close; give it a new ajastus")
                 continue
+            if src.key == "klipit":  # a clip never goes out before its episode
+                start = src.doc.get("julkaistu")
+                if not start:
+                    findings.append(f"{tag}: the episode has no julkaistu date")
+                    continue
+                first = due_at(show, f"{str(start)[:10]}T{show['some']['aikataulu']['jakso_klo']}", key)
+                if datetime.fromisoformat(when) <= datetime.fromisoformat(first):
+                    findings.append(f"{tag} {service}: {when} is not after the episode ({first})")
+                    continue
             text = caption(show, src, item, service)
             if not channels.get(service):
                 findings.append(f"{tag}: podcast.yaml has no Buffer channel id for {service}")
@@ -236,10 +254,42 @@ def fit(posts: list[dict], free: dict[str, int]) -> tuple[list[dict], list[dict]
     return take, wait
 
 
-def etag(url: str) -> str:
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):  # Buffer does not follow redirects either
+        return None
+
+
+_HEAD = urllib.request.build_opener(_NoRedirect)
+MAX_BYTES = 1_000_000_000  # Buffer's video limit
+
+
+def head(url: str) -> tuple[list[str], str]:
+    """(problems, etag) for a clip URL as Buffer will fetch it: 200 without a redirect,
+    video/mp4, 1 byte to 1 GB."""
     req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "aikamatka-buffer/1"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return (r.headers.get("ETag") or "").strip('"')
+    try:
+        with _HEAD.open(req, timeout=60) as r:
+            status, h = r.status, r.headers
+    except urllib.error.HTTPError as e:
+        return [f"{url} answers HTTP {e.code}" + (f" -> {e.headers.get('Location')}" if e.headers.get("Location") else "")], ""
+    except (urllib.error.URLError, TimeoutError) as e:
+        return [f"{url} unreachable ({e})"], ""
+    problems = []
+    if status != 200:
+        problems.append(f"{url} answers HTTP {status}")
+    if not (h.get("Content-Type") or "").startswith("video/mp4"):
+        problems.append(f"{url} is {h.get('Content-Type')!r}, not video/mp4")
+    size = int(h.get("Content-Length") or 0)
+    if not 0 < size <= MAX_BYTES:
+        problems.append(f"{url} size {size} bytes (Buffer takes 1 byte to 1 GB)")
+    return problems, (h.get("ETag") or "").strip('"')
+
+
+def etag(url: str) -> str:
+    problems, tag = head(url)
+    if problems:
+        raise RuntimeError("; ".join(problems))
+    return tag
 
 
 def asset_id(key: str, show: dict, src: sources.Source, item: dict) -> str:
@@ -282,6 +332,18 @@ def run(names: list[str], dry: bool, strict: bool) -> int:
         p, f = plan(show, s, now)
         posts += p
         findings += f
+    # The media as Buffer will fetch it, before anything is scheduled (dry runs too).
+    bad_media, seen = set(), set()
+    for p in posts:
+        item = p["src"].items[p["i"]]
+        if id(item) in seen:
+            continue
+        seen.add(id(item))
+        problems, _ = head(item["video_url"])
+        if problems:
+            bad_media.add(id(item))
+            findings += [f"{p['tag']}: {x}" for x in problems]
+    posts = [p for p in posts if id(p["src"].items[p["i"]]) not in bad_media]
     for f in findings:
         print("FAIL" if strict else "WARN", f)
     if strict and findings:
@@ -346,9 +408,21 @@ def check_back(key: str, show: dict, src: sources.Source, item: dict, k: str, pi
     except Exception as e:  # noqa: BLE001 - the post exists; report and go on
         print(f"WARN {pid} read-back failed ({e}); run `verify {src.name}`")
         return False
-    if (back.get("text") or "").strip() != caption(show, src, item, PLATFORMS[k]):
-        print(f"WARN {pid} text differs from what was sent; check it in Buffer")
+    if not back:
+        print(f"WARN {pid} is not in Buffer (deleted?); clear julkaisu.{k} and schedule it again")
         return False
+    if back.get("status") == "error":
+        print(f"WARN {pid} failed to publish in Buffer; check it there")
+        return False
+    if (back.get("text") or "").strip() != caption(show, src, item, PLATFORMS[k]):
+        print(f"WARN {pid} text differs from the repo (changed after scheduling?); edit it in Buffer")
+        return False
+    if back.get("status") != "sent" and item.get("ajastus") and back.get("dueAt"):
+        want = datetime.fromisoformat(due_at(show, item["ajastus"], k))
+        got = datetime.fromisoformat(back["dueAt"].replace("Z", "+00:00"))
+        if got != want:
+            print(f"WARN {pid} is due {got.isoformat()} in Buffer, the repo says {want.isoformat()}")
+            return False
     if k == "instagram":
         got = sorted((back.get("metadata") or {}).get("collaborators") or [])
         if got != sorted(collaborators(show, item)):
@@ -369,20 +443,37 @@ def summary(created: list[dict], wait: list[dict]) -> None:
             f.write("### Buffer\n\n" + "\n".join(lines) + "\n")
 
 
-def cmd_verify(name: str) -> int:
-    show, src = load_show(), sources.load(name)
-    key = api_key()
+def cmd_verify(names: list[str]) -> int:
+    """Every recorded post against the repo (text, collaborators, due time, still there) and
+    its clip against R2: a clip re-rendered after scheduling is still the old one in Buffer."""
+    show, key = load_show(), api_key()
     if not key:
         print("BUFFER_API_KEY is not set")
         return 2
     bad = 0
-    for i, item in enumerate(src.items):
-        for k, pid in (item.get("julkaisu") or {}).items():
-            if not pid:
+    for src in (sources.load(n) for n in names):
+        for i, item in enumerate(src.items):
+            ids = {k: pid for k, pid in (item.get("julkaisu") or {}).items() if pid}
+            if not ids:
                 continue
-            ok = check_back(key, show, src, item, k, pid)
-            bad += not ok
-            print(f"{'ok  ' if ok else 'FAIL'} {k:15} {src.label} #{i + 1}  {pid}")
+            tag = f"{src.label} #{i + 1}"
+            problems, now_tag = head(item.get("video_url") or "")
+            have = (item.get("buffer_asset") or {}).get("etag")
+            if have and now_tag and have != now_tag:
+                problems.append("the clip on R2 changed after it was scheduled: Buffer posts the old "
+                                "version (delete those posts and their julkaisu ids, then create again)")
+            for p in problems:
+                bad += 1
+                print(f"FAIL media           {tag}  {p}")
+            for k, pid in ids.items():
+                ok = check_back(key, show, src, item, k, pid)
+                bad += not ok
+                print(f"{'ok  ' if ok else 'FAIL'} {k:15} {tag}  {pid}")
+    if bad:
+        out = os.environ.get("GITHUB_STEP_SUMMARY")
+        if out:
+            with open(out, "a", encoding="utf-8") as f:
+                f.write(f"### Buffer verify\n\n{bad} problem(s): see the log of this run.\n")
     return 1 if bad else 0
 
 
@@ -407,8 +498,10 @@ def main(argv: list[str]) -> int:
         return cmd_channels()
     if args[0] == "fill":
         return run(sources.all_names(), dry, strict=False)
-    if args[0] in ("create", "verify") and len(args) >= 2:
-        return run([args[1]], dry, strict=True) if args[0] == "create" else cmd_verify(args[1])
+    if args[0] == "verify" and len(args) >= 2:
+        return cmd_verify(sources.all_names() if args[1] == "all" else [args[1]])
+    if args[0] == "create" and len(args) >= 2:
+        return run([args[1]], dry, strict=True)
     print(__doc__)
     return 2
 

@@ -48,6 +48,14 @@ jobs:
         run: python3 scripts/build_site.py --today 2099-12-31
       - name: Feed builds and validates (every dated episode, planned URLs, offline)
         run: python3 scripts/build_feed.py --planned --now 2099-12-31T00:00 --check --offline
+      - name: Clip links answer as Buffer needs (200, no redirect, video/mp4, max 1 GB)
+        # texts.py check above already requires each video_url to be this clip's own file on
+        # the clip domain; this asks R2 whether the file is really there.
+        run: |
+          for d in episodes/[0-9][0-9][0-9] ennakko; do
+            case "$d" in ennakko) s=ennakko ;; *) s=$((10#${d##*/})) ;; esac
+            python3 scripts/upload_clips.py "$s" --verify
+          done
       - name: Buffer plan parses
         # Plans only. Findings (exit 1, e.g. a missing video_url) are expected before
         # posting; a crash (traceback) is not.
