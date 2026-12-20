@@ -46,10 +46,12 @@ sivusto:
   verkkotunnus: aikamatkapodcast.fi   # writes CNAME; the live domain is the repo's Pages setting (docs/verkkotunnus.md)
 
 # Clip hosting for Buffer (scripts/upload_clips.py): Cloudflare R2 bucket on a custom domain
-# (created 2026-12-09). Objects are klipit/NNN/<tiedosto>.
+# (created 2026-12-09). Objects are klipit/NNN/<tiedosto>. The bucket answers on both
+# domains; clips use the show's own one since 2026-12-20 (aikamatka.lavanti.fi still works).
+# texts.py check requires every video_url to start with this.
 klippimedia:
   r2_bucket: aikamatka-media
-  julkinen_osoite: "https://aikamatka.lavanti.fi"
+  julkinen_osoite: "https://media.aikamatkapodcast.fi"
 
 # Derived texts. Limits are the platforms' own (checked 2026-12); `texts.py check`
 # fails on an overlong text and on hosts (names or @handles) listed out of order.
