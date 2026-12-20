@@ -51,11 +51,14 @@ klipit:
   puhujat:
   - santeri
   julkaisu:
-    instagram: null
-    tiktok: null
-    youtube_shorts: null
+    instagram: 6b282cec0a2e7b2b428fcf19
+    tiktok: 6b282cec0a2e7b2b428fcf17
+    youtube_shorts: 6b282cedc7a6e541bd5c826b
   ajastus: '2027-01-13'
   video_url: https://media.aikamatkapodcast.fi/klipit/001/ai-kamatka-01-klippi-1-jos-tietokone-on-nappaimisto-tekoaly-voi.mp4
+  buffer_asset:
+    id: 6b282ce7d7eb602cef3ec175
+    etag: 45e85bb336592d6563337d77b5171ba9
 - tiedosto: ai-kamatka-01-klippi-2-kymmenen-vuoden-koodarikokemus-viidessa.mp4
   otsikko: Kymmenen vuoden koodarikokemus viidessä minuutissa
   teksti: Lauri vertaa kymmenen vuoden ohjelmistokehittäjän uraansa siihen, että nyt kuka tahansa voi
@@ -66,11 +69,14 @@ klipit:
   puhujat:
   - lauri
   julkaisu:
-    instagram: null
-    tiktok: null
-    youtube_shorts: null
+    instagram: 6b282cfcc7a6e541bd5c8fa0
+    tiktok: 6b282cfbc7a6e541bd5c8e8b
+    youtube_shorts: 6b282cfdf2c012c1b777b6e9
   ajastus: '2027-01-17'
   video_url: https://media.aikamatkapodcast.fi/klipit/001/ai-kamatka-01-klippi-2-kymmenen-vuoden-koodarikokemus-viidessa.mp4
+  buffer_asset:
+    id: 6b282cf93bc763acbf48a76c
+    etag: a5c1a951eb923a179f395ffcb6532742
 - tiedosto: ai-kamatka-01-klippi-3-nykyinen-tekoaly-on-huonoin-mita-tulemme.mp4
   otsikko: Nykyinen tekoäly on huonoin, mitä tulemme näkemään
   teksti: Santeri muistuttaa, että oletukset siitä, mihin tekoäly ei pysty, vanhenevat nopeasti, koska
@@ -81,8 +87,11 @@ klipit:
   puhujat:
   - santeri
   julkaisu:
-    instagram: null
-    tiktok: null
-    youtube_shorts: null
+    instagram: 6b282d0df2c012c1b777bcf2
+    tiktok: 6b282d0cf2c012c1b777bcf0
+    youtube_shorts: 6b282d0e544619e16032218c
   ajastus: '2027-01-22'
   video_url: https://media.aikamatkapodcast.fi/klipit/001/ai-kamatka-01-klippi-3-nykyinen-tekoaly-on-huonoin-mita-tulemme.mp4
+  buffer_asset:
+    id: 6b282d08741af6fac433632e
+    etag: 6bad4a6faf7e7853325b463fb1954699

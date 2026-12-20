@@ -52,11 +52,14 @@ klipit:
   puhujat:
   - lauri
   julkaisu:
-    instagram: null
-    tiktok: null
-    youtube_shorts: null
+    instagram: 6b282cf7544619e16032199c
+    tiktok: 6b282cf6c7a6e541bd5c8d66
+    youtube_shorts: 6b282cf88a72b0de19085cdd
   ajastus: '2027-01-15'
   video_url: https://media.aikamatkapodcast.fi/klipit/003/ai-kamatka-03-klippi-1-miten-tekoalyn-etumatka-kasvattaa.mp4
+  buffer_asset:
+    id: 6b282cf34068b6b35bd431d8
+    etag: a2ba3d24a1ee594ffb480ab05ad5f4c1
 - tiedosto: ai-kamatka-03-klippi-2-huonompikin-kielimalli-riittaa-hyvalla.mp4
   otsikko: Huonompikin kielimalli riittää hyvällä arkkitehtuurilla
   teksti: Santeri Leinonen jakaa tekoälyn kolmeen tasoon ja perustelee, miksi arkkitehtuuri voi ratkaista
@@ -67,11 +70,14 @@ klipit:
   puhujat:
   - santeri
   julkaisu:
-    instagram: null
-    tiktok: null
-    youtube_shorts: null
+    instagram: 6b282d07544619e1603220c2
+    tiktok: 6b282d060a2e7b2b428fdb11
+    youtube_shorts: 6b282d07c7a6e541bd5c90af
   ajastus: '2027-01-20'
   video_url: https://media.aikamatkapodcast.fi/klipit/003/ai-kamatka-03-klippi-2-huonompikin-kielimalli-riittaa-hyvalla.mp4
+  buffer_asset:
+    id: 6b282d0315ed6f0fc06d2e44
+    etag: 2c148ea6d05fb42d5ac5b7a0838494cc
 - tiedosto: ai-kamatka-03-klippi-3-asml-on-euroopan-ainoa-vipuvarsi.mp4
   otsikko: ASML on Euroopan ainoa vipuvarsi tekoälykisassa
   teksti: Lauri Lavanti kertoo, miksi hollantilaisen ASML:n sirukoneet ovat Euroopan tärkein neuvotteluvaltti
@@ -82,8 +88,11 @@ klipit:
   puhujat:
   - lauri
   julkaisu:
-    instagram: null
-    tiktok: null
-    youtube_shorts: null
+    instagram: 6b282d171ade8fa540bb4259
+    tiktok: 6b282d168a72b0de19086f45
+    youtube_shorts: 6b282d181ade8fa540bb42b9
   ajastus: '2027-01-25'
   video_url: https://media.aikamatkapodcast.fi/klipit/003/ai-kamatka-03-klippi-3-asml-on-euroopan-ainoa-vipuvarsi.mp4
+  buffer_asset:
+    id: 6b282d14be1551a467d46b14
+    etag: df222aeeff507afd9ecc515a8f3f7300

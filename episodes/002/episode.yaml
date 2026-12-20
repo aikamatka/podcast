@@ -50,11 +50,14 @@ klipit:
   puhujat:
   - lauri
   julkaisu:
-    instagram: null
-    tiktok: null
-    youtube_shorts: null
+    instagram: 6b282cf28a72b0de19085ca4
+    tiktok: 6b282cf08a72b0de19085c1b
+    youtube_shorts: 6b282cf31ade8fa540bb3427
   ajastus: '2027-01-14'
   video_url: https://media.aikamatkapodcast.fi/klipit/002/ai-kamatka-02-klippi-1-voiko-tekoaly-paattaa-toimeentulotuesta.mp4
+  buffer_asset:
+    id: 6b282ceebe1551a467d46aec
+    etag: fb0515a23016d89ff365a4b47629899d
 - tiedosto: ai-kamatka-02-klippi-2-hallintoa-ei-automatisoida-ilman.mp4
   otsikko: Hallintoa ei automatisoida ilman yhteistä dataa
   teksti: Santeri Leinonen epäilee, että julkisen hallinnon automatisointi kompastuu ensin siihen, ettei
@@ -65,11 +68,14 @@ klipit:
   puhujat:
   - santeri
   julkaisu:
-    instagram: null
-    tiktok: null
-    youtube_shorts: null
+    instagram: 6b282d01c7a6e541bd5c9088
+    tiktok: 6b282d001ade8fa540bb372a
+    youtube_shorts: 6b282d028a72b0de19085ff3
   ajastus: '2027-01-19'
   video_url: https://media.aikamatkapodcast.fi/klipit/002/ai-kamatka-02-klippi-2-hallintoa-ei-automatisoida-ilman.mp4
+  buffer_asset:
+    id: 6b282cfecbd8112721686ccd
+    etag: 5b6a69356215cb431949bff9c4189a70
 - tiedosto: ai-kamatka-02-klippi-3-digipalveluissa-pitaa-tietaa-mista-etsia.mp4
   otsikko: Digipalveluissa pitää tietää, mistä etsiä
   teksti: Lauri Lavanti kuvaa, miten tekoäly voisi poistaa tarpeen tuntea oikeat valikot, lomakkeet ja
@@ -80,8 +86,11 @@ klipit:
   puhujat:
   - lauri
   julkaisu:
-    instagram: null
-    tiktok: null
-    youtube_shorts: null
+    instagram: 6b282d121ade8fa540bb3f72
+    tiktok: 6b282d12f2c012c1b777bdc4
+    youtube_shorts: 6b282d13c7a6e541bd5c9484
   ajastus: '2027-01-24'
   video_url: https://media.aikamatkapodcast.fi/klipit/002/ai-kamatka-02-klippi-3-digipalveluissa-pitaa-tietaa-mista-etsia.mp4
+  buffer_asset:
+    id: 6b282d0f15ed6f0fc06d2e50
+    etag: 90a9a7d4d0cfd6c8218f26ca87ee46bd
