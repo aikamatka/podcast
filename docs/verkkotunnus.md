@@ -6,7 +6,7 @@ syötteen ohjaus toimii (tarkistettu 19.12.2026). Verkkotunnuksella on kolme oso
 | Osoite | Mihin | Missä |
 |---|---|---|
 | `https://aikamatkapodcast.fi/` | nettisivu ja syötetiedosto `feed.xml` | GitHub Pages tästä reposta |
-| `https://feed.aikamatkapodcast.fi/` | podcastin RSS-syöte | Cloudflaren 302-ohjaus. Kohde oli RSS.com:n syöte `https://media.rss.com/aikamatka/feed.xml`; omaan syötteeseen siirryttäessä kohde on `https://aikamatkapodcast.fi/feed.xml` (ks. [Siirto omaan syötteeseen](#siirto-omaan-syötteeseen)) |
+| `https://feed.aikamatkapodcast.fi/` | podcastin RSS-syöte | Cloudflaren 302-ohjaus omaan syötteeseen `https://aikamatkapodcast.fi/feed.xml` (20.12.2026 alkaen; sitä ennen RSS.com:n syöte `https://media.rss.com/aikamatka/feed.xml`, ks. [Siirto omaan syötteeseen](#siirto-omaan-syötteeseen)) |
 | `https://media.aikamatkapodcast.fi/` | jaksojen mp3:t ja kansikuva | R2-ämpärin `aikamatka-media` oma osoite (lisätty 19.12.2026); sama ämpäri näkyy myös osoitteessa `aikamatka.lavanti.fi` |
 
 ## Miksi syöte ohjataan
@@ -90,7 +90,7 @@ Domainin osto on maksu, joten siihen tarvitaan molempien juontajien hyväksyntä
 ## Siirto omaan syötteeseen
 
 Päätetty 19.12.2026 (ks. [julkaisu.md](julkaisu.md#päätökset)). Tee kohdat järjestyksessä.
-Kaikki ennen kohtaa 5 ehtii tehdä ennen 12.1.2027.
+Kohdat 1–4 tehty 20.12.2026; jäljellä ovat 5 (RSS.com) ja 6 (hakemistot).
 
 1. **Molempien hyväksyntä** siirrolle, koska se kumoaa yhteisen 8.12. päätöksen (tehty
    19.12.2026).
