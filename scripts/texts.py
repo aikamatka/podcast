@@ -17,7 +17,10 @@ from __future__ import annotations
 import re
 import sys
 import unicodedata
+import urllib.parse
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import yaml
 
@@ -116,7 +119,8 @@ def episode_description(show: dict, ep: dict) -> str:
 
 def clip_url(show: dict, prefix: str, tiedosto: str) -> str:
     """Where upload_clips.py puts a clip: klippimedia.julkinen_osoite/klipit/<prefix>/<file>."""
-    return f"{show['klippimedia']['julkinen_osoite'].rstrip('/')}/klipit/{prefix}/{tiedosto}"
+    key = urllib.parse.quote(f"klipit/{prefix}/{tiedosto}")  # quoted as upload_clips.py does
+    return f"{show['klippimedia']['julkinen_osoite'].rstrip('/')}/{key}"
 
 
 def check(show: dict, eps: list[dict]) -> tuple[list[str], list[str]]:
@@ -170,11 +174,21 @@ def check(show: dict, eps: list[dict]) -> tuple[list[str], list[str]]:
                 if not start:
                     errors.append(f"episode {n} clip {c.get('tiedosto')}: ajastus {when} but the episode has no julkaistu date")
                 else:
-                    first = f"{start[:10]}T{aik['jakso_klo']}"
-                    times = [f"{when}T{t}" for t in aik["ajat"].values()] if len(when) == 10 else [when[:16]]
-                    if min(times) <= first:
+                    tz = ZoneInfo(show["some"]["aikavyohyke"])
+
+                    def moment(s: str) -> datetime:  # local unless it carries an offset
+                        d = datetime.fromisoformat(s.replace(" ", "T"))
+                        return d if d.tzinfo else d.replace(tzinfo=tz)
+
+                    first = moment(f"{start[:10]}T{aik['jakso_klo']}")
+                    try:
+                        times = ([moment(f"{when}T{t}") for t in aik["ajat"].values()] if len(when) == 10
+                                 else [moment(when)])
+                    except ValueError:
+                        times = []  # the date-format check in check_episode reports it
+                    if times and min(times) <= first:
                         errors.append(f"episode {n} clip {c.get('tiedosto')}: ajastus {when} is not after "
-                                      f"the episode ({first.replace('T', ' ')})")
+                                      f"the episode ({first:%Y-%m-%d %H:%M})")
             if len(c.get("otsikko") or "") > 100:
                 errors.append(f"episode {n} clip {c.get('tiedosto')}: title over 100 chars (YouTube Shorts)")
             # Instagram collaborators are the speakers: an empty or unknown list would invite nobody

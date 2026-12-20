@@ -36,7 +36,9 @@ redirect, video/mp4, at most 1 GB). ``texts.py check`` (every pull request) also
 each ``video_url`` to be exactly ``klippimedia.julkinen_osoite/klipit/<NNN|ennakko>/<tiedosto>``.
 ``verify all`` runs daily and fails when a scheduled post no longer matches the repo (text,
 collaborators, due time, deleted or failed in Buffer) or its clip changed on R2 after
-scheduling. Exit 0 = all good, 1 = finding, failed create
+scheduling. A clip re-rendered after part of its platforms were scheduled is refused, so
+one clip never goes out in two versions. Exit 0 = all good, 1 = finding (for ``fill``: one
+that stops a planned post, not a clip still waiting for its upload or date), failed create
 (halts) or mismatch (warns, goes on), 2 = usage or missing key. ``BUFFER_API_KEY`` comes
 from the environment (GitHub Secret in CI) or ``.env`` in the repo root (git-ignored).
 
@@ -266,14 +268,14 @@ MAX_BYTES = 1_000_000_000  # Buffer's video limit
 def head(url: str) -> tuple[list[str], str]:
     """(problems, etag) for a clip URL as Buffer will fetch it: 200 without a redirect,
     video/mp4, 1 byte to 1 GB."""
-    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "aikamatka-buffer/1"})
     try:
+        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "aikamatka-buffer/1"})
         with _HEAD.open(req, timeout=60) as r:
             status, h = r.status, r.headers
     except urllib.error.HTTPError as e:
         return [f"{url} answers HTTP {e.code}" + (f" -> {e.headers.get('Location')}" if e.headers.get("Location") else "")], ""
-    except (urllib.error.URLError, TimeoutError) as e:
-        return [f"{url} unreachable ({e})"], ""
+    except Exception as e:  # noqa: BLE001 - URLError, timeout, reset, bad URL: all mean "not fetchable"
+        return [f"{url or '(no video_url)'} unreachable ({type(e).__name__}: {e})"], ""
     problems = []
     if status != 200:
         problems.append(f"{url} answers HTTP {status}")
@@ -339,7 +341,13 @@ def run(names: list[str], dry: bool, strict: bool) -> int:
         if id(item) in seen:
             continue
         seen.add(id(item))
-        problems, _ = head(item["video_url"])
+        problems, tag = head(item["video_url"])
+        have = (item.get("buffer_asset") or {}).get("etag")
+        if not problems and have and tag != have and any((item.get("julkaisu") or {}).values()):
+            # Some platforms already carry the old render: posting the rest with the new one
+            # would put two versions of the clip out (and hide the old one from verify).
+            problems.append("the clip on R2 changed after part of it was scheduled: delete its "
+                            "Buffer posts and julkaisu ids, then schedule all platforms again")
         if problems:
             bad_media.add(id(item))
             findings += [f"{p['tag']}: {x}" for x in problems]
@@ -348,6 +356,11 @@ def run(names: list[str], dry: bool, strict: bool) -> int:
         print("FAIL" if strict else "WARN", f)
     if strict and findings:
         return 1
+    # fill goes on with what is fine, but a post that can no longer go out as planned (past
+    # due, before its episode, bad media) fails the run so the daily workflow turns red;
+    # a clip simply not uploaded or dated yet does not.
+    pending = ("video_url missing", "ajastus missing")
+    blocked = [f for f in findings if not any(x in f for x in pending)]
     cap = int(show["some"]["buffer"].get("jonoraja") or 10)
     key = api_key()
     if key:
@@ -368,8 +381,8 @@ def run(names: list[str], dry: bool, strict: bool) -> int:
         print(f"wait {p['service']:9} {p['dueAt'][:16]}  {p['tag']:12} queue full ({cap}/channel): a later fill adds it")
     if dry or not take:
         print(f"{len(take)} posts {'fit now (dry run, nothing sent)' if dry else 'to create'}, {len(wait)} wait for queue room")
-        return 0
-    created, status = [], 0
+        return 1 if blocked else 0
+    created, status = [], 1 if blocked else 0
     for p in take:
         src, item = p["src"], p["src"].items[p["i"]]
         try:
