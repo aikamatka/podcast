@@ -66,11 +66,10 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       (`buffer_post.py`, päätetty 18.12.2026). YouTuben yhteistyökutsut lisätään Studiossa
       käsin (ks. [julkaisu.md](julkaisu.md)). Juontajan pitää hyväksyä kutsu, jotta
       postaus näkyy myös hänen profiilissaan.
-- [ ] **P** Päivittäinen Buffer-täydennys (`fill`, docs/julkaisu.md): Lauri hyväksyi
-      periaatteen 18.12.2026, Santerin hyväksyntä puuttuu. Sen jälkeen:
-      `gh variable set BUFFER_AUTO --body true --repo aikamatka/podcast` ja ympäristö
-      `buffer-auto` rajataan `main`-haaraan (Settings → Environments → buffer-auto →
-      Deployment branches).
+- [x] Päivittäinen Buffer-täydennys (`fill`, docs/julkaisu.md) päällä 21.12.2026:
+      `BUFFER_AUTO` = `true`, ympäristö `buffer-auto` ajetaan vain `main`-haarasta. Lauri:
+      repoon ei yhdistetä julkaisuja ilman hyväksyntää, joten kaiken repossa olevan voi
+      julkaista.
 - [x] Buffer: Instagram, TikTok ja YouTube liitetty podcastin Buffer-organisaatioon, id:t
       `podcast.yaml` → `some.buffer` (17.12.2026).
 - [x] `BUFFER_API_KEY` on asetettu (9.12.2026) organisaation salaisuudeksi. Arvoja ei
@@ -143,14 +142,17 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       kun osoitteet ovat tiedossa (`podcast.yaml` → `kanavat`).
 - [ ] Tekstitykset YouTubeen. Video-editorin litterointi tuottaa sanatason ajat, joista
       saa .srt-tiedoston. Tekstitys parantaa saavutettavuutta ja hakunäkyvyyttä.
-- [ ] Traileri, noin 45–60 s pystyvideo jaksojen 1–3 parhaista hetkistä, julkaistaan somessa
-      7.1.2027 (`ennakko.yaml`, päätetty 18.12.2026). Video-editori renderöi sen, ja sen
-      jälkeen `upload_clips.py ennakko <kansio>`. Teksti hyväksytään `ennakko.yaml`:ssa.
-      Spotifyyn ja Applelle "trailer"-jakso erikseen (RSS.com).
-- [ ] Jaksojen 1–3 klipit uudella kansifreimillä ja pikkukuvat luettavammalla tekstillä
-      (Video-editori, 18.12.2026). Sen jälkeen `import_episode.py`, `upload_clips.py` ja
-      YouTuben pikkukuvan vaihto: `youtube_upload.py N <video>` asettaa pikkukuvan
-      uudelleen jaksolle, jolla on jo `youtube_id`.
+- [x] Traileri (54 s) ajastettu somessa 7.1.2027 (`ennakko.yaml`, 20.12.2026).
+- [ ] Tiiseri (37 s) somessa 3.1.2027 ennen traileria (`ennakko.yaml`, Lauri 21.12.2026):
+      tekstin hyväksyntä, sitten `buffer_post.py create ennakko`. Jakson 3 klippi 3 (25.1.)
+      otettiin jonosta tilalle; päivittäinen täydennys ajastaa sen uudelleen.
+- [ ] Spotifyyn ja Applelle "trailer"-jakso erikseen (oma syöte).
+- [x] Jaksojen 1–3 klipit uudella kansifreimillä, yhteisellä outrolla ja pikkukuvat
+      luettavammalla tekstillä (Video-editori 20.12.2026); R2:ssa ja Bufferissa.
+- [ ] Jaksojen 1–3 YouTube-videot vaihdettu 20.12. renderöinteihin
+      (`youtube_upload.py N <video> --replace`, 21.12.2026). Vanhat videot ovat yksityisiä
+      ilman ajastusta (`julkaisu.youtube_korvattu`); poisto Studiossa molempien
+      hyväksynnällä. Yhteistyökutsut uusille videoille Studiossa käsin.
 - [ ] Kanavatraileri YouTubeen tilaamattomille katsojille.
 - [ ] Julkaisupostaus omistajien omilla tileillä samana päivänä (Santeri ja Lauri), ja
       podcastin tili mainittuna.

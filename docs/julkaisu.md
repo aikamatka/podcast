@@ -213,15 +213,16 @@ Lähde: <https://support.google.com/youtube/answer/16554898>
   otsikko tummalla pohjalla, jotta teksti erottuu kaikesta kuvasta (Video-editori, päätetty
   18.12.2026). Instagram ja TikTok saavat kannen freimistä `some.kansifreimi_ms` (0).
   YouTube Shortsissa kantta ei voi valita rajapinnasta.
-- Ennakkotraileri (`ennakko.yaml`) julkaistaan 7.1.2027 samoin porrastettuna. Se ladataan
-  komennolla `upload_clips.py ennakko <kansio>`.
+- Ennakkopostaukset (`ennakko.yaml`): tiiseri 3.1.2027 ja traileri 7.1.2027, samoin
+  porrastettuna. Ne ladataan komennolla `upload_clips.py ennakko <kansio>`.
 - **Jonoraja ja päivittäinen täydennys.** Bufferin ilmaistasolla jonossa voi olla enintään
   10 ajastettua postausta kanavaa kohden (`some.buffer.jonoraja`). `buffer_post.py fill`
   käy läpi kaikki jaksot ja ennakkopostaukset ja ajastaa aikaisimmat, jotka mahtuvat
   jonoon. `buffer`-työnkulku ajaa sen joka aamu klo 7.15, kun repomuuttuja `BUFFER_AUTO`
   on `true`. Silloin päivät, tekstit ja klipit hyväksytään kerran, kun ne yhdistetään
-  `main`-haaraan, eikä jokaista täydennystä erikseen. Periaate vaatii molempien
-  juontajien hyväksynnän (sääntö 4), ja sen jälkeen toinen juontaja asettaa muuttujan.
+  `main`-haaraan, eikä jokaista täydennystä erikseen. Päällä 21.12.2026 alkaen (Lauri:
+  repoon ei yhdistetä julkaisuja ilman hyväksyntää). Ympäristö `buffer-auto` ajetaan
+  vain `main`-haarasta.
 - Buffer hakee klipin omaan mediakirjastoonsa kerran (`buffer_asset`: id ja ETag), ja
   postaus viittaa siihen id:llä. Jos klippi renderöidään uudelleen samalla nimellä,
   `upload_clips.py` vertaa sisältöä (MD5) ja lataa sen uudelleen. Buffer hakee uuden

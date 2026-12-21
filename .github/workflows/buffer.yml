@@ -9,9 +9,10 @@ name: buffer
 # Daily: Buffer's free plan holds 10 scheduled posts per channel, so `fill` adds the next
 # posts every morning as earlier ones go out. It posts only what is already in the repo
 # (dates, captions, media approved through pull requests to main), and runs only when the
-# repository variable BUFFER_AUTO is "true", which a host sets once both hosts have agreed
-# to the principle (docs/julkaisu.md):
-#   gh variable set BUFFER_AUTO --body true --repo aikamatka/podcast
+# repository variable BUFFER_AUTO is "true" (set 2026-12-21: nothing is merged to main
+# without approval, so everything there may go out; docs/julkaisu.md). The buffer-auto
+# environment deploys from main only. To pause it:
+#   gh variable set BUFFER_AUTO --body false --repo aikamatka/podcast
 on:
   workflow_dispatch:
     inputs:
