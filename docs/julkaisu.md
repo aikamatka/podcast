@@ -33,7 +33,7 @@ muuttuvat, joten tarkista ne uudelleen ennen kuin maksat mitään.
   - Syötteen omistajasähköposti on podcastin yhteinen osoite `aikamatka-podcast@proton.me`.
     Se on syötteessä julkinen, ja Apple ja Spotify lähettävät omistuksen vahvistuskoodit
     siihen.
-- **Traileri syötteeseen 7.1.2027** (päätetty 21.12.2026, Lauri): trailerin ääni on
+- **Traileri syötteeseen 7.1.2027** (päätetty 21.12.2026, molemmat juontajat): trailerin ääni on
   syötteessä "trailer"-jaksona 7.1.2027 klo 7.00 alkaen, jotta syötteen voi lisätä
   hakemistoihin jo 7.1. eikä vasta 12.1. Ks. [Traileri syötteessä](#traileri-syötteessä).
 - **Aiempi päätös: RSS.com, ilmainen taso** (8.12.2026–19.12.2026). Jaksot 1–3 ladattiin

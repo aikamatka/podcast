@@ -119,7 +119,7 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       Hakemistoihin annetaan syötteen osoitteeksi tämä eikä RSS.com:n osoite.
 - [ ] Verkkotunnuksen jälkityöt (ohjeen kohta 8): Enforce HTTPS, RSS.com:n verkkosivukenttä,
       profiilien linkit ja Google Cloudin suostumusnäytön osoitteet.
-- [ ] Traileri omaan syötteeseen (päätetty 21.12.2026, Lauri): mp3
+- [ ] Traileri omaan syötteeseen (päätetty 21.12.2026, molemmat juontajat): mp3
       `jaksot/ennakko/aikamatka-ennakko.mp3` R2:ssa (`upload_episode.py ennakko <kansio>`) ja
       `ennakko.yaml` → `traileri.julkaisu.audio_url` commitattu `main`iin ennen 7.1.2027.
       Syöte näyttää sen 7.1.2027 klo 7.00 alkaen, ks. [julkaisu.md](julkaisu.md#traileri-syötteessä).
