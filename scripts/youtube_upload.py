@@ -404,14 +404,20 @@ def unschedule(token: Token, vid: str, playlist: str | None) -> bool:
               if k in ("privacyStatus", "embeddable", "license", "publicStatsViewable",
                        "selfDeclaredMadeForKids", "containsSyntheticMedia")}
     status["privacyStatus"] = "private"  # publishAt left out = no schedule
-    back = call("PUT", f"{API}/videos?part=status", token, {"id": vid, "status": status})
+    call("PUT", f"{API}/videos?part=status", token, {"id": vid, "status": status})
     if playlist:
         q = urllib.parse.urlencode({"part": "id", "playlistId": playlist, "videoId": vid})
         for item in call("GET", f"{API}/playlistItems?{q}", token).get("items") or []:
             call("DELETE", f"{API}/playlistItems?id={item['id']}", token)
             print(f"ok   replaced video {vid} removed from playlist {playlist}")
-    st = back.get("status") or {}
-    ok = st.get("privacyStatus") == "private" and not st.get("publishAt")
+    # The update response echoes the old publishAt even though the schedule is gone
+    # (2026-12-21), so the result is read with a fresh GET, retried while it lags.
+    for wait in (0, 5, 15, 30):
+        time.sleep(wait)
+        st = (call("GET", f"{API}/videos?part=status&id={vid}", token).get("items") or [{}])[0].get("status") or {}
+        ok = st.get("privacyStatus") == "private" and not st.get("publishAt")
+        if ok:
+            break
     print(f"{'ok  ' if ok else 'FAIL'} replaced video {vid}: {st.get('privacyStatus')}, "
           f"publishAt {st.get('publishAt') or '-'} (kept private; delete it in Studio once both hosts agree)")
     return ok

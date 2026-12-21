@@ -36,10 +36,12 @@ media:
     kesto_s: 2734.4
     koko_tavua: 54688364
 julkaisu:
-  youtube_id: X2s7e8S0V6U
+  youtube_id: OCxnR1iGuSc
   audio_url: https://media.aikamatkapodcast.fi/jaksot/001/aikamatka-001.mp3
   spotify_url: null
   apple_url: null
+  youtube_korvattu:
+  - X2s7e8S0V6U
 klipit:
 - tiedosto: ai-kamatka-01-klippi-1-jos-tietokone-on-nappaimisto-tekoaly-voi.mp4
   otsikko: Jos tietokone on näppäimistö, tekoäly voi tehdä kaiken
