@@ -37,10 +37,12 @@ media:
     kesto_s: 2019.0
     koko_tavua: 40380524
 julkaisu:
-  youtube_id: HB4EycBsVv8
+  youtube_id: d7sYN825OGQ
   audio_url: https://media.aikamatkapodcast.fi/jaksot/003/aikamatka-003.mp3
   spotify_url: null
   apple_url: null
+  youtube_korvattu:
+  - HB4EycBsVv8
 klipit:
 - tiedosto: ai-kamatka-03-klippi-1-miten-tekoalyn-etumatka-kasvattaa.mp4
   otsikko: Miten tekoälyn etumatka kasvattaa itseään

@@ -35,10 +35,12 @@ media:
     kesto_s: 2485.3
     koko_tavua: 49707404
 julkaisu:
-  youtube_id: vT-l1Elvl_c
+  youtube_id: 0KD0aMaT924
   audio_url: https://media.aikamatkapodcast.fi/jaksot/002/aikamatka-002.mp3
   spotify_url: null
   apple_url: null
+  youtube_korvattu:
+  - vT-l1Elvl_c
 klipit:
 - tiedosto: ai-kamatka-02-klippi-1-voiko-tekoaly-paattaa-toimeentulotuesta.mp4
   otsikko: Voiko tekoäly päättää toimeentulotuesta?
