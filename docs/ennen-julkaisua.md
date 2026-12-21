@@ -119,11 +119,33 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       Hakemistoihin annetaan syötteen osoitteeksi tämä eikä RSS.com:n osoite.
 - [ ] Verkkotunnuksen jälkityöt (ohjeen kohta 8): Enforce HTTPS, RSS.com:n verkkosivukenttä,
       profiilien linkit ja Google Cloudin suostumusnäytön osoitteet.
-- [ ] Kun ensimmäinen jakso on syötteessä (12.1.2027 klo 7.30 jälkeen; Apple ja Spotify
-      eivät hyväksy tyhjää syötettä): Spotify for Creators: ohjelman omistuksen vahvistus
-      RSS:n kautta (koodi tulee osoitteeseen `aikamatka-podcast@proton.me`). Apple Podcasts
-      Connect: syötteen lisäys. Lisäksi Amazon Music, Podimo, Pocket Casts ja Podcast Index.
-      Kaikkiin osoite `https://feed.aikamatkapodcast.fi/`.
+- [ ] Traileri omaan syötteeseen (päätetty 21.12.2026, Lauri): mp3
+      `jaksot/ennakko/aikamatka-ennakko.mp3` R2:ssa (`upload_episode.py ennakko <kansio>`) ja
+      `ennakko.yaml` → `traileri.julkaisu.audio_url` commitattu `main`iin ennen 7.1.2027.
+      Syöte näyttää sen 7.1.2027 klo 7.00 alkaen, ks. [julkaisu.md](julkaisu.md#traileri-syötteessä).
+- [ ] **7.1.2027 klo 7.30 jälkeen: syöte hakemistoihin.** Juontajat tekevät tämän käsin
+      (ei skriptiä, ei rajapintaa):
+  1. Tarkista syöte: `curl -sL https://feed.aikamatkapodcast.fi/ | grep '<title>'`
+     näyttää ohjelman nimen ja trailerin otsikon "Uusi podcast tekoälystä ja Suomen
+     turvallisuudesta", ei jaksoja 1–3. Jos traileri puuttuu, aja `pages` käsin
+     Actions-välilehdeltä (Run workflow) ja tarkista uudelleen.
+  2. Lisää osoite `https://feed.aikamatkapodcast.fi/` (aina tämä, ei `feed.xml`-osoitetta
+     eikä RSS.com:n osoitetta) näihin:
+     - **Spotify for Creators** (creators.spotify.com → olemassa oleva ohjelma, RSS).
+       Omistus vahvistetaan koodilla, joka tulee syötteen omistajaosoitteeseen
+       `aikamatka-podcast@proton.me`.
+     - **Apple Podcasts Connect** (podcastsconnect.apple.com → uusi ohjelma → RSS-syöte).
+       Apple validoi syötteen ja tarkistaa ohjelman käsin, mikä voi kestää päiviä.
+     - **Amazon Music for Podcasters** (podcasters.amazon.com), vahvistus samaan osoitteeseen.
+     - **Podimo** (podimo.com, podcastereille: RSS-syötteen lisäys).
+     - **Pocket Casts** (pocketcasts.com/submit).
+     - **Podcast Index** (podcastindex.org/add). Tarkista ensin hausta, onko ohjelma jo
+       siellä RSS.com:n vanhalla osoitteella; jos on, päivitä osoite, älä lisää toista.
+  3. Kirjaa hyväksytyt ohjelmasivut `podcast.yaml` → `kanavat` (ja jaksoille
+     `spotify_url`/`apple_url`, kun ne näkyvät).
+  4. Jos hakemisto hylkää syötteen, koska siinä on vain traileri (Applen ohje sallii
+     trailerin jaksotyyppinä; Spotify ja muut eivät kerro), lisää syöte siihen uudelleen
+     12.1.2027 klo 7.30 jälkeen, kun jaksot 1–3 ovat syötteessä.
 
 ## Sisältö
 
@@ -146,7 +168,8 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 - [ ] Tiiseri (37 s) somessa 3.1.2027 ennen traileria (`ennakko.yaml`, Lauri 21.12.2026):
       tekstin hyväksyntä, sitten `buffer_post.py create ennakko`. Jakson 3 klippi 3 (25.1.)
       otettiin jonosta tilalle; päivittäinen täydennys ajastaa sen uudelleen.
-- [ ] Spotifyyn ja Applelle "trailer"-jakso erikseen (oma syöte).
+- [ ] Spotifyyn ja Applelle sama ääni "trailer"-jaksona omassa syötteessä 7.1.2027 (ks.
+      Tilit ja asetukset).
 - [x] Jaksojen 1–3 klipit uudella kansifreimillä, yhteisellä outrolla ja pikkukuvat
       luettavammalla tekstillä (Video-editori 20.12.2026); R2:ssa ja Bufferissa.
 - [ ] Jaksojen 1–3 YouTube-videot vaihdettu 20.12. renderöinteihin

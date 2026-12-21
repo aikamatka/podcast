@@ -33,6 +33,9 @@ muuttuvat, joten tarkista ne uudelleen ennen kuin maksat mitään.
   - Syötteen omistajasähköposti on podcastin yhteinen osoite `aikamatka-podcast@proton.me`.
     Se on syötteessä julkinen, ja Apple ja Spotify lähettävät omistuksen vahvistuskoodit
     siihen.
+- **Traileri syötteeseen 7.1.2027** (päätetty 21.12.2026, Lauri): trailerin ääni on
+  syötteessä "trailer"-jaksona 7.1.2027 klo 7.00 alkaen, jotta syötteen voi lisätä
+  hakemistoihin jo 7.1. eikä vasta 12.1. Ks. [Traileri syötteessä](#traileri-syötteessä).
 - **Aiempi päätös: RSS.com, ilmainen taso** (8.12.2026–19.12.2026). Jaksot 1–3 ladattiin
   sinne 18.12.2026; mitä niille tehdään, ks. [ennen-julkaisua.md](ennen-julkaisua.md).
 - **Klippien videot: Cloudflare R2** (9.12.2026), ks. [Jakson julkaisu vaiheittain](#jakson-julkaisu-vaiheittain).
@@ -258,6 +261,37 @@ Mekaaniset tarkistukset (20.12.2026):
 
 Koneellisesti ei tarkisteta, vastaako klipin sisältö otsikkoa (Video-editorin paritus ja
 juontajan silmä) eikä sitä, ovatko juontajat hyväksyneet Instagramin kanssatekijäkutsut.
+
+## Traileri syötteessä
+
+Ennakkotraileri (sama video kuin somessa 7.1.2027) on syötteessä omana kohteenaan:
+`<itunes:episodeType>trailer</itunes:episodeType>`, ei jakson numeroa, GUID
+`aikamatka-ennakko` (pysyvä, älä muuta), julkaisuaika 7.1.2027 klo 7.00 samalla
+julkaisuaikaportilla kuin jaksot. Tiedot ovat `ennakko.yaml` → `traileri` (otsikko,
+kuvaus, `julkaistu`, koko ja kesto), ja RSS-kuvaus on `texts/ennakko.md` (trailerin oma
+teksti, ohjelman kuvaus, juontajat ja tunnusmusiikin kredit).
+
+- Ääni: trailerivideon ääni mp3:ksi kuten jaksot (mono, 48 kHz, 160 kbit/s, äänekkyys
+  jakson 1 tasolle, noin −16,4 LUFS). Somevideo on −14 LUFS, joten vain äänenvoimakkuutta
+  lasketaan, esimerkiksi
+  `ffmpeg -i aikamatka-traileri.mp4 -vn -map_metadata -1 -af volume=-1.9dB -ac 1 -ar 48000 -c:a libmp3lame -b:a 160k aikamatka-ennakko.mp3`.
+  Jos traileri renderöidään uudelleen, kirjaa uuden mp3:n koko (`koko_tavua`) ja kesto
+  `ennakko.yaml`:iin ennen latausta.
+- Lataus: `python3 scripts/upload_episode.py ennakko <kansio> --dry-run`, sitten ilman
+  lippua, ja commit. Osoite on
+  `https://media.aikamatkapodcast.fi/jaksot/ennakko/aikamatka-ennakko.mp3`.
+- Tarkistus: `python3 scripts/build_feed.py --now 2027-01-07T06:59 --check` ei näytä
+  kohteita, `--now 2027-01-07T07:00:30 --check` näyttää vain trailerin ja
+  `--now 2027-01-12T07:00:59 --check` jaksot 3, 2, 1 ja trailerin.
+- Hakemistot: Applen vaatimus on "vähintään yksi jakso", ja Applen ohje luettelee
+  trailerin yhdeksi jaksotyypiksi (Full, Trailer, Bonus), joten trailerin pitäisi riittää.
+  Spotify, Amazon, Pocket Casts ja Podcast Index eivät kerro ohjeissaan, kelpaako pelkkä
+  traileri (tarkistettu 21.12.2026). Varasuunnitelma: jos jokin hylkää syötteen 7.1.,
+  se lisätään uudelleen 12.1.2027 klo 7.30 jälkeen. 7.1. tehtävälista:
+  [ennen-julkaisua.md](ennen-julkaisua.md#tilit-ja-asetukset).
+  Lähteet: <https://podcasters.apple.com/support/823-podcast-requirements>,
+  <https://podcasters.apple.com/support/825-how-to-create-an-episode>,
+  <https://support.spotify.com/us/creators/article/your-rss-feed/>.
 
 ## Nettisivut
 

@@ -107,7 +107,8 @@ Kohdat 1–4 tehty 20.12.2026 ja kohta 5 21.12.2026; jäljellä on 6 (hakemistot
    (jaksot 3, 2, 1, feed ok), `python3 scripts/leak_scan.py`, commit ja push `main`iin.
 3. **Syötetiedosto on julki:** `pages`-ajon jälkeen
    `curl -s https://aikamatkapodcast.fi/feed.xml | grep -c '<item>'` näyttää ennen
-   12.1.2027 klo 7.00 nollan.
+   7.1.2027 klo 7.00 nollan ja 7.1.–12.1. yhden (traileri, ks.
+   [julkaisu.md](julkaisu.md#traileri-syötteessä)).
 4. **Ohjauksen kohde** Cloudflaressa (palautettava, Lauri voi hyväksyä): zone
    `aikamatkapodcast.fi` → Rules → Redirect Rules → muokkaa sääntöä "Podcast feed: 302 to
    RSS.com" → kohde *Static* `https://aikamatkapodcast.fi/feed.xml`, tilakoodi pysyy
@@ -117,7 +118,10 @@ Kohdat 1–4 tehty 20.12.2026 ja kohta 5 21.12.2026; jäljellä on 6 (hakemistot
    sama muutos toisin päin.
 5. **RSS.com:n jaksot** (ks. ennen-julkaisua.md): jakson 1 ajastus perutaan ennen
    12.1.2027, jotta samalla GUID:llä ei julkaista kahta syötettä.
-6. **Hakemistot 12.1.2027 klo 7.30 jälkeen**, kun syötteessä on jaksoja (kohta 9 yllä).
+6. **Hakemistot 7.1.2027 klo 7.30 jälkeen**, kun traileri on syötteessä (päätetty
+   21.12.2026; aiemmin 12.1.). Juontajien käsin tehtävä lista:
+   [ennen-julkaisua.md](ennen-julkaisua.md#tilit-ja-asetukset). Jos jokin hakemisto ei
+   hyväksy pelkkää traileria, se lisätään 12.1.2027 klo 7.30 jälkeen.
 
 Lähteet: <https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site>,
 <https://developers.cloudflare.com/rules/url-forwarding/single-redirects/>,
