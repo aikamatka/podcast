@@ -5,6 +5,8 @@
     python3 scripts/youtube_upload.py 3 <video.mp4>             # upload, schedule, write youtube_id
     python3 scripts/youtube_upload.py 3 <video.mp4> --private   # test upload: private, no schedule,
                                                                 # no playlist, nothing written back
+    python3 scripts/youtube_upload.py 3 <video.mp4> --replace   # new render of an uploaded episode:
+                                                                # upload and schedule it, unschedule the old
     python3 scripts/youtube_upload.py update 3 --dry-run        # diff an uploaded video's metadata
     python3 scripts/youtube_upload.py update 3                  # ... and rewrite it from the repo
     python3 scripts/youtube_upload.py playlists                 # list the channel's playlist ids
@@ -26,6 +28,11 @@ What it sends (YouTube Data API v3):
 The video id goes into ``julkaisu.youtube_id`` the moment the upload finishes, before the
 thumbnail and playlist steps. A re-run of an episode that already has an id never uploads
 again; it only redoes the thumbnail and adds the video to the playlist if it is missing.
+``--replace`` is for a new render of an episode already uploaded: it uploads and schedules the
+new file like a first upload, writes the new id to ``julkaisu.youtube_id`` (the old one goes to
+``julkaisu.youtube_korvattu``), and only then makes the old video private with no schedule and
+takes it out of the playlist. Nothing is deleted: deleting is irreversible, so both hosts do
+it in YouTube Studio (AGENTS.md rule 4). Collaborator invites are per video: send them again.
 The video file stays where it is: its path is an argument and is never written down.
 
 Credentials come from the environment (GitHub Secrets in CI) or ``.env`` in the repo root
@@ -325,10 +332,18 @@ def read_back(token: Token, vid: str, body: dict) -> bool:
 
 # ---------------------------------------------------------------- commands
 
-def cmd_upload(n: int, video: Path, dry: bool, private: bool) -> int:
+def cmd_upload(n: int, video: Path, dry: bool, private: bool, replace: bool = False) -> int:
     show, path, ep = load(n)
     p, findings, warnings = plan(show, ep, video, private)
     body = p["body"]
+    current = (ep.get("julkaisu") or {}).get("youtube_id")
+    if replace:
+        if private or not current:
+            print("--replace needs an episode that already has julkaisu.youtube_id, and no --private")
+            return 2
+        warnings = [w for w in warnings if not w.startswith("already uploaded")]
+        print(f"replace     {current}: the new render is uploaded and scheduled; {current} is then made "
+              "private with no schedule and taken out of the playlist (not deleted)")
     playlist = None if private else show["kanavat"]["youtube"].get("soittolista")
     print(f"title       {body['snippet']['title']}")
     print(f"tags        {len(body['snippet']['tags'])}, {tags_length(body['snippet']['tags'])}/{TAGS_MAX} chars")
@@ -355,6 +370,9 @@ def cmd_upload(n: int, video: Path, dry: bool, private: bool) -> int:
 
     token = Token()
     vid = (ep.get("julkaisu") or {}).get("youtube_id") if not private else None
+    old = vid if replace else None
+    if old:
+        vid = None  # upload the new render; the old video is taken off the schedule below
     if not vid:
         print("uploading …", flush=True)
         vid = resumable_upload(token, video, body)["id"]
@@ -364,10 +382,39 @@ def cmd_upload(n: int, video: Path, dry: bool, private: bool) -> int:
                   "Delete it in YouTube Studio when done.")
         else:
             ep.setdefault("julkaisu", {})["youtube_id"] = vid
+            if old:
+                ep["julkaisu"]["youtube_korvattu"] = [*(ep["julkaisu"].get("youtube_korvattu") or []), old]
             path.write_text(yaml.safe_dump(ep, allow_unicode=True, sort_keys=False, width=100), encoding="utf-8")
             print(f"ok   julkaisu.youtube_id written to {path.relative_to(ROOT)}: commit it")
     finish(token, show, vid, p["thumb"], playlist)
-    return 0 if read_back(token, vid, body) else 1
+    ok = read_back(token, vid, body)
+    if old:
+        ok = unschedule(token, old, playlist) and ok
+    return 0 if ok else 1
+
+
+def unschedule(token: Token, vid: str, playlist: str | None) -> bool:
+    """Take a replaced video off the schedule: private with no publishAt, out of the playlist.
+    Nothing is deleted; both hosts decide that in Studio (AGENTS.md rule 4)."""
+    res = call("GET", f"{API}/videos?part=status&id={vid}", token).get("items") or []
+    if not res:
+        print(f"WARN replaced video {vid} not found: nothing to unschedule")
+        return True
+    status = {k: v for k, v in res[0]["status"].items()
+              if k in ("privacyStatus", "embeddable", "license", "publicStatsViewable",
+                       "selfDeclaredMadeForKids", "containsSyntheticMedia")}
+    status["privacyStatus"] = "private"  # publishAt left out = no schedule
+    back = call("PUT", f"{API}/videos?part=status", token, {"id": vid, "status": status})
+    if playlist:
+        q = urllib.parse.urlencode({"part": "id", "playlistId": playlist, "videoId": vid})
+        for item in call("GET", f"{API}/playlistItems?{q}", token).get("items") or []:
+            call("DELETE", f"{API}/playlistItems?id={item['id']}", token)
+            print(f"ok   replaced video {vid} removed from playlist {playlist}")
+    st = back.get("status") or {}
+    ok = st.get("privacyStatus") == "private" and not st.get("publishAt")
+    print(f"{'ok  ' if ok else 'FAIL'} replaced video {vid}: {st.get('privacyStatus')}, "
+          f"publishAt {st.get('publishAt') or '-'} (kept private; delete it in Studio once both hosts agree)")
+    return ok
 
 
 def cmd_update(n: int, dry: bool) -> int:
@@ -515,7 +562,8 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     try:
-        return cmd_upload(int(args[0]), Path(args[1]).expanduser(), "--dry-run" in argv, "--private" in argv)
+        return cmd_upload(int(args[0]), Path(args[1]).expanduser(), "--dry-run" in argv, "--private" in argv,
+                          "--replace" in argv)
     except RuntimeError as e:
         print("FAIL", e)
         return 1
