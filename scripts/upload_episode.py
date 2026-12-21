@@ -19,7 +19,7 @@ the bucket ``klippimedia.r2_bucket`` as ``jaksot/NNN/aikamatka-NNN.mp3`` (audio/
 ``julkaisu.audio_url`` becomes ``syote.media_osoite`` + key. The cover goes to
 ``kansi/kansikuva-<hash>.jpg``, a new name for every new image so apps refetch it, and its
 URL is written to ``syote.kansikuva_url``. An object already in the bucket with the same
-size is not uploaded again.
+content (ETag = MD5) is not uploaded again.
 
 Every URL is then checked the way Apple fetches it: HTTPS, HEAD 200 with the right type
 and size, no redirect, and a byte-range request answered with 206. The URL being in this
@@ -43,7 +43,7 @@ import yaml
 
 import sources
 from build_feed import COVER, TRAILER, audio_key, cover_key
-from r2 import OPENER, credentials, remote_size, upload
+from r2 import OPENER, credentials, md5, remote_etag, upload
 
 ROOT = Path(__file__).resolve().parent.parent
 USER_AGENT = "aikamatka-upload-episode/1"
@@ -78,7 +78,8 @@ def check_url(url: str, ctype: str, size: int) -> list[str]:
 
 def put(creds, bucket: str, key: str, src: Path, ctype: str) -> None:
     size = src.stat().st_size
-    if remote_size(creds, bucket, key) == size:
+    # content, not size: a CBR mp3 re-encoded at another gain has the very same size
+    if remote_etag(creds, bucket, key) == md5(src):
         print(f"same  {key} already in the bucket")
     else:
         upload(creds, bucket, key, src, ctype)

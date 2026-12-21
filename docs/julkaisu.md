@@ -291,7 +291,8 @@ teksti, ohjelman kuvaus, juontajat ja tunnusmusiikin kredit).
   [ennen-julkaisua.md](ennen-julkaisua.md#tilit-ja-asetukset).
   Lähteet: <https://podcasters.apple.com/support/823-podcast-requirements>,
   <https://podcasters.apple.com/support/825-how-to-create-an-episode>,
-  <https://support.spotify.com/us/creators/article/your-rss-feed/>.
+  ja Spotifyn RSS-ohje (koskee Spotifyssa isännöityjä ohjelmia eikä kerro ulkoisen
+  syötteen vähimmäisjaksoista) <https://support.spotify.com/us/creators/article/your-rss-feed/>.
 
 ## Nettisivut
 
