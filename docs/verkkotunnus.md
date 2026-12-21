@@ -117,7 +117,8 @@ Kohdat 1–4 tehty 20.12.2026 ja kohta 5 21.12.2026; jäljellä on 6 (hakemistot
    `HTTP/2 302` ja `location: https://aikamatkapodcast.fi/feed.xml`. Paluu RSS.com:iin on
    sama muutos toisin päin.
 5. **RSS.com:n jaksot** (ks. ennen-julkaisua.md): jakson 1 ajastus perutaan ennen
-   12.1.2027, jotta samalla GUID:llä ei julkaista kahta syötettä.
+   12.1.2027, jotta samalla GUID:llä ei julkaista kahta syötettä. Tehty 21.12.2026, ja
+   jaksot 1–3 poistettiin RSS.com:sta samana päivänä.
 6. **Hakemistot 7.1.2027 klo 7.30 jälkeen**, kun traileri on syötteessä (päätetty
    21.12.2026; aiemmin 12.1.). Juontajien käsin tehtävä lista:
    [ennen-julkaisua.md](ennen-julkaisua.md#tilit-ja-asetukset). Jos jokin hakemisto ei
