@@ -4,6 +4,7 @@
     python3 scripts/texts.py check            # exit 1 on any finding (CI runs this)
     python3 scripts/texts.py render           # writes texts/*.md, ready to paste
     python3 scripts/texts.py episode 3        # prints episode 3's description (YouTube / RSS)
+    python3 scripts/texts.py episode ennakko  # prints the trailer's RSS description
 
 Checks: each derived text fits its platform limit after placeholders are filled; the
 hosts appear in screen order (Santeri first) wherever both are named; no derived text
@@ -101,12 +102,34 @@ def derived(show: dict) -> dict[str, str]:
     return {key: fill(v["teksti"], show) for key, v in show["johdetut"].items()}
 
 
-def episode_description(show: dict, ep: dict) -> str:
-    """The one episode description: YouTube video description and RSS <description>."""
-    names = " ja ".join(
+def load_trailer() -> dict | None:
+    """ennakko.yaml → traileri: the pre-launch trailer as an item of our own feed."""
+    path = ROOT / "ennakko.yaml"
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None
+    return (doc or {}).get("traileri")
+
+
+def _names(show: dict) -> str:
+    return " ja ".join(
         f"{h['nimi']} (https://www.youtube.com/{h['youtube']})" if h.get("youtube") else h["nimi"]
         for h in show["tilit"]
     )
+
+
+def trailer_description(show: dict, tr: dict) -> str:
+    """The trailer's RSS <description>: its own lines, then the show description."""
+    return (
+        f"{show['nimi']} | {tr['otsikko']}\n\n"
+        f"{' '.join(tr['kuvaus'].split())}\n\n"
+        f"{derived(show)['podcast_sarja']}\n\n"
+        f"Keskustelemassa: {_names(show)}.\n\n"
+        f"{' '.join(show['tunnusmusiikki']['kredit'].split())}"
+    )
+
+
+def episode_description(show: dict, ep: dict) -> str:
+    """The one episode description: YouTube video description and RSS <description>."""
+    names = _names(show)
     chapters = "\n".join(f"{c['aika']} {c['otsikko']}" for c in ep["luvut"])
     return (
         f"{show['nimi']} #{ep['numero']} | {ep['otsikko']}\n\n"
@@ -218,6 +241,23 @@ def check(show: dict, eps: list[dict]) -> tuple[list[str], list[str]]:
         p = c.get("puhujat")
         if not p or any(x not in ids for x in p) or p != [x for x in ids if x in p]:
             errors.append(f"{where}: puhujat {p!r} must list hosts.yml tunnus values in screen order")
+    tr = load_trailer()
+    if tr is not None:
+        for f in ("otsikko", "kuvaus", "julkaistu"):
+            if not str(tr.get(f) or "").strip():
+                errors.append(f"ennakko.yaml traileri: missing {f}")
+        if tr.get("otsikko") and tr.get("kuvaus"):
+            text = trailer_description(show, tr)
+            if "<" in text or ">" in text or unicodedata.normalize("NFC", text) != text:
+                errors.append("ennakko.yaml traileri: < or > or non-NFC text")
+            if "AI-kamatka" in text:
+                errors.append("ennakko.yaml traileri: spell the show 'AIkamatka', not 'AI-kamatka'")
+            if len(text) > 4000:
+                errors.append(f"ennakko.yaml traileri: description {len(text)} chars, Apple limit 4000")
+        try:
+            datetime.fromisoformat(str(tr.get("julkaistu"))[:10])
+        except ValueError:
+            errors.append(f"ennakko.yaml traileri: julkaistu {tr.get('julkaistu')!r} is not a date")
     aik = show["some"]["aikataulu"]
     for k, v in {"jakso_klo": aik["jakso_klo"], **{f"ajat.{a}": b for a, b in aik["ajat"].items()}}.items():
         # unquoted 17:00 is YAML for 1020, which buffer_post would turn into 10:20
@@ -247,7 +287,14 @@ def render(show: dict, eps: list[dict]) -> None:
             f"## YouTube / RSS -kuvaus\n\n```text\n{episode_description(show, ep)}\n```\n",
             encoding="utf-8",
         )
-    print(f"wrote texts/profiilit.md and {len(eps)} episode files")
+    tr = load_trailer()
+    if tr:
+        (out / "ennakko.md").write_text(
+            f"# Traileri: {tr['otsikko']}\n\nGeneroitu, älä muokkaa käsin.\n\n"
+            f"## RSS-kuvaus\n\n```text\n{trailer_description(show, tr)}\n```\n",
+            encoding="utf-8",
+        )
+    print(f"wrote texts/profiilit.md, {len(eps)} episode files" + (" and ennakko.md" if tr else ""))
 
 
 def main() -> int:
@@ -263,6 +310,9 @@ def main() -> int:
         return 1 if errors else 0
     if cmd == "render":
         render(show, eps)
+        return 0
+    if cmd == "episode" and sys.argv[2:3] == ["ennakko"]:
+        print(trailer_description(show, load_trailer()))
         return 0
     if cmd == "episode":
         n = int(sys.argv[2])

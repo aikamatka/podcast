@@ -31,3 +31,14 @@ postaukset:
   buffer_asset:
     id: 6b28aa8c3bc763acbf491c3e
     etag: e4f62e0c04b254ffd338ff41c8adf3e3
+traileri:
+  otsikko: Uusi podcast tekoälystä ja Suomen turvallisuudesta
+  kuvaus: AIkamatka alkaa tiistaina 12.1.2027. Kolme ensimmäistä jaksoa julkaistaan samana päivänä YouTubessa
+    ja podcast-sovelluksissa.
+  julkaistu: '2027-01-07'
+  media:
+    audio:
+      kesto_s: 54.4
+      koko_tavua: 1090124
+  julkaisu:
+    audio_url: null
