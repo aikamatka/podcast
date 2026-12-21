@@ -11,9 +11,11 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 - [x] **P** Isännöinti: **oma syöte** (päätetty 19.12.2026, molemmat juontajat; aiemmin
       RSS.com:n ilmainen taso 8.12.2026), ks. [julkaisu.md](julkaisu.md#päätökset). Siirron
       vaiheet: [verkkotunnus.md](verkkotunnus.md#siirto-omaan-syötteeseen).
-- [ ] **P** RSS.com:n jaksot 1–3 ja tili: poistetaanko? Poisto on peruuttamaton, joten se
-      vaatii molempien hyväksynnän. Siihen asti ne voivat jäädä luonnoksiksi; RSS.com:n
-      syöte ei ole missään hakemistossa omalla osoitteellaan.
+- [ ] **P** RSS.com:n jaksot 1–3 ja tili: poistetaanko? Ehdotus: 12.1.2027 jälkeen, kun
+      oma syöte on hakemistoissa ja toimii. Poisto on peruuttamaton, joten se vaatii
+      molempien hyväksynnän. Siihen asti ne ovat luonnoksia (ajastus poistettu 21.12.2026),
+      ja tili jättää paluutien auki. Katso ennen poistoa RSS.com:n asetuksista, onko se
+      lähettänyt syötteensä itse hakemistoihin.
 - [x] **P** Tunnusmusiikki (päätetty 11.12.2026): **"Background Music", JonasBlakewood
       (Pixabay)**, ks. [tunnusmusiikki.md](tunnusmusiikki.md). Jaksot 1–3 on
       renderöity uudelleen uudella tunnarilla 16.12.2026.
@@ -101,11 +103,9 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 - [x] Jaksot 1–3 ladattu RSS.com:iin (18.12.2026). Jakso 1 on ajastettu 12.1.2027 klo 7.00.
       Jaksot 2 ja 3 ovat luonnoksina, koska ilmaistasolla voi olla ajastettuna vain yksi
       jakso kerrallaan (toinen ajastus ohjaa maksulliseen tilaukseen).
-- [ ] **Ennen 12.1.2027:** RSS.com → Episodes → jakso 1 →
-      ajastus pois (takaisin luonnokseksi). Muuten RSS.com julkaisee sen omaan syötteeseensä,
-      jolla on sama `podcast:guid` kuin omalla syötteellä, ja Podcast Index voi nähdä kaksi
-      syötettä samalle ohjelmalle. Tarkista samalla RSS.com:n asetuksista, onko se lähettänyt
-      syötteen itse Podcast Indexiin tai muihin hakemistoihin.
+- [x] RSS.com → Episodes → jakso 1 → Unschedule (21.12.2026): jaksot 1–3 ovat kaikki
+      luonnoksia, eikä RSS.com julkaise mitään omaan syötteeseensä, jolla on sama
+      `podcast:guid` kuin omalla syötteellä. Poistosta ks. Päätökset yllä.
 - [x] Oma syöte: kansikuva (19.12.2026) ja jaksojen 1–3 lopulliset mp3:t (20.12.2026) R2:ssa
       (`scripts/upload_episode.py`), `audio_url`:t commitattu ja `feed.aikamatkapodcast.fi`
       ohjattu omaan syötteeseen 20.12.2026, ks. [verkkotunnus.md](verkkotunnus.md#siirto-omaan-syötteeseen).

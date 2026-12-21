@@ -90,7 +90,7 @@ Domainin osto on maksu, joten siihen tarvitaan molempien juontajien hyväksyntä
 ## Siirto omaan syötteeseen
 
 Päätetty 19.12.2026 (ks. [julkaisu.md](julkaisu.md#päätökset)). Tee kohdat järjestyksessä.
-Kohdat 1–4 tehty 20.12.2026; jäljellä ovat 5 (RSS.com) ja 6 (hakemistot).
+Kohdat 1–4 tehty 20.12.2026 ja kohta 5 21.12.2026; jäljellä on 6 (hakemistot).
 
 1. **Molempien hyväksyntä** siirrolle, koska se kumoaa yhteisen 8.12. päätöksen (tehty
    19.12.2026).
