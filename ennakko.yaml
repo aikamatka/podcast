@@ -25,6 +25,9 @@ postaukset:
   video_url: https://media.aikamatkapodcast.fi/klipit/ennakko/aikamatka-teaseri.mp4
   ajastus: '2027-01-03'
   julkaisu:
-    instagram: null
-    tiktok: null
-    youtube_shorts: null
+    instagram: 6b28aa8f1ade8fa540e52b30
+    tiktok: 6b28aa8ee5e3a1422b4b72db
+    youtube_shorts: 6b28aa9069ca630ae271a78f
+  buffer_asset:
+    id: 6b28aa8c3bc763acbf491c3e
+    etag: e4f62e0c04b254ffd338ff41c8adf3e3
