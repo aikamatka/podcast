@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Build the AIkamatka website into build/site/ (published by .github/workflows/pages.yml).
 
-    python3 scripts/build_site.py [--today YYYY-MM-DD]
+    python3 scripts/build_site.py [--now YYYY-MM-DDTHH:MM] [--today YYYY-MM-DD]
 
 One static page from the same files as everything else: podcast.yaml (description, links),
 hosts.yml (hosts and their accounts), episodes/*/episode.yaml (titles, descriptions,
 chapters, YouTube/Spotify ids) and assets/ (logo images). An episode shows up only once
-its `julkaistu` date has come, so the site can be built ahead of the launch. YouTube and
+its publish time has come: `julkaistu` at `some.aikataulu.jakso_klo` in `some.aikavyohyke`,
+the same gate as the feed (scripts/build_feed.py), so the site can be built ahead of the
+launch. `--now` sets the clock (default: now); `--today D` shows everything dated D or
+earlier, whatever the hour. YouTube and
 Spotify players are embedded when the episode has `julkaisu.youtube_id` /
 `julkaisu.spotify_url`. Fonts are Red Hat Display (SIL OFL), served from the site itself.
 """
@@ -17,8 +20,9 @@ import html
 import re
 import shutil
 import sys
-from datetime import date
+from datetime import date, datetime, time
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from texts import derived, load
 
@@ -178,11 +182,23 @@ their own YouTube channel; it does not access, store or share any other user's d
 
 
 def main(argv: list[str]) -> int:
-    today = date.fromisoformat(argv[argv.index("--today") + 1]) if "--today" in argv else date.today()
     show, eps = load()
+    tz = ZoneInfo(show["some"]["aikavyohyke"])
+    hh, mm = (int(x) for x in show["some"]["aikataulu"]["jakso_klo"].split(":"))
+    if "--today" in argv:
+        now = datetime.combine(date.fromisoformat(argv[argv.index("--today") + 1]), time(23, 59, 59), tz)
+    elif "--now" in argv:
+        now = datetime.fromisoformat(argv[argv.index("--now") + 1])
+        now = now if now.tzinfo else now.replace(tzinfo=tz)
+    else:
+        now = datetime.now(tz)
+
+    def published(e: dict) -> bool:  # same gate as build_feed.py: julkaistu at jakso_klo
+        return bool(e.get("julkaistu")) and datetime.combine(
+            date.fromisoformat(str(e["julkaistu"])), time(hh, mm), tz) <= now
     d = derived(show)
     k = show["kanavat"]
-    out_eps = sorted((e for e in eps if e.get("julkaistu") and date.fromisoformat(str(e["julkaistu"])) <= today),
+    out_eps = sorted(filter(published, eps),
                      key=lambda e: e["numero"], reverse=True)
 
     buttons = [(k["youtube"]["url"], "YouTube"), (k["spotify"]["url"], "Spotify"),
@@ -260,7 +276,7 @@ Sivun lähdekoodi: {f'<a href="{E(k["github"]["url"])}">GitHub</a>' if k["github
     domain = (show.get("sivusto") or {}).get("verkkotunnus")
     if domain:
         (OUT / "CNAME").write_text(domain + "\n")
-    print(f"wrote build/site/ ({len(out_eps)} episodes shown, as of {today})")
+    print(f"wrote build/site/ ({len(out_eps)} episodes shown, as of {now:%Y-%m-%d %H:%M %Z})")
     return 0
 
 

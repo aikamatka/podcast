@@ -31,7 +31,7 @@ Polku annetaan komennolle argumenttina.
 | `python3 scripts/texts.py episode N` | tulostaa jakson N YouTube- ja RSS-kuvauksen (`episode ennakko`: trailerin RSS-kuvaus) |
 | `python3 scripts/render_assets.py` | renderöi avatarit, kansikuvan, bannerin ja OG-kuvan |
 | `python3 scripts/contact_sheet.py` | kokoaa kaikki brändikuvat yhteen esikatselukuvaan `build/` |
-| `python3 scripts/build_site.py [--today PVM]` | rakentaa sivuston `build/site/`; jakso näkyy `julkaistu`-päivästä alkaen |
+| `python3 scripts/build_site.py [--now AIKA] [--today PVM]` | rakentaa sivuston `build/site/`; jakso näkyy `julkaistu`-päivän klo 7.00 alkaen kuten syötteessä (`--today PVM`: kaikki enintään sen päivän jaksot) |
 | `python3 scripts/schedule_clips.py episode N PVM` / `launch PVM N… --until PVM` | suunnittelee jakson ja klippien päivät; `--write` tallentaa, `--force` siirtää jo päivätyn jakson |
 | `python3 scripts/upload_clips.py N\|ennakko <klippikansio>` | lataa jakson N klipit (tai trailerin) R2:een, kirjaa `video_url`:t ja tarkistaa ne (`--dry-run`, `--verify`) |
 | `python3 scripts/buffer_post.py channels` | listaa Buffer-kanavien id:t `podcast.yaml`:iin |

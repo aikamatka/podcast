@@ -321,10 +321,12 @@ RSS.com:n oma sivu käy väliaikaiseksi linkiksi siihen asti, että oma sivu on 
 
 **Toteutettu 8.12.2026.** `scripts/build_site.py` tekee sivun jaksoista, `podcast.yaml`:sta,
 `hosts.yml`:stä ja `assets/`:sta. Työnkulku `.github/workflows/pages.yml` julkaisee sen
-aina, kun CI menee läpi `main`-haarassa, ja joka aamu klo 7.15. GitHub sammuttaa ajastetut
+aina, kun CI menee läpi `main`-haarassa, ja joka aamu klo 7.00 ja 7.20 (GitHub voi aloittaa
+ajastetun ajon myöhässä). GitHub sammuttaa ajastetut
 työnkulut 60 päivän hiljaisuuden jälkeen: pitkän tauon jälkeen aja `pages` käsin Actions-
-välilehdeltä. Jakso tulee sivulle itsestään, kun sen
-`julkaistu`-päivä koittaa, ja YouTube- ja Spotify-soittimet upotetaan, kun
+välilehdeltä. Jakso tulee sivulle itsestään samaan aikaan kuin syötteeseen, `julkaistu`-päivänä
+klo 7.00 (`some.aikataulu.jakso_klo`; 21.12.2026 asti sivu näytti jakson jo keskiyöstä),
+ja YouTube- ja Spotify-soittimet upotetaan, kun
 `youtube_id` ja `spotify_url` on kirjattu. Ennen ensimmäistä julkaisua sivulla lukee
 "Ensimmäiset jaksot julkaistaan tammikuussa 2027".
 

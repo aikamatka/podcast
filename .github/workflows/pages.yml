@@ -47,7 +47,8 @@ jobs:
           path: fonts
           key: fonts-${{ hashFiles('scripts/fetch-fonts.sh') }}
       - run: scripts/fetch-fonts.sh
-      - run: python3 scripts/build_site.py --today "$(TZ=Europe/Helsinki date +%F)"
+      # Episodes from julkaistu at jakso_klo (07:00 Helsinki), the same gate as the feed
+      - run: python3 scripts/build_site.py
       # Skipped (exit 0, no feed.xml) until podcast.yaml syote is complete. A failed check
       # stops the deploy, so the last good feed stays up.
       - name: Feed (episodes whose publish time has come), checked like Apple fetches it
