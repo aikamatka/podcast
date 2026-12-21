@@ -5,6 +5,11 @@
     python3 scripts/upload_episode.py <N> <episode-folder> --dry-run   # show what would happen
     python3 scripts/upload_episode.py <N> --verify                     # only check the recorded URL
     python3 scripts/upload_episode.py cover [--dry-run]                # assets/kansikuva-3000.jpg
+    python3 scripts/upload_episode.py ennakko <folder> [--dry-run]     # the trailer, or --verify
+
+The trailer (ennakko.yaml → traileri) is ``aikamatka-ennakko.mp3`` in ``<folder>``; its
+size must equal ``traileri.media.audio.koko_tavua``. It goes to
+``jaksot/ennakko/aikamatka-ennakko.mp3`` and its URL to ``traileri.julkaisu.audio_url``.
 
 The mp3 is ``ai-kamatka-NN.mp3`` in ``<episode-folder>`` (the Video-editori delivery that
 scripts/import_episode.py read). Its size must equal ``media.audio.koko_tavua`` in
@@ -36,7 +41,8 @@ from pathlib import Path
 
 import yaml
 
-from build_feed import COVER, audio_key, cover_key
+import sources
+from build_feed import COVER, TRAILER, audio_key, cover_key
 from r2 import OPENER, credentials, remote_size, upload
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -112,29 +118,38 @@ def main(argv: list[str]) -> int:
         print(f"{'ok  ' if not problems else 'FAIL'} cover  {url}  {'; '.join(problems)}")
         return 1 if problems else 0
 
-    if not args or not args[0].isdigit() or (len(args) < 2 and not verify_only):
+    trailer = args[:1] == [TRAILER]
+    if not args or not (args[0].isdigit() or trailer) or (len(args) < 2 and not verify_only):
         print(__doc__)
         return 2
-    n = int(args[0])
-    path = ROOT / "episodes" / f"{n:03d}" / "episode.yaml"
-    ep = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if trailer:
+        promo = sources.load(TRAILER)
+        n, ep, where = TRAILER, promo.doc.get("traileri"), "ennakko.yaml traileri"
+        if not ep:
+            print("FAIL ennakko.yaml has no traileri block")
+            return 1
+        name, fix = f"aikamatka-{TRAILER}.mp3", "record the new file's size (and kesto_s) there first"
+    else:
+        n = int(args[0])
+        path = ROOT / "episodes" / f"{n:03d}" / "episode.yaml"
+        ep, where = yaml.safe_load(path.read_text(encoding="utf-8")), f"episodes/{n:03d}/episode.yaml"
+        name, fix = f"ai-kamatka-{n:02d}.mp3", "run scripts/import_episode.py again first"
     expected = int(((ep.get("media") or {}).get("audio") or {}).get("koko_tavua") or 0)
     key = audio_key(n)
 
     if not verify_only:
-        src = Path(args[1]).expanduser() / f"ai-kamatka-{n:02d}.mp3"
+        src = Path(args[1]).expanduser() / name
         if not src.is_file():
-            print(f"FAIL {src.name} not found in the episode folder")
+            print(f"FAIL {src.name} not found in the folder")
             return 1
         size = src.stat().st_size
         if size != expected:
-            print(f"FAIL {src.name} is {size} bytes but episode.yaml media.audio.koko_tavua is {expected}: "
-                  f"run scripts/import_episode.py again first")
+            print(f"FAIL {src.name} is {size} bytes but {where} media.audio.koko_tavua is {expected}: {fix}")
             return 1
         url = f"{base}/{key}"
         if dry:
             print(f"would upload {src.name}  {size / 1e6:.1f} MB -> {url}\n"
-                  f"would set episodes/{n:03d}/episode.yaml julkaisu.audio_url\ndry run: nothing uploaded")
+                  f"would set {where} julkaisu.audio_url\ndry run: nothing uploaded")
             return 0
         creds = credentials()
         if not creds:
@@ -143,11 +158,14 @@ def main(argv: list[str]) -> int:
         put(creds, bucket, key, src, "audio/mpeg")
         ep["julkaisu"] = ep.get("julkaisu") or {}
         ep["julkaisu"]["audio_url"] = url
-        path.write_text(yaml.safe_dump(ep, allow_unicode=True, sort_keys=False, width=100), encoding="utf-8")
+        if trailer:
+            promo.save()
+        else:
+            path.write_text(yaml.safe_dump(ep, allow_unicode=True, sort_keys=False, width=100), encoding="utf-8")
 
     url = (ep.get("julkaisu") or {}).get("audio_url") or ""
     problems = check_url(url, "audio/mpeg", expected)
-    print(f"{'ok  ' if not problems else 'FAIL'} episode {n}  {url or '(no audio_url)'}  {'; '.join(problems)}")
+    print(f"{'ok  ' if not problems else 'FAIL'} {'trailer' if trailer else f'episode {n}'}  {url or '(no audio_url)'}  {'; '.join(problems)}")
     return 1 if problems else 0
 
 

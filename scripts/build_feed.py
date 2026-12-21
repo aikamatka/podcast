@@ -11,6 +11,10 @@ and apps list them in order. The episode also needs `julkaisu.audio_url` (writte
 scripts/upload_episode.py); --planned fills a missing one, and a missing cover URL, with
 the URL the upload will produce, for a dry run before anything is uploaded.
 
+The pre-launch trailer (ennakko.yaml → traileri) is an item too, behind the same gate:
+`<itunes:episodeType>trailer</itunes:episodeType>`, no episode number, GUID
+`guid_prefix` + "ennakko" (permanent), mp3 at jaksot/ennakko/aikamatka-ennakko.mp3.
+
 Enclosure URLs go through the OP3 prefix (`syote.tilastot_etuliite`) for download stats;
 the repo keeps the direct R2 URL. The item description is the YouTube description
 (scripts/texts.py). GUIDs are permanent: never change `syote.guid_prefix` after the first
@@ -37,7 +41,7 @@ from xml.sax.saxutils import escape, quoteattr
 from zoneinfo import ZoneInfo
 
 from build_site import slug
-from texts import episode_description, fill, load
+from texts import episode_description, fill, load, load_trailer, trailer_description
 
 ROOT = Path(__file__).resolve().parent.parent
 COVER = ROOT / "assets" / "kansikuva-3000.jpg"
@@ -53,8 +57,22 @@ def cdata(s: str) -> str:
     return "<![CDATA[" + s.replace("]]>", "]]]]><![CDATA[>") + "]]>"
 
 
-def audio_key(n: int) -> str:
+TRAILER = "ennakko"   # GUID suffix and R2 folder of the trailer; never change it
+
+
+def audio_key(n: int | str) -> str:
+    if n == TRAILER:
+        return f"jaksot/{TRAILER}/aikamatka-{TRAILER}.mp3"
     return f"jaksot/{n:03d}/aikamatka-{n:03d}.mp3"
+
+
+def trailer_time(show: dict, tr: dict | None) -> datetime | None:
+    """The trailer's publish time: its `julkaistu` at jakso_klo, like an episode."""
+    if not tr or not tr.get("julkaistu"):
+        return None
+    tz = ZoneInfo(show["some"]["aikavyohyke"])
+    hh, mm = (int(x) for x in show["some"]["aikataulu"]["jakso_klo"].split(":"))
+    return datetime.combine(date.fromisoformat(str(tr["julkaistu"])[:10]), time(hh, mm), tz)
 
 
 def cover_key(path: Path = COVER) -> str:
@@ -74,37 +92,49 @@ def publish_times(show: dict, eps: list[dict]) -> dict[int, datetime]:
     return out
 
 
-def build(show: dict, eps: list[dict], now: datetime, planned: bool) -> tuple[str, list[int]]:
+def build(show: dict, eps: list[dict], now: datetime, planned: bool,
+          trailer: dict | None = None) -> tuple[str, list[int | str]]:
+    """`trailer` is ennakko.yaml → traileri: an itunes:episodeType trailer item with no
+    episode number, GUID `guid_prefix` + "ennakko", same publish-time gate as episodes."""
     feed = dict(show["syote"])
     media = feed["media_osoite"].rstrip("/")
     if planned and not feed.get("kansikuva_url"):
         feed["kansikuva_url"] = f"{media}/{cover_key()}"
     prefix = feed.get("tilastot_etuliite") or ""
     explicit = "true" if show["explicit"] else "false"
-    times = publish_times(show, eps)
+    times: dict[int | str, datetime] = dict(publish_times(show, eps))
+    entries = [(n, next(e for e in eps if e["numero"] == n)) for n in times]
+    if trailer_time(show, trailer):
+        times[TRAILER] = trailer_time(show, trailer)
+        entries.append((TRAILER, trailer))
     items, shown = [], []
-    for ep in sorted(eps, key=lambda e: times.get(e["numero"], now), reverse=True):
-        n = ep["numero"]
-        when = times.get(n)
+    for n, ep in sorted(entries, key=lambda x: times[x[0]], reverse=True):
+        when = times[n]
         audio = (ep.get("julkaisu") or {}).get("audio_url")
         if planned and not audio:
             audio = f"{media}/{audio_key(n)}"
-        if when is None or when > now or not audio:
+        if when > now or not audio:
             continue
         if prefix:
             audio = prefix + audio.removeprefix("https://")
         a = (ep.get("media") or {}).get("audio") or {}
-        link = f"{feed['sivu'].rstrip('/')}/#jakso-{n}-{slug(ep['otsikko'])}"  # build_site.py's id
+        if n == TRAILER:
+            link, desc, guid = feed["sivu"], trailer_description(show, ep), TRAILER
+            numbering = "      <itunes:episodeType>trailer</itunes:episodeType>"
+        else:
+            link = f"{feed['sivu'].rstrip('/')}/#jakso-{n}-{slug(ep['otsikko'])}"  # build_site.py's id
+            desc, guid = episode_description(show, ep), f"{n:03d}"
+            numbering = (f"      <itunes:episode>{n}</itunes:episode>\n"
+                         "      <itunes:episodeType>full</itunes:episodeType>")
         items.append(f"""    <item>
       <title>{escape(ep['otsikko'])}</title>
       <itunes:title>{escape(ep['otsikko'])}</itunes:title>
       <link>{escape(link)}</link>
-      <description>{cdata(episode_description(show, ep))}</description>
+      <description>{cdata(desc)}</description>
       <enclosure url={quoteattr(audio)} length="{int(a.get('koko_tavua', 0))}" type="audio/mpeg"/>
-      <guid isPermaLink="false">{escape(feed['guid_prefix'])}{n:03d}</guid>
+      <guid isPermaLink="false">{escape(feed['guid_prefix'])}{guid}</guid>
       <pubDate>{format_datetime(when)}</pubDate>
-      <itunes:episode>{n}</itunes:episode>
-      <itunes:episodeType>full</itunes:episodeType>
+{numbering}
       <itunes:duration>{round(float(a.get('kesto_s', 0)))}</itunes:duration>
       <itunes:explicit>{explicit}</itunes:explicit>
     </item>""")
@@ -239,15 +269,18 @@ def main(argv: list[str]) -> int:
     now = datetime.fromisoformat(opt("--now")) if opt("--now") else datetime.now(tz)
     if now.tzinfo is None:
         now = now.replace(tzinfo=tz)
-    xml, shown = build(show, eps, now, planned)
+    trailer = load_trailer()
+    xml, shown = build(show, eps, now, planned, trailer)
     out = Path(opt("--out") or ROOT / "build" / "feed.xml")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(xml, encoding="utf-8")
-    times = publish_times(show, eps)
-    waiting = sorted(n for n in times if times[n] > now)
-    no_audio = sorted(n for n in times if times[n] <= now and n not in shown)
+    times: dict[int | str, datetime] = dict(publish_times(show, eps))
+    if trailer_time(show, trailer):
+        times[TRAILER] = trailer_time(show, trailer)
+    waiting = sorted((n for n in times if times[n] > now), key=times.get)
+    no_audio = sorted((n for n in times if times[n] <= now and n not in shown), key=times.get)
     print(f"wrote {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out} at {now.isoformat()}: "
-          f"episodes {shown or 'none'}"
+          f"items {shown or 'none'}"
           + (f"; not yet: {', '.join(f'{n} ({times[n]:%Y-%m-%d %H:%M:%S})' for n in waiting)}" if waiting else "")
           + (f"; time has come but no audio_url: {no_audio}" if no_audio else ""))
     if "--check" in argv:
