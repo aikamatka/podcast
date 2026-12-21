@@ -81,7 +81,7 @@ CREATE = """mutation CreatePost($input: CreatePostInput!) {
 GET = """query GetPost($input: PostInput!) { post(input: $input) { id status dueAt channelService text
   metadata { __typename ... on InstagramPostMetadata { collaborators } } } }"""
 CHANNELS = """query Channels($input: ChannelsInput!) { channels(input: $input) { id service name } }"""
-QUEUED = """query Queued($input: PostsInput!) { posts(input: $input, first: 100) { edges { node { id channelId } } } }"""
+QUEUED = """query Queued($input: PostsInput!) { posts(input: $input, first: 100) { edges { node { id channelId status } } } }"""
 ASSETS = """query Assets($input: AssetsInput!) { assets(input: $input) { edges { node { id status } } } }"""
 
 
@@ -233,12 +233,14 @@ def queued(key: str, show: dict) -> dict[str, int]:
     """Scheduled posts per service now in Buffer's queue."""
     buf = show["some"]["buffer"]
     by_id = {v: k for k, v in buf["channels"].items()}
+    # The API's status filter returned nothing (2026-12-21, 27 posts all "scheduled"), so the
+    # status is read per post instead. 100 is far above 3 channels × the free plan's 10.
     data = gql(key, QUEUED, {"input": {"organizationId": buf["organization_id"],
-                                       "filter": {"channelIds": list(by_id), "status": ["scheduled", "needs_approval"]}}})
+                                       "filter": {"channelIds": list(by_id)}}})
     out = {s: 0 for s in buf["channels"]}
     for e in data["posts"]["edges"]:
         s = by_id.get(e["node"]["channelId"])
-        if s:
+        if s and e["node"].get("status") in ("scheduled", "needs_approval"):
             out[s] += 1
     return out
 
