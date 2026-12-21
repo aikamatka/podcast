@@ -81,7 +81,8 @@ CREATE = """mutation CreatePost($input: CreatePostInput!) {
 GET = """query GetPost($input: PostInput!) { post(input: $input) { id status dueAt channelService text
   metadata { __typename ... on InstagramPostMetadata { collaborators } } } }"""
 CHANNELS = """query Channels($input: ChannelsInput!) { channels(input: $input) { id service name } }"""
-QUEUED = """query Queued($input: PostsInput!) { posts(input: $input, first: 100) { edges { node { id channelId status } } } }"""
+QUEUED = """query Queued($input: PostsInput!, $after: String) { posts(input: $input, first: 100, after: $after) {
+  pageInfo { hasNextPage endCursor } edges { node { id channelId status } } } }"""
 ASSETS = """query Assets($input: AssetsInput!) { assets(input: $input) { edges { node { id status } } } }"""
 
 
@@ -234,15 +235,22 @@ def queued(key: str, show: dict) -> dict[str, int]:
     buf = show["some"]["buffer"]
     by_id = {v: k for k, v in buf["channels"].items()}
     # The API's status filter returned nothing (2026-12-21, 27 posts all "scheduled"), so the
-    # status is read per post instead. 100 is far above 3 channels × the free plan's 10.
-    data = gql(key, QUEUED, {"input": {"organizationId": buf["organization_id"],
-                                       "filter": {"channelIds": list(by_id)}}})
+    # status is read per post instead. The list also holds sent posts, newest created first,
+    # so every page is read: a queued post may sit behind 100 sent ones.
     out = {s: 0 for s in buf["channels"]}
-    for e in data["posts"]["edges"]:
-        s = by_id.get(e["node"]["channelId"])
-        if s and e["node"].get("status") in ("scheduled", "needs_approval"):
-            out[s] += 1
-    return out
+    after = None
+    for _ in range(100):
+        data = gql(key, QUEUED, {"input": {"organizationId": buf["organization_id"],
+                                           "filter": {"channelIds": list(by_id)}}, "after": after})
+        for e in data["posts"]["edges"]:
+            s = by_id.get(e["node"]["channelId"])
+            if s and e["node"].get("status") in ("scheduled", "needs_approval"):
+                out[s] += 1
+        page = data["posts"]["pageInfo"]
+        if not page["hasNextPage"]:
+            return out
+        after = page["endCursor"]
+    raise RuntimeError("Buffer post list did not end after 100 pages")
 
 
 def fit(posts: list[dict], free: dict[str, int]) -> tuple[list[dict], list[dict]]:
