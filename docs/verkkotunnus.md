@@ -7,7 +7,7 @@ syötteen ohjaus toimii (tarkistettu 19.12.2026). Verkkotunnuksella on kolme oso
 |---|---|---|
 | `https://aikamatkapodcast.fi/` | nettisivu ja syötetiedosto `feed.xml` | GitHub Pages tästä reposta |
 | `https://feed.aikamatkapodcast.fi/` | podcastin RSS-syöte | Cloudflaren 302-ohjaus omaan syötteeseen `https://aikamatkapodcast.fi/feed.xml` (20.12.2026 alkaen; sitä ennen RSS.com:n syöte `https://media.rss.com/aikamatka/feed.xml`, ks. [Siirto omaan syötteeseen](#siirto-omaan-syötteeseen)) |
-| `https://media.aikamatkapodcast.fi/` | jaksojen mp3:t ja kansikuva | R2-ämpärin `aikamatka-media` oma osoite (lisätty 19.12.2026); sama ämpäri näkyy myös osoitteessa `aikamatka.lavanti.fi` |
+| `https://media.aikamatkapodcast.fi/` | jaksojen mp3:t, kansikuva ja klipit | R2-ämpärin `aikamatka-media` oma osoite (lisätty 19.12.2026, klipit 20.12.2026 alkaen); vanha osoite `aikamatka.lavanti.fi` näyttää yhä saman ämpärin, mutta repo ei käytä sitä |
 
 ## Miksi syöte ohjataan
 
