@@ -118,8 +118,8 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 - [x] Verkkotunnuksen jälkityöt (22.12.2026, ohjeen kohta 8): Enforce HTTPS päällä,
       Instagramin bion linkki vaihdettu. Google Cloudin suostumusnäyttö jätettiin
       tarkoituksella ennalleen. RSS.com:n verkkosivukenttä on tarpeeton, koska syöte on oma.
-- [ ] YouTube-kanavan linkki sivustolle (Studio → Mukauttaminen → Profiili → Linkit):
-      "Kaikki jaksot" `https://aikamatkapodcast.fi/`.
+- [x] YouTube-kanavan linkki sivustolle (Studio → Mukauttaminen → Profiili → Linkit):
+      "Kaikki jaksot" `https://aikamatkapodcast.fi/` (22.12.2026).
 - [x] Traileri omaan syötteeseen (päätetty 21.12.2026, molemmat juontajat): mp3
       `jaksot/ennakko/aikamatka-ennakko.mp3` R2:ssa (`upload_episode.py ennakko <kansio>`) ja
       `ennakko.yaml` → `traileri.julkaisu.audio_url` commitattu `main`iin ennen 7.1.2027.
