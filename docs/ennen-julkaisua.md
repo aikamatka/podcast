@@ -52,10 +52,10 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 - [x] YouTube: puhelinvahvistus tehty (rajapinta: pitkät videot sallittu, 10.12.2026).
 - [x] Instagram- ja TikTok-biot ovat livenä (8.12.2026, `instagram_bio`, `tiktok_bio`).
 - [x] Instagram @aikamatkapodcast: ammattilaistili (Buffer hyväksyi tilin) ja bion linkki
-      sivustolle <https://aikamatka.github.io/podcast/> (17.12.2026).
+      sivustolle <https://aikamatkapodcast.fi/> (17.12.2026, osoite vaihdettu 22.12.2026).
 - [ ] LinkedIn-sivu AIkamatka (linkedin.com/company/setup/new, tyyppi "Yritys", toimiala
       Online Audio and Video Media, koko 0–1, verkkosivusto
-      <https://aikamatka.github.io/podcast/>). Logo `assets/avatar.png`, kansikuva
+      <https://aikamatkapodcast.fi/>). Logo `assets/avatar.png`, kansikuva
       `assets/linkedin-kansi.png`, iskulause ja Tietoja-teksti `texts/profiilit.md` →
       `linkedin_iskulause` ja `linkedin_tietoja`. Molemmat juontajat sivun ylläpitäjiksi ja
       omiin kokemuksiin "Juontaja, AIkamatka". Kirjaa osoite `podcast.yaml` →
@@ -115,9 +115,12 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 - [x] Oma verkkotunnus `aikamatkapodcast.fi` ja syötteen osoite
       `https://feed.aikamatkapodcast.fi/` (19.12.2026, ohje: [verkkotunnus.md](verkkotunnus.md)).
       Hakemistoihin annetaan syötteen osoitteeksi tämä eikä RSS.com:n osoite.
-- [ ] Verkkotunnuksen jälkityöt (ohjeen kohta 8): Enforce HTTPS, RSS.com:n verkkosivukenttä,
-      profiilien linkit ja Google Cloudin suostumusnäytön osoitteet.
-- [ ] Traileri omaan syötteeseen (päätetty 21.12.2026, molemmat juontajat): mp3
+- [x] Verkkotunnuksen jälkityöt (22.12.2026, ohjeen kohta 8): Enforce HTTPS päällä,
+      Instagramin bion linkki vaihdettu. Google Cloudin suostumusnäyttö jätettiin
+      tarkoituksella ennalleen. RSS.com:n verkkosivukenttä on tarpeeton, koska syöte on oma.
+- [ ] YouTube-kanavan linkki sivustolle (Studio → Mukauttaminen → Profiili → Linkit):
+      "Kaikki jaksot" `https://aikamatkapodcast.fi/`.
+- [x] Traileri omaan syötteeseen (päätetty 21.12.2026, molemmat juontajat): mp3
       `jaksot/ennakko/aikamatka-ennakko.mp3` R2:ssa (`upload_episode.py ennakko <kansio>`) ja
       `ennakko.yaml` → `traileri.julkaisu.audio_url` commitattu `main`iin ennen 7.1.2027.
       Syöte näyttää sen 7.1.2027 klo 7.00 alkaen, ks. [julkaisu.md](julkaisu.md#traileri-syötteessä).

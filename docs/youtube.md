@@ -24,6 +24,9 @@ Tämä ohje tehdään kerran. Avaimia ei liitetä chattiin eikä kirjoiteta täh
    - Terms of Service: tyhjä.
    - Authorised domains: `aikamatka.github.io`.
    Ilman kotisivua ja tietosuojasivua sovellusta ei voi siirtää tilaan "In production".
+   Sivusto on nykyään osoitteessa `aikamatkapodcast.fi`, mutta nämä github.io-osoitteet
+   jätettiin tarkoituksella ennalleen, koska ne ohjautuvat uuteen domainiin
+   (ks. [verkkotunnus.md](verkkotunnus.md), kohta 8).
 2. **Audience**: käyttäjätyyppi **External**.
 3. **Data Access → Add or remove scopes**: lisää `https://www.googleapis.com/auth/youtube`.
    Yksi scope riittää latauksiin, pikkukuviin ja soittolistaan.

@@ -82,8 +82,11 @@ Domainin osto on maksu, joten siihen tarvitaan molempien juontajien hyväksyntä
    - RSS.com: ohjelman asetuksissa verkkosivuksi `https://aikamatkapodcast.fi/` (tarpeeton,
      jos siirrytään omaan syötteeseen; oman syötteen `<link>` on `syote.sivu`).
    - Profiilien linkkikentät (`texts/profiilit.md` päivittyy renderöinnissä).
-   - Google Cloudin suostumusnäyttö (docs/youtube.md): kotisivu ja tietosuojasivu uuteen
-     osoitteeseen. Authorised domains: `aikamatkapodcast.fi`.
+   - Google Cloudin suostumusnäyttöä **ei muuteta** (päätetty 22.12.2026). Vanhat osoitteet
+     ohjautuvat 301:llä uusiin, esimerkiksi `aikamatka.github.io/podcast/tietosuoja.html` →
+     `aikamatkapodcast.fi/tietosuoja.html`. Muutos voisi vaatia Googlen uuden tarkistuksen ja
+     pysäyttää YouTube-latauksen, ja uusi Authorised domain pitäisi todentaa Search
+     Consolessa. Osoitteet vaihdetaan vasta, jos sovellus todennetaan Googlella muusta syystä.
 9. **Hakemistot** (docs/ennen-julkaisua.md): Spotify, Apple, Amazon Music, Podimo, Pocket
    Casts ja Podcast Index saavat syötteen osoitteeksi `https://feed.aikamatkapodcast.fi/`.
 
