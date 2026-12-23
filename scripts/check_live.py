@@ -157,15 +157,21 @@ def look(src: str, want: list[Item]) -> list[tuple[str, list[str]]]:
     return compare(want, live)
 
 
-def parse(argv: list[str], flags: dict[str, bool]) -> dict[str, str] | None:
-    """Options as a dict, or None for an unknown option or a missing value: a typo must
-    not turn `--wait 600` into no wait at all."""
+def parse(argv: list[str], flags: dict[str, bool]) -> dict[str, str]:
+    """Options as a dict. ValueError for an unknown option or a missing or empty value: a
+    typo must not turn `--wait 600` into no wait at all, nor an empty `--now` (a workflow
+    output that did not arrive) into the wall clock."""
     opts, i = {}, 0
     while i < len(argv):
-        if argv[i] not in flags or (flags[argv[i]] and i + 1 >= len(argv)):
-            return None
-        opts[argv[i]] = argv[i + 1] if flags[argv[i]] else "yes"
-        i += 2 if flags[argv[i]] else 1
+        name = argv[i]
+        if name not in flags:
+            raise ValueError(f"unknown option {name}")
+        if not flags[name]:
+            opts[name], i = "yes", i + 1
+        elif i + 1 >= len(argv) or not argv[i + 1].strip():
+            raise ValueError(f"{name} needs a value")
+        else:
+            opts[name], i = argv[i + 1], i + 2
     return opts
 
 
@@ -275,9 +281,12 @@ def media_main(opts: dict[str, str]) -> int:
 
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else ""
-    opts = parse(argv[1:], FLAGS[cmd]) if cmd in FLAGS else None
-    if opts is None:
-        print(__doc__)
+    try:
+        if cmd not in FLAGS:
+            raise ValueError(f"unknown command {cmd}" if cmd else "no command given")
+        opts = parse(argv[1:], FLAGS[cmd])
+    except ValueError as e:
+        print(f"{e}\n{__doc__}")
         return 2
     return feed_main(opts) if cmd == "feed" else media_main(opts)
 

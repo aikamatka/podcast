@@ -442,10 +442,22 @@ class Media(unittest.TestCase):
 
 class Usage(unittest.TestCase):
     def test_unknown_command_or_option_is_a_usage_error(self):
-        for argv in ([], ["feeds"], ["feed", "--dryrun"], ["feed", "--wait"], ["media", "--now", LAUNCH]):
+        for argv, why in (([], "no command given"), (["feeds"], "unknown command feeds"),
+                          (["feed", "--dryrun"], "unknown option --dryrun"),
+                          (["feed", "--wait"], "--wait needs a value"),
+                          (["media", "--now", LAUNCH], "unknown option --now")):
             rc, out = run(*argv, fetch=None, check_url=None)
             self.assertEqual(rc, 2, argv)
+            self.assertIn(why, out)
             self.assertIn("python3 scripts/check_live.py feed", out)
+
+    def test_empty_value_is_a_usage_error(self):
+        """A workflow output that did not arrive must not become the wall clock or no wait."""
+        for name in ("--now", "--wait", "--feed"):
+            for value in ("", " "):
+                rc, out = run("feed", name, value, fetch=None)
+                self.assertEqual(rc, 2, (name, value))
+                self.assertIn(f"{name} needs a value", out)
 
     def test_bad_values_are_a_usage_error(self):
         for argv in (["feed", "--wait", "soon"], ["feed", "--now", "tomorrow"]):
