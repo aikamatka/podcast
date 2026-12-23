@@ -22,15 +22,18 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 MEDIA = "https://media.example.org"
 STATS = "https://stats.example.org/e/"   # stands in for the OP3 prefix
 
-_no_network = mock.patch("socket.socket.connect", side_effect=AssertionError("a test tried to use the network"))
+_no_network = [mock.patch(name, side_effect=AssertionError("a test tried to use the network"))
+               for name in ("socket.getaddrinfo", "socket.socket.connect")]   # no lookup, no connection
 
 
 def block_network() -> None:
-    _no_network.start()
+    for p in _no_network:
+        p.start()
 
 
 def unblock_network() -> None:
-    _no_network.stop()
+    for p in _no_network:
+        p.stop()
 
 
 def show() -> dict:

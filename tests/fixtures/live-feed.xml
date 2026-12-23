@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+  <channel>
+    <title>Testisyöte</title>
+    <link>https://example.org/</link>
+    <atom:link href="https://feed.example.org/" rel="self" type="application/rss+xml"/>
+    <language>fi</language>
+    <description><![CDATA[Testien syöte: se, minkä scripts/build_feed.py rakentaa tests/helpers.py:n keksityistä jaksoista 12.1.2027 klo 7.00.59. Kuvaukset on lyhennetty. tests/test_check_live.py vertaa otsikot, GUIDit ja mp3-osoitteet rakentajaan.]]></description>
+    <image><url>https://media.example.org/kansi/kansikuva-00000000.jpg</url><title>Testisyöte</title><link>https://example.org/</link></image>
+    <itunes:author>Testijuontaja &amp; Toinen testijuontaja</itunes:author>
+    <itunes:owner><itunes:name>Testi</itunes:name><itunes:email>omistaja@example.org</itunes:email></itunes:owner>
+    <itunes:image href="https://media.example.org/kansi/kansikuva-00000000.jpg"/>
+    <itunes:category text="Technology"/>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:type>episodic</itunes:type>
+    <podcast:guid>00000000-0000-5000-8000-000000000000</podcast:guid>
+    <podcast:locked owner="omistaja@example.org">yes</podcast:locked>
+    <item>
+      <title>Testijakso 2</title>
+      <itunes:title>Testijakso 2</itunes:title>
+      <link>https://example.org/#jakso-2-testijakso-2</link>
+      <description><![CDATA[Testijakson 2 kuvaus.]]></description>
+      <enclosure url="https://stats.example.org/e/media.example.org/jaksot/002/aikamatka-002.mp3" length="1002" type="audio/mpeg"/>
+      <guid isPermaLink="false">testi-002</guid>
+      <pubDate>Tue, 12 Jan 2027 07:00:01 +0200</pubDate>
+      <itunes:episode>2</itunes:episode>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:duration>602</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>Testijakso 1</title>
+      <itunes:title>Testijakso 1</itunes:title>
+      <link>https://example.org/#jakso-1-testijakso-1</link>
+      <description><![CDATA[Testijakson 1 kuvaus.]]></description>
+      <enclosure url="https://stats.example.org/e/media.example.org/jaksot/001/aikamatka-001.mp3" length="1001" type="audio/mpeg"/>
+      <guid isPermaLink="false">testi-001</guid>
+      <pubDate>Tue, 12 Jan 2027 07:00:00 +0200</pubDate>
+      <itunes:episode>1</itunes:episode>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:duration>601</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>Testitraileri</title>
+      <itunes:title>Testitraileri</itunes:title>
+      <link>https://example.org/</link>
+      <description><![CDATA[Testitrailerin kuvaus.]]></description>
+      <enclosure url="https://stats.example.org/e/media.example.org/jaksot/ennakko/aikamatka-ennakko.mp3" length="999" type="audio/mpeg"/>
+      <guid isPermaLink="false">testi-ennakko</guid>
+      <pubDate>Thu, 07 Jan 2027 07:00:00 +0200</pubDate>
+      <itunes:episodeType>trailer</itunes:episodeType>
+      <itunes:duration>54</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+  </channel>
+</rss>
