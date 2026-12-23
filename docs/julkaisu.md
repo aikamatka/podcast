@@ -14,10 +14,12 @@ muuttuvat, joten tarkista ne uudelleen ennen kuin maksat mitään.
     annetaan sama oma osoite kuin ennenkin, `https://feed.aikamatkapodcast.fi/`, joka ohjaa
     tiedostoon 302:lla (ks. [verkkotunnus.md](verkkotunnus.md)).
   - Jakso tulee syötteeseen, kun sen `julkaistu`-päivän kellonaika `some.aikataulu.jakso_klo`
-    (7.00) on mennyt. Työnkulku `pages` ajaa joka aamu 7.00 ja 7.20 Suomen aikaa, joten
-    jakso näkyy syötteessä yleensä 7.00–7.30. GitHub käynnistää ajastetut ajot usein
-    myöhässä. Samana päivänä julkaistavat jaksot saavat sekunnin välein peräkkäiset ajat,
-    jotta suurin numero on sovelluksissa uusin.
+    (7.00) on mennyt ja työnkulku `pages` ajetaan sen jälkeen. `pages` on ajastettu joka
+    aamulle 7.00 ja 7.20 Suomen aikaa, mutta GitHub on käynnistänyt ajastetut ajot noin 5–20
+    tuntia myöhässä (mitattu 9.–23.12.2026). Julkaisuaamuna `pages` käynnistetään siksi
+    käsin, ks. "Julkaisuaamu" kohdassa [Jakson julkaisu vaiheittain](#jakson-julkaisu-vaiheittain).
+    Samana päivänä julkaistavat jaksot saavat sekunnin välein peräkkäiset ajat, jotta suurin
+    numero on sovelluksissa uusin.
   - mp3 ja kansikuva ovat Cloudflare R2:ssa (ämpäri `aikamatka-media`, osoite
     `https://media.aikamatkapodcast.fi/`). `scripts/upload_episode.py` lataa ne. Ämpäri on
     julkinen, joten mp3 on ladattavissa jo ennen julkaisua, jos osoitteen löytää reposta.
@@ -156,7 +158,7 @@ jälkeen tulee yksi jakso kahden viikon välein.
 | Alusta | Miten | Automaatio |
 |---|---|---|
 | YouTube | koko video, kuvaus `texts/jakso-NNN.md`, pikkukuva `episodes/NNN/pikkukuva.jpg`, podcast-soittolista "AIkamatka", luvut kuvauksesta | `scripts/youtube_upload.py N <video> --dry-run`, sitten ilman lippua molempien juontajien hyväksynnällä; ajastettu yksityinen lataus, joka julkaistaan itsestään (käyttöönotto: docs/youtube.md) |
-| Oma syöte | mp3 R2:een, kuvaus `texts/jakso-NNN.md`, julkaisuaika `julkaistu` + 7.00 | `scripts/upload_episode.py N <jaksokansio> --dry-run`, sitten ilman lippua ja commit; työnkulku `pages` lisää jakson syötteeseen julkaisuaikana (ks. alla) |
+| Oma syöte | mp3 R2:een, kuvaus `texts/jakso-NNN.md`, julkaisuaika `julkaistu` + 7.00 | `scripts/upload_episode.py N <jaksokansio> --dry-run`, sitten ilman lippua ja commit; työnkulku `pages` lisää jakson syötteeseen, kun se ajetaan julkaisuajan jälkeen (ks. "Julkaisuaamu" alla) |
 | Spotify, Apple Podcasts, Amazon Music, Podimo, Pocket Casts, Overcast, Podcast Index | hakevat jakson omasta syötteestä itse | automaattinen sen jälkeen, kun syöte on lisätty kerran |
 | Spotify-video (valinnainen) | jakson äänen korvaaminen videolla Spotify for Creatorsissa | käsin, noin 2 min |
 | YouTube-yhteistyö | molempien juontajien kanavat kanssatekijöiksi videoon | käsin Studiossa, ks. alla |
@@ -180,17 +182,39 @@ ladattu tai päivää on siirretty.
    `main`iin. Push ajastaa jakson julkaisun, joten se tarvitsee molempien juontajien
    hyväksynnän jakson julkaisulle (AGENTS.md sääntö 4), kuten YouTube-ajastuskin.
 
-Julkaisuaamuna `pages` lisää jakson syötteeseen ja sivulle, kun se ajetaan kello 7.00
-jälkeen. Syötettä ei tarvitse tarkistaa `curl`illa: jokaisen julkaisun jälkeen työ `verify`
-hakee julkisen syötteen ja vertaa sitä repoon (`scripts/check_live.py feed`). Jokaisen
-jakson, jonka julkaisuaika on mennyt, pitää olla syötteessä oikealla mp3-osoitteella ja
-koolla. Jos jokin puuttuu, ajo on punainen. Saman tarkistuksen voi ajaa omalta koneelta:
+**Julkaisuaamu.** `pages` lisää jakson syötteeseen ja sivulle, kun se ajetaan kello 7.00
+jälkeen. Ajastettuun ajoon ei voi luottaa. GitHub käynnisti 9.–23.12.2026 jokaisen
+ajastetun `pages`-ajon vähintään 4 t 39 min ja enimmillään 19 t 53 min ajastetun ajan
+jälkeen. 17.–23.12. ajot alkoivat noin kello 12–14 Suomen aikaa, ja 20.–22.12. neljästä
+ajastetusta ajosta käynnistyi päivässä kaksi. Myöhässä alkanut ajo on vihreä, joten
+myöhästymisestä ei tule ilmoitusta. Mittauksen voi toistaa:
+
+```bash
+gh run list --repo aikamatka/podcast --workflow pages --event schedule --limit 20
+```
+
+Käynnistä siksi `pages` julkaisuaamuna käsin heti kello 7.00 jälkeen, Actions-välilehdeltä
+(pages → Run workflow) tai komennolla:
+
+```bash
+gh workflow run pages --repo aikamatka/podcast
+```
+
+Älä käynnistä ajoa ennen seitsemää: sellainen ajo ei julkaise jaksoa, vaikka se on vihreä.
+Jos kello ehtii yli seitsemän ajon aikana, `verify` päättyy punaisena ja kehottaa
+käynnistämään ajon uudelleen ("Start the pages workflow again"). Luotettavampi käynnistys
+on juontajien päätettävä asia, ks. [ennen-julkaisua.md](ennen-julkaisua.md#päätökset).
+
+Syötettä ei tarvitse tarkistaa `curl`illa: jokaisen julkaisun jälkeen työ `verify` hakee
+julkisen syötteen ja vertaa sitä repoon (`scripts/check_live.py feed`). Jokaisen jakson,
+jonka julkaisuaika on mennyt, pitää olla syötteessä oikealla mp3-osoitteella ja koolla. Jos
+jokin puuttuu, ajo on punainen. Saman tarkistuksen voi ajaa omalta koneelta:
 
 ```bash
 python3 scripts/check_live.py feed
 ```
 
-Jos jakso puuttuu, aja `pages` käsin Actions-välilehdeltä (Run workflow).
+Jos jakso puuttuu, käynnistä `pages` uudelleen.
 
 Syötteen ja mp3:ien mekaaniset tarkistukset (23.12.2026):
 
@@ -350,11 +374,13 @@ RSS.com:n oma sivu käy väliaikaiseksi linkiksi siihen asti, että oma sivu on 
 
 **Toteutettu 8.12.2026.** `scripts/build_site.py` tekee sivun jaksoista, `podcast.yaml`:sta,
 `hosts.yml`:stä ja `assets/`:sta. Työnkulku `.github/workflows/pages.yml` julkaisee sen
-aina, kun CI menee läpi `main`-haarassa, ja joka aamu klo 7.00 ja 7.20 (GitHub voi aloittaa
-ajastetun ajon myöhässä). GitHub sammuttaa ajastetut
+aina, kun CI menee läpi `main`-haarassa. Lisäksi se on ajastettu joka aamulle klo 7.00 ja
+7.20, mutta GitHub on käynnistänyt ajastetut ajot tunteja myöhässä (ks. "Julkaisuaamu"
+kohdassa [Jakson julkaisu vaiheittain](#jakson-julkaisu-vaiheittain)). GitHub sammuttaa ajastetut
 työnkulut 60 päivän hiljaisuuden jälkeen: pitkän tauon jälkeen aja `pages` käsin Actions-
-välilehdeltä. Jakso tulee sivulle itsestään samaan aikaan kuin syötteeseen, `julkaistu`-päivänä
-klo 7.00 (`some.aikataulu.jakso_klo`; 21.12.2026 asti sivu näytti jakson jo keskiyöstä),
+välilehdeltä. Jakso tulee sivulle samalla ajolla kuin syötteeseen, kun `pages` ajetaan
+`julkaistu`-päivänä klo 7.00 jälkeen (`some.aikataulu.jakso_klo`; 21.12.2026 asti sivu
+näytti jakson jo keskiyöstä),
 ja YouTube- ja Spotify-soittimet upotetaan, kun
 `youtube_id` ja `spotify_url` on kirjattu. Ennen ensimmäistä julkaisua sivulla lukee
 "Ensimmäiset jaksot julkaistaan tammikuussa 2027".

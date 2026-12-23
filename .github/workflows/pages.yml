@@ -3,13 +3,16 @@ name: pages
 # Builds the website and the podcast feed from the repo (scripts/build_site.py,
 # scripts/build_feed.py) and publishes them to GitHub Pages; the feed is
 # https://aikamatkapodcast.fi/feed.xml behind the 302 at https://feed.aikamatkapodcast.fi/.
-# Runs after CI passes on main and every morning, so an episode appears at its publish time
-# (`julkaistu` + some.aikataulu.jakso_klo, 07:00 Helsinki) without a new commit. Cron is UTC
-# and GitHub starts scheduled runs late, often 5-30 min: 04:00 UTC is 07:00 in summer,
-# 05:00 UTC in winter, and the :20 runs catch a dropped or early one. The feed script's own
-# time check is the gate, so a run on any day is harmless. GitHub turns scheduled workflows
-# off after 60 days with no repo activity: after a long break, push something or run this
-# by hand.
+# Runs after CI passes on main and on a schedule, so an episode can appear after its publish
+# time (`julkaistu` + some.aikataulu.jakso_klo, 07:00 Helsinki) without a new commit. Cron is
+# UTC: 04:00 is 07:00 Helsinki in summer and 05:00 in winter, and the :20 runs are a second
+# try. Do not count on the schedule on a publish morning. From 2026-12-09 to 2026-12-23
+# GitHub started every scheduled run of this workflow 4 h 39 min to 19 h 53 min after its
+# time, and such a run is green (docs/julkaisu.md, "Julkaisuaamu"). Until the hosts choose
+# another trigger, a host starts this workflow by hand right after 07:00 on a publish day.
+# The feed script's own time check is the gate, so a run at any time is harmless. GitHub
+# turns scheduled workflows off after 60 days with no repo activity: after a long break,
+# push something or run this by hand.
 #
 # After the deploy the `verify` job fetches the public feed and compares it with the repo
 # (scripts/check_live.py feed): every episode whose publish time has come must be in it with

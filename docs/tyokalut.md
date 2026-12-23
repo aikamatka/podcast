@@ -58,12 +58,15 @@ Dependabot ehdottaa päivitykset kuukausittain) sekä ffprobe (vain tuonnissa).
   koko historian), tekstien ja jaksodatan tarkistuksen, generoitujen tekstien ja kuvien
   ajantasaisuuden, sivuston ja syötteen rakennuksen, klippien ja jaksojen mp3:ien osoitteet
   R2:ssa ja Buffer-suunnitelman.
-- `pages` julkaisee sivuston ja syötteen, kun `ci` menee läpi `main`-haarassa, ja joka aamu
-  7.00 ja 7.20 Suomen aikaa (UTC-ajastus kattaa kesä- ja talviajan). Julkaisun jälkeen työ
-  `verify` vertaa julkista syötettä repoon (`check_live.py feed`).
+- `pages` julkaisee sivuston ja syötteen, kun `ci` menee läpi `main`-haarassa. Se on myös
+  ajastettu joka aamulle 7.00 ja 7.20 Suomen aikaa (UTC-ajastus kattaa kesä- ja talviajan),
+  mutta GitHub on käynnistänyt ajastetut ajot noin 5–20 tuntia myöhässä, joten
+  julkaisuaamuna se käynnistetään käsin (docs/julkaisu.md, "Julkaisuaamu"). Julkaisun
+  jälkeen työ `verify` vertaa julkista syötettä repoon (`check_live.py feed`).
 - `live-check` tarkistaa kerran päivässä ilman tunnuksia, että päivättyjen jaksojen mp3:t
   vastaavat R2:ssa ja että julkisessa syötteessä on jokainen jakso, jonka julkaisuaika on
-  mennyt (`check_live.py media` ja `feed`).
+  mennyt (`check_live.py media` ja `feed`). Sekin on ajastettu ajo, joten se ei hälytä
+  tiettyyn kellonaikaan.
 - `buffer` ajastaa klipit käsin käynnistettynä. Kuivaharjoitus ei tarvitse hyväksyntää;
   oikea ajo odottaa `buffer`-ympäristössä toisen juontajan hyväksyntää. Kun
   `BUFFER_AUTO` on `true`, se täydentää jonon myös joka aamu (`fill`,
