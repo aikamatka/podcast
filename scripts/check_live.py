@@ -10,7 +10,8 @@ with the enclosure URL and length the repo gives it. "Has come" is `julkaistu` a
 some.aikataulu.jakso_klo compared with now (or --now), the gate of scripts/build_feed.py,
 and the trailer counts as an episode. What the repo gives is read from the feed that
 build_feed.py builds for that moment, so the two cannot drift apart. An item the repo does
-not publish at that moment fails too: it went out early, or the feed is not ours. --wait
+not publish at that moment fails too: it went out early, or the feed is not ours. So does a
+guid that two items share. --wait
 keeps asking for that many seconds before it gives up, because right after a deploy a
 cache may still hold the previous feed (Pages serves it with max-age=600). --feed reads
 another URL, or a file, instead.
@@ -66,7 +67,8 @@ class Item:
 
 
 def items(xml: bytes) -> dict[str, dict[str, str]]:
-    """guid → title, enclosure url and length, in feed order. ValueError if it is no feed."""
+    """guid → title, enclosure url and length, in feed order. ValueError if it is no feed,
+    or if two items share a guid: an app keeps one of them, and not always the right one."""
     try:
         root = ET.fromstring(xml)
     except ET.ParseError as e:
@@ -77,7 +79,10 @@ def items(xml: bytes) -> dict[str, dict[str, str]]:
     out = {}
     for it in ch.findall("item"):
         enc = it.find("enclosure")
-        out[(it.findtext("guid") or "").strip()] = {
+        guid = (it.findtext("guid") or "").strip()
+        if guid in out:
+            raise ValueError(f"two items share the guid {guid!r}")
+        out[guid] = {
             "title": (it.findtext("title") or "").strip(),
             "url": enc.get("url", "") if enc is not None else "",
             "length": enc.get("length", "") if enc is not None else "",

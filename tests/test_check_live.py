@@ -155,6 +155,19 @@ class Feed(unittest.TestCase):
         self.assertIn("FAIL item testi-001 'Testijakso 1'", out)
         self.assertIn("2 finding(s)", out)
 
+    def test_two_items_with_one_guid_fail(self):
+        """An app keeps one of the two, and the wrong one may be the one it keeps."""
+        live = FIXTURE.read_bytes()
+        start, end = live.index(b"<item>"), live.index(b"</item>") + len(b"</item>")
+        wrong = live[start:end].replace(b"https://stats.example.org/e/media.example.org/jaksot/002/",
+                                        b"https://elsewhere.example.org/")
+        self.assertNotEqual(wrong, live[start:end])
+        for twice in (live[:start] + wrong + live[start:], live[:end] + wrong + live[end:]):
+            rc, out = run("feed", "--now", LAUNCH, fetch=lambda src, twice=twice: twice)
+            self.assertEqual(rc, 1)
+            self.assertIn("FAIL https://feed.example.org/  two items share the guid 'testi-002'", out)
+            self.assertIn("1 finding(s)", out)
+
     def test_due_episode_with_no_audio_url_fails_without_waiting(self):
         eps = [helpers.episode(1, "2027-01-12"), helpers.episode(2, "2027-01-12", audio=False)]
         clock = Clock()
