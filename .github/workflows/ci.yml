@@ -26,7 +26,9 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Scripts compile
-        run: python3 -m compileall -q scripts
+        run: python3 -m compileall -q scripts tests
+      - name: Tests (offline, made-up episodes)
+        run: python3 -m unittest discover -s tests
       - name: Leak scan
         run: python3 scripts/leak_scan.py
       - name: Texts and episode data

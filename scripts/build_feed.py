@@ -11,6 +11,12 @@ and apps list them in order. The episode also needs `julkaisu.audio_url` (writte
 scripts/upload_episode.py); --planned fills a missing one, and a missing cover URL, with
 the URL the upload will produce, for a dry run before anything is uploaded.
 
+An episode without `audio_url` is left out of the feed, while scripts/build_site.py shows
+it on the site from its date on. So the build fails (exit 1, naming the episode) when an
+episode or the trailer has no `audio_url` and its `julkaistu` day has come or is at most
+three days away: early enough to upload the mp3 before the publish morning. An undated
+draft and a date further away build as before, and so does everything under --planned.
+
 The pre-launch trailer (ennakko.yaml → traileri) is an item too, behind the same gate:
 `<itunes:episodeType>trailer</itunes:episodeType>`, no episode number, GUID
 `guid_prefix` + "ennakko" (permanent), mp3 at jaksot/ennakko/aikamatka-ennakko.mp3.
@@ -24,7 +30,8 @@ publish, or every app sees the episodes as new.
 Apple requires, HTTPS everywhere, enclosure length = the file's real size, and (unless
 --offline) HEAD and a byte-range request on the cover and on every enclosure at its origin
 (past the OP3 prefix, so checks are not counted as downloads). Exit 0 = ok,
-1 = a finding. --allow-empty exits 0 without writing when `syote` is incomplete.
+1 = a finding (from --check, or a missing `audio_url` as above). --allow-empty exits 0
+without writing when `syote` is incomplete.
 """
 
 from __future__ import annotations
@@ -58,6 +65,7 @@ def cdata(s: str) -> str:
 
 
 TRAILER = "ennakko"   # GUID suffix and R2 folder of the trailer; never change it
+SOON_DAYS = 3         # this close to its date, an episode with no audio_url fails the build
 
 
 def audio_key(n: int | str) -> str:
@@ -92,6 +100,45 @@ def publish_times(show: dict, eps: list[dict]) -> dict[int, datetime]:
     return out
 
 
+def schedule(show: dict, eps: list[dict], trailer: dict | None = None) -> dict[int | str, datetime]:
+    """Publish time of every dated episode (by number) and of the trailer (key TRAILER)."""
+    times: dict[int | str, datetime] = dict(publish_times(show, eps))
+    if trailer_time(show, trailer):
+        times[TRAILER] = trailer_time(show, trailer)
+    return times
+
+
+def label(n: int | str) -> str:
+    return "trailer" if n == TRAILER else f"episode {n}"
+
+
+def missing_audio(show: dict, eps: list[dict], now: datetime, trailer: dict | None = None) -> list[str]:
+    """One finding for each dated episode, and for the trailer, that has no `audio_url`
+    although its day has come or is at most SOON_DAYS days away.
+
+    build() leaves such an item out of the feed without a word, while build_site.py shows
+    the episode on the site. Failing the build three days ahead leaves time to upload the
+    mp3; a past date fails too, so an episode cannot drop out of the feed later (say, an
+    `audio_url` lost in a hand edit). Undated drafts and dates further away are fine."""
+    today = now.astimezone(ZoneInfo(show["some"]["aikavyohyke"])).date()
+    dated = [(e["numero"], e, f"episodes/{e['numero']:03d}/episode.yaml",
+              f"scripts/upload_episode.py {e['numero']} <episode-folder>")
+             for e in sorted(eps, key=lambda e: e["numero"]) if e.get("julkaistu")]
+    if trailer and trailer.get("julkaistu"):
+        dated.append((TRAILER, trailer, "ennakko.yaml traileri", f"scripts/upload_episode.py {TRAILER} <folder>"))
+    bad = []
+    for n, ep, where, fix in dated:
+        day = date.fromisoformat(str(ep["julkaistu"])[:10])
+        left = (day - today).days
+        if left > SOON_DAYS or (ep.get("julkaisu") or {}).get("audio_url"):
+            continue
+        when = ("today" if left == 0 else f"in {left} day{'s' if left > 1 else ''}" if left > 0
+                else f"{-left} day{'s' if left < -1 else ''} ago")
+        bad.append(f"{label(n)} {ep.get('otsikko')!r}: julkaistu {day} ({when}) but {where} has no "
+                   f"julkaisu.audio_url, so it cannot be in the feed: upload the mp3 ({fix}) or move the date")
+    return bad
+
+
 def build(show: dict, eps: list[dict], now: datetime, planned: bool,
           trailer: dict | None = None) -> tuple[str, list[int | str]]:
     """`trailer` is ennakko.yaml → traileri: an itunes:episodeType trailer item with no
@@ -102,11 +149,8 @@ def build(show: dict, eps: list[dict], now: datetime, planned: bool,
         feed["kansikuva_url"] = f"{media}/{cover_key()}"
     prefix = feed.get("tilastot_etuliite") or ""
     explicit = "true" if show["explicit"] else "false"
-    times: dict[int | str, datetime] = dict(publish_times(show, eps))
-    entries = [(n, next(e for e in eps if e["numero"] == n)) for n in times]
-    if trailer_time(show, trailer):
-        times[TRAILER] = trailer_time(show, trailer)
-        entries.append((TRAILER, trailer))
+    times = schedule(show, eps, trailer)
+    entries = [(n, trailer if n == TRAILER else next(e for e in eps if e["numero"] == n)) for n in times]
     items, shown = [], []
     for n, ep in sorted(entries, key=lambda x: times[x[0]], reverse=True):
         when = times[n]
@@ -274,22 +318,23 @@ def main(argv: list[str]) -> int:
     out = Path(opt("--out") or ROOT / "build" / "feed.xml")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(xml, encoding="utf-8")
-    times: dict[int | str, datetime] = dict(publish_times(show, eps))
-    if trailer_time(show, trailer):
-        times[TRAILER] = trailer_time(show, trailer)
+    times = schedule(show, eps, trailer)
     waiting = sorted((n for n in times if times[n] > now), key=times.get)
-    no_audio = sorted((n for n in times if times[n] <= now and n not in shown), key=times.get)
     print(f"wrote {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out} at {now.isoformat()}: "
           f"items {shown or 'none'}"
-          + (f"; not yet: {', '.join(f'{n} ({times[n]:%Y-%m-%d %H:%M:%S})' for n in waiting)}" if waiting else "")
-          + (f"; time has come but no audio_url: {no_audio}" if no_audio else ""))
-    if "--check" in argv:
-        bad = check(xml, now, "--offline" in argv, feed.get("tilastot_etuliite") or "")
-        for b in bad:
-            print(f"FAIL {b}")
-        print("feed ok" if not bad else f"{len(bad)} finding(s)")
-        return 1 if bad else 0
-    return 0
+          + (f"; not yet: {', '.join(f'{n} ({times[n]:%Y-%m-%d %H:%M:%S})' for n in waiting)}" if waiting else ""))
+    # --planned stands in for a missing audio_url, so nothing is missing under it
+    bad = [] if planned else missing_audio(show, eps, now, trailer)
+    checking = "--check" in argv
+    if checking:
+        bad += check(xml, now, "--offline" in argv, feed.get("tilastot_etuliite") or "")
+    for b in bad:
+        print(f"FAIL {b}")
+    if bad:
+        print(f"{len(bad)} finding(s)")
+    elif checking:
+        print("feed ok")
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":
