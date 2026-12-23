@@ -172,14 +172,39 @@ class Feed(unittest.TestCase):
             self.assertIn("1 finding(s)", out)
 
     def test_due_episode_with_no_audio_url_fails_without_waiting(self):
+        """The feed from before 07:00 is still up as well, which alone would be waited for."""
         eps = [helpers.episode(1, "2027-01-12"), helpers.episode(2, "2027-01-12", audio=False)]
-        clock = Clock()
-        rc, out = run("feed", "--now", LAUNCH, "--wait", "600", eps=eps, time=clock,
-                      fetch=lambda src: built(LAUNCH, eps))
+        clock, looks = Clock(), []
+
+        def stale(src):
+            looks.append(src)
+            return built("2027-01-12T06:59", eps)
+
+        rc, out = run("feed", "--now", LAUNCH, "--wait", "600", eps=eps, time=clock, fetch=stale)
+        self.assertEqual(rc, 1)
+        self.assertIn("FAIL episode 2 is due (2027-01-12 07:00:01) but has no audio_url in the repo", out)
+        self.assertIn("FAIL episode 1  due since 2027-01-12 07:00:00 but not in the live feed", out)
+        self.assertIn("2 finding(s)", out)
+        # no feed can come to hold episode 2, so the run fails either way: one look, no wait
+        self.assertEqual((len(looks), clock.sleeps), (1, []))
+
+    def test_due_episode_with_no_audio_url_fails_beside_a_good_feed(self):
+        eps = [helpers.episode(1, "2027-01-12"), helpers.episode(2, "2027-01-12", audio=False)]
+        rc, out = run("feed", "--now", LAUNCH, eps=eps, fetch=lambda src: built(LAUNCH, eps))
         self.assertEqual(rc, 1)
         self.assertIn("FAIL episode 2 is due (2027-01-12 07:00:01) but has no audio_url in the repo", out)
         self.assertIn("ok   episode 1", out)
-        self.assertEqual(clock.sleeps, [])   # no feed can come to hold it, so nothing to wait for
+        self.assertIn("1 finding(s)", out)
+
+    def test_now_with_an_offset_is_that_instant(self):
+        """The pages workflow passes its clock in UTC: 05:00:59+00:00 is 07:00:59 in Helsinki."""
+        rc, out = run("feed", "--feed", str(FIXTURE), "--now", "2027-01-12T05:00:59+00:00")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("at 2027-01-12T05:00:59+00:00: 3 due", out)
+        rc, out = run("feed", "--feed", str(FIXTURE), "--now", "2027-01-12T04:59:59+00:00")
+        self.assertEqual(rc, 1)   # a second before 07:00 the feed may hold the trailer only
+        self.assertIn("at 2027-01-12T04:59:59+00:00: 1 due", out)
+        self.assertIn("not due yet: episode 1 (2027-01-12 07:00:00)", out)
 
     def test_nothing_due_and_an_empty_feed_is_fine(self):
         rc, out = run("feed", "--now", "2027-01-07T06:59", fetch=lambda src: built("2027-01-07T06:59"))
@@ -190,6 +215,7 @@ class Feed(unittest.TestCase):
 
     def test_something_else_than_a_feed_fails(self):
         for body, message in ((b"<html><body>404</body></html>", "not an RSS feed: the root element is <html>"),
+                              (b"<feed><channel><item/></channel></feed>", "not an RSS feed: the root element is <feed>"),
                               (b"not found", "not well-formed XML"),
                               (b"<rss version='2.0'/>", "not an RSS feed")):
             rc, out = run("feed", "--now", LAUNCH, fetch=lambda src, body=body: body)
@@ -374,9 +400,14 @@ class Media(unittest.TestCase):
             self.assertIn("ok   trailer", out)
             self.assertEqual(len(asked), 4)   # three looks at episode 1, then the trailer
 
-    def test_size_is_compared_with_what_r2_answers(self):
-        """Through upload_episode.check_url, with R2 played by a stand-in opener."""
-        eps, trailer = self.state()
+    ONE = "https://media.example.org/jaksot/001/aikamatka-001.mp3"
+    TRAILER = "https://media.example.org/jaksot/ennakko/aikamatka-ennakko.mp3"
+
+    def r2(self, objects: dict[str, dict]):
+        """Stands in for upload_episode.OPENER.open, the opener that follows no redirect.
+        objects: url → size, and where the answer should be wrong: type, ranged (the status
+        a byte-range request gets) or location (the address redirects there)."""
+        test = self
 
         class Response:
             def __init__(self, status, headers):
@@ -388,28 +419,58 @@ class Media(unittest.TestCase):
             def __exit__(self, *exc):
                 return False
 
-        def r2(sizes: dict[str, int]):
-            def open_(req, timeout=None):
-                if req.full_url not in sizes:
-                    raise not_found(self, req.full_url)
-                if req.get_method() == "HEAD":
-                    return Response(200, {"Content-Type": "audio/mpeg", "Content-Length": str(sizes[req.full_url])})
-                return Response(206 if req.get_header("Range") else 200, {})
-            return open_
+        def open_(req, timeout=None):
+            obj = objects.get(req.full_url)
+            if obj is None:
+                raise not_found(test, req.full_url)
+            if "location" in obj:
+                headers = email.message.Message()
+                headers["Location"] = obj["location"]
+                moved = urllib.error.HTTPError(req.full_url, 302, "Found", headers, io.BytesIO())
+                test.addCleanup(moved.close)
+                raise moved
+            if req.get_method() == "HEAD":
+                return Response(200, {"Content-Type": obj.get("type", "audio/mpeg"),
+                                      "Content-Length": str(obj["size"])})
+            return Response(obj.get("ranged", 206) if req.get_header("Range") else 200, {})
 
-        one = "https://media.example.org/jaksot/001/aikamatka-001.mp3"
-        tr = "https://media.example.org/jaksot/ennakko/aikamatka-ennakko.mp3"
-        with mock.patch.object(upload_episode.OPENER, "open", r2({one: 1001, tr: 999})):
+        return mock.patch.object(upload_episode.OPENER, "open", open_)
+
+    def test_size_is_compared_with_what_r2_answers(self):
+        """Through upload_episode.check_url, with R2 played by a stand-in opener."""
+        eps, trailer = self.state()
+        one, tr = self.ONE, self.TRAILER
+        with self.r2({one: {"size": 1001}, tr: {"size": 999}}):
             rc, out = run("media", eps=eps, trailer=trailer)
         self.assertEqual(rc, 0, out)
-        with mock.patch.object(upload_episode.OPENER, "open", r2({one: 5, tr: 999})):   # re-rendered after the import
+        with self.r2({one: {"size": 5}, tr: {"size": 999}}):   # re-rendered after the import
             rc, out = run("media", eps=eps, trailer=trailer)
         self.assertEqual(rc, 1)
         self.assertIn(f"FAIL episode 1  {one}  size 5, expected 1001", out)
-        with mock.patch.object(upload_episode.OPENER, "open", r2({one: 1001})):   # the trailer is gone from the bucket
+        with self.r2({one: {"size": 1001}}):   # the trailer is gone from the bucket
             rc, out = run("media", eps=eps, trailer=trailer)
         self.assertEqual(rc, 1)
         self.assertIn(f"FAIL trailer  {tr}  HTTP 404", out)
+
+    def test_answer_must_be_audio_with_byte_ranges_and_no_redirect(self):
+        """What Apple needs of an enclosure besides its size, also through check_url."""
+        eps, trailer = self.state()
+        one, tr = self.ONE, self.TRAILER
+        for wrong, message in (
+                ({"size": 1001, "type": "text/html; charset=utf-8"},
+                 "Content-Type 'text/html; charset=utf-8', not audio/mpeg"),
+                ({"size": 1001, "ranged": 200}, "byte-range request gave HTTP 200, not 206"),
+                ({"location": "https://elsewhere.example.org/x.mp3"},
+                 "HTTP 302 redirects to https://elsewhere.example.org/x.mp3")):
+            with self.r2({one: wrong, tr: {"size": 999}}):
+                rc, out = run("media", eps=eps, trailer=trailer)
+            self.assertEqual(rc, 1, wrong)
+            self.assertIn(f"FAIL episode 1  {one}  {message}", out)
+            self.assertIn("ok   trailer", out)
+            self.assertIn("1 finding(s)", out)
+        with self.r2({one: {"size": 1001, "type": "audio/mpeg; charset=binary"}, tr: {"size": 999}}):
+            rc, out = run("media", eps=eps, trailer=trailer)
+        self.assertEqual(rc, 0, out)   # a parameter after the type is fine
 
     def test_size_not_recorded_fails(self):
         eps, trailer = self.state()
