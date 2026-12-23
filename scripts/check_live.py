@@ -22,7 +22,9 @@ audio/mpeg, the size in media.audio.koko_tavua, byte ranges (the check that
 scripts/upload_episode.py makes after an upload). The feed build fetches an mp3 only once
 its episode is in the feed, which is the publish morning; this finds a lost or replaced
 file before that. An item with no audio_url yet is skipped: build_feed.py fails for it
-from three days before its date.
+from three days before its date. A problem counts only when three looks ten seconds apart
+all have one, so a dropped connection does not turn a run red, and an mp3 that cannot be
+read at all is a finding that names it, after which the rest are still checked.
 
 --dry-run prints what would be fetched and what is expected, and fetches nothing.
 Exit 0 = all good, 1 = a finding, 2 = usage.
@@ -49,6 +51,8 @@ from upload_episode import check_url
 
 USER_AGENT = "aikamatka-check-live/1"
 POLL_S = 20             # between looks under --wait
+MEDIA_LOOKS = 3         # looks at one mp3 before its problems count
+MEDIA_PAUSE_S = 10      # between them
 MAX_BYTES = 5_000_000   # the feed is a few kB; never read an endless answer
 FLAGS = {  # per command: option → takes a value
     "feed": {"--now": True, "--wait": True, "--feed": True, "--dry-run": False},
@@ -221,6 +225,15 @@ def feed_main(opts: dict[str, str]) -> int:
     return 1 if findings else 0
 
 
+def check_media(url: str, size: int) -> list[str]:
+    """check_url's findings for one mp3. A connection that stalls or drops after it opened
+    is a finding as well, where check_url would let the error through."""
+    try:
+        return check_url(url, "audio/mpeg", size)
+    except (OSError, http.client.HTTPException, ValueError) as e:
+        return [f"could not be read: {str(e) or type(e).__name__}"]
+
+
 def media_main(opts: dict[str, str]) -> int:
     _, eps = load()
     dry = "--dry-run" in opts
@@ -242,7 +255,12 @@ def media_main(opts: dict[str, str]) -> int:
         elif dry:
             print(f"would check {what}  {url}  audio/mpeg, {size} bytes")
         else:
-            problems = check_url(url, "audio/mpeg", size)
+            for looks_left in range(MEDIA_LOOKS - 1, -1, -1):
+                problems = check_media(url, size)
+                if not problems or not looks_left:
+                    break
+                print(f"not yet: {what}  {'; '.join(problems)}; looking again in {MEDIA_PAUSE_S} s", flush=True)
+                time.sleep(MEDIA_PAUSE_S)
             bad += bool(problems)
             print(f"{'ok  ' if not problems else 'FAIL'} {what}  {url}  {'; '.join(problems) or f'{size} bytes'}",
                   flush=True)

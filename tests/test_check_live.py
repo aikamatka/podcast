@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import contextlib
 import email.message
+import http.client
 import io
 import tempfile
 import unittest
@@ -42,10 +43,12 @@ def state() -> tuple[list[dict], dict]:
 
 def run(*argv: str, eps=None, trailer=DEFAULT, show=None, **patched) -> tuple[int, str]:
     """check_live.py ARGV on the made-up state: exit code and output. Keyword arguments
-    replace names in check_live (fetch=, check_url=, time=)."""
+    replace names in check_live (fetch=, check_url=, time=). No test waits for real: time
+    is a Clock unless the test passes its own."""
     made_eps, made_trailer = state()
     patched["load"] = lambda: (show or helpers.show(), made_eps if eps is None else eps)
     patched["load_trailer"] = lambda: made_trailer if trailer is DEFAULT else trailer
+    patched.setdefault("time", Clock())
     out = io.StringIO()
     with contextlib.ExitStack() as stack, redirect_stdout(out):
         for name, value in patched.items():
@@ -330,13 +333,46 @@ class Media(unittest.TestCase):
 
     def test_failing_mp3_fails_and_is_named(self):
         eps, trailer = self.state()
-        rc, out = run("media", eps=eps, trailer=trailer,
+        clock = Clock()
+        rc, out = run("media", eps=eps, trailer=trailer, time=clock,
                       check_url=lambda url, ctype, size: ["HTTP 404"] if "/001/" in url else [])
         self.assertEqual(rc, 1)
         self.assertIn("FAIL episode 1  https://media.example.org/jaksot/001/aikamatka-001.mp3  HTTP 404", out)
         self.assertIn("ok   trailer", out)
         self.assertIn("1 finding(s)", out)
         self.assertNotIn("media ok", out)
+        self.assertEqual(clock.sleeps, [10, 10])   # three looks before it counts
+
+    def test_mp3_that_answers_on_the_second_look_is_fine(self):
+        eps, trailer = self.state()
+        clock, answers = Clock(), [["HTTP 503"], []]
+        rc, out = run("media", eps=eps, trailer=trailer, time=clock,
+                      check_url=lambda url, ctype, size: answers.pop(0) if "/001/" in url else [])
+        self.assertEqual(rc, 0, out)
+        self.assertEqual((answers, clock.sleeps), ([], [10]))
+        self.assertIn("not yet: episode 1  HTTP 503; looking again in 10 s", out)
+        self.assertIn("ok   episode 1", out)
+        self.assertIn("media ok", out)
+
+    def test_dropped_connection_is_a_finding_and_the_rest_are_checked(self):
+        """check_url lets a stall or a hang-up after the connection opened through as an error."""
+        eps, trailer = self.state()
+        for error in (TimeoutError("The read operation timed out"), ConnectionResetError(104, "Connection reset by peer"),
+                      http.client.RemoteDisconnected("Remote end closed connection without response")):
+            asked = []
+
+            def check_url(url, ctype, size, error=error):
+                asked.append(url)
+                if "/001/" in url:
+                    raise error
+                return []
+
+            rc, out = run("media", eps=eps, trailer=trailer, check_url=check_url)
+            self.assertEqual(rc, 1, error)
+            self.assertIn("FAIL episode 1  https://media.example.org/jaksot/001/aikamatka-001.mp3  could not be read: ", out)
+            self.assertIn(str(error), out)
+            self.assertIn("ok   trailer", out)
+            self.assertEqual(len(asked), 4)   # three looks at episode 1, then the trailer
 
     def test_size_is_compared_with_what_r2_answers(self):
         """Through upload_episode.check_url, with R2 played by a stand-in opener."""
