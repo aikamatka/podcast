@@ -58,6 +58,10 @@ jobs:
             case "$d" in ennakko) s=ennakko ;; *) s=$((10#${d##*/})) ;; esac
             python3 scripts/upload_clips.py "$s" --verify
           done
+      - name: Episode mp3s answer as Apple needs (200, no redirect, audio/mpeg, recorded size, byte ranges)
+        # Every dated episode and the trailer; one with no audio_url yet is skipped. Without
+        # this a wrong size or address is first met by the `pages` build on a publish morning.
+        run: python3 scripts/check_live.py media
       - name: Buffer plan parses
         # Plans only. Findings (exit 1, e.g. a missing video_url) are expected before
         # posting; a crash (traceback) is not.
