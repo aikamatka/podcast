@@ -1,0 +1,41 @@
+name: live-check
+
+# Once a day, with no credentials: is what the feed needs still live as the repo says?
+# (scripts/check_live.py)
+#
+# media: the mp3 of every dated episode and of the trailer answers on R2 with its recorded
+#   size. The `pages` build fetches an mp3 only once its episode is in the feed, which is
+#   the publish morning, and a failure there stops the whole deploy. This finds a lost or
+#   replaced file days earlier.
+# feed: the public feed holds every episode whose publish time has come. `pages` checks
+#   that after each of its own deploys; this one also notices when no deploy happened.
+#
+# A failed run is red in Actions, and GitHub notifies. GitHub starts scheduled runs late,
+# so this is a daily net and not an alarm at a set hour.
+on:
+  schedule:
+    - cron: "10 6 * * *"   # 08:10 / 09:10 Helsinki, after the 07:00 episode slot
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Every dated episode's mp3 answers on R2 with its recorded size
+        run: python3 scripts/check_live.py media
+      # Also when the step above failed: the two are separate questions. A deploy may be on
+      # its way, so the check keeps looking for a while before it fails.
+      - name: The live feed has every episode that is due
+        if: ${{ !cancelled() }}
+        run: python3 scripts/check_live.py feed --wait 600
