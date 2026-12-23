@@ -193,7 +193,7 @@ myöhästymisestä ei tule ilmoitusta. Mittauksen voi toistaa:
 gh run list --repo aikamatka/podcast --workflow pages --event schedule --limit 20
 ```
 
-Käynnistä siksi `pages` julkaisuaamuna käsin heti kello 7.00 jälkeen, Actions-välilehdeltä
+Käynnistä siksi `pages` julkaisuaamuna käsin kello 7.01 tai sen jälkeen, Actions-välilehdeltä
 (pages → Run workflow) tai komennolla:
 
 ```bash
@@ -201,9 +201,12 @@ gh workflow run pages --repo aikamatka/podcast
 ```
 
 Älä käynnistä ajoa ennen seitsemää: sellainen ajo ei julkaise jaksoa, vaikka se on vihreä.
-Jos kello ehtii yli seitsemän ajon aikana, `verify` päättyy punaisena ja kehottaa
-käynnistämään ajon uudelleen ("Start the pages workflow again"). Luotettavampi käynnistys
-on juontajien päätettävä asia, ks. [ennen-julkaisua.md](ennen-julkaisua.md#päätökset).
+Kello 7.01 on varma, koska samana päivänä julkaistavien jaksojen ajat ovat sekunnin välein
+(7.00.00, 7.00.01, 7.00.02). Jos jonkin jakson aika menee vasta ajon aikana, `verify`
+päättyy punaisena ja kehottaa käynnistämään uuden ajon. Silloin tarvitaan uusi ajo (Run
+workflow tai Re-run all jobs): pelkkä epäonnistuneen työn uudelleenajo (Re-run failed jobs)
+ei rakenna syötettä uudelleen. Luotettavampi käynnistys on juontajien päätettävä asia, ks.
+[ennen-julkaisua.md](ennen-julkaisua.md#päätökset).
 
 Syötettä ei tarvitse tarkistaa `curl`illa: jokaisen julkaisun jälkeen työ `verify` hakee
 julkisen syötteen ja vertaa sitä repoon (`scripts/check_live.py feed`). Jokaisen jakson,
@@ -214,7 +217,7 @@ jokin puuttuu, ajo on punainen. Saman tarkistuksen voi ajaa omalta koneelta:
 python3 scripts/check_live.py feed
 ```
 
-Jos jakso puuttuu, käynnistä `pages` uudelleen.
+Jos jakso puuttuu, käynnistä uusi `pages`-ajo.
 
 Syötteen ja mp3:ien mekaaniset tarkistukset (23.12.2026):
 

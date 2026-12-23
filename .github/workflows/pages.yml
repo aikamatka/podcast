@@ -9,7 +9,7 @@ name: pages
 # try. Do not count on the schedule on a publish morning. From 2026-12-09 to 2026-12-23
 # GitHub started every scheduled run of this workflow 4 h 39 min to 19 h 53 min after its
 # time, and such a run is green (docs/julkaisu.md, "Julkaisuaamu"). Until the hosts choose
-# another trigger, a host starts this workflow by hand right after 07:00 on a publish day.
+# another trigger, a host starts this workflow by hand at 07:01 or later on a publish day.
 # The feed script's own time check is the gate, so a run at any time is harmless. GitHub
 # turns scheduled workflows off after 60 days with no repo activity: after a long break,
 # push something or run this by hand.
@@ -105,12 +105,16 @@ jobs:
           NOW: ${{ needs.build.outputs.now }}
         run: |
           python3 scripts/check_live.py feed --now "$NOW" --wait 600 && exit 0
-          echo "::error::The live feed is not the one this run built: an episode that is due is missing, or has another mp3 address or size. The FAIL lines in this step name it."
+          echo "::error::The live feed is not the one this run built: an episode that is due is missing, or has another mp3 address or size. The FAIL lines in this step name it. Run python3 scripts/check_live.py feed in a few minutes; if it still fails, start a new pages run."
           exit 1
       # At the clock now. The step above has passed, so a miss here is an episode whose
-      # publish time passed after the build read the clock (a run started just before 07:00).
+      # publish time passed after the build read the clock (a run started just before
+      # 07:00:02; same-day episodes are one second apart). Only a new run builds the feed
+      # again: "Re-run failed jobs" repeats this job with the old feed and the old clock.
+      # The short wait is for a cache that answers once more with the feed from before the
+      # deploy.
       - name: No episode became due while this run was building
         run: |
           python3 scripts/check_live.py feed --wait 60 && exit 0
-          echo "::error::An episode's publish time passed after this run read the clock, so that episode is not out yet. Start the pages workflow again."
+          echo "::error::An episode's publish time passed after this run read the clock, so that episode is not out yet. Start a new pages run (Run workflow, or Re-run all jobs). Re-running only this job does not build the feed again."
           exit 1

@@ -37,7 +37,7 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       käynnistystä traileri ja jaksot 1–3 tulisivat syötteeseen ja sivulle tunteja myöhässä
       (17.–23.12. ajastetut ajot alkoivat noin kello 12–14). Kunnes tämä on päätetty, 7.1.
       ja 12.1. toimitaan vaihtoehdon 1 mukaan. Vaihtoehdot:
-  1. Juontaja käynnistää ajon käsin heti kello 7.00 jälkeen (ohje julkaisu.md:ssä). Tämä
+  1. Juontaja käynnistää ajon käsin kello 7.01 (ohje julkaisu.md:ssä). Tämä
      toimii jo nyt eikä tarvitse uusia tunnuksia, mutta jonkun pitää olla paikalla joka
      julkaisuaamu.
   2. Ajastin GitHubin ulkopuolella käynnistää ajon (`gh workflow run` tai rajapinnan
@@ -131,11 +131,11 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       repoon jokaisen julkaisun jälkeen, `live-check` tarkistaa mp3:t ja syötteen päivittäin,
       ja `build_feed.py` epäonnistuu, jos jaksolta puuttuu `audio_url` kolme päivää ennen
       julkaisua tai sen jälkeen. Ks. [julkaisu.md](julkaisu.md#jakson-julkaisu-vaiheittain).
-- [ ] **12.1.2027 heti klo 7.00 jälkeen:** käynnistä `pages` käsin (Actions → pages → Run
-      workflow tai `gh workflow run pages --repo aikamatka/podcast`), koska ajastettu ajo on
-      ollut tunteja myöhässä. Ajon työ `verify` on vihreä. Sama omalta koneelta:
+- [ ] **12.1.2027 klo 7.01:** käynnistä `pages` käsin (Actions → pages → Run workflow tai
+      `gh workflow run pages --repo aikamatka/podcast`), koska ajastettu ajo on ollut tunteja
+      myöhässä. Ei ennen seitsemää. Ajon työ `verify` on vihreä. Sama omalta koneelta:
       `python3 scripts/check_live.py feed` näyttää `ok` jaksoille 3, 2 ja 1 sekä
-      trailerille. Jos jakso puuttuu, käynnistä `pages` uudelleen.
+      trailerille. Jos jakso puuttuu, käynnistä uusi `pages`-ajo.
 - [x] Oma verkkotunnus `aikamatkapodcast.fi` ja syötteen osoite
       `https://feed.aikamatkapodcast.fi/` (19.12.2026, ohje: [verkkotunnus.md](verkkotunnus.md)).
       Hakemistoihin annetaan syötteen osoitteeksi tämä eikä RSS.com:n osoite.
@@ -148,10 +148,10 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       `jaksot/ennakko/aikamatka-ennakko.mp3` R2:ssa (`upload_episode.py ennakko <kansio>`) ja
       `ennakko.yaml` → `traileri.julkaisu.audio_url` commitattu `main`iin ennen 7.1.2027.
       Syöte näyttää sen 7.1.2027 klo 7.00 alkaen, ks. [julkaisu.md](julkaisu.md#traileri-syötteessä).
-- [ ] **7.1.2027 heti klo 7.00 jälkeen: traileri syötteeseen.** Käynnistä `pages` käsin
-      (Actions → pages → Run workflow tai `gh workflow run pages --repo aikamatka/podcast`),
-      koska ajastettu ajo on ollut tunteja myöhässä. Ajon työ `verify` on vihreä. Tämä on
-      samalla 12.1. julkaisun kenraaliharjoitus.
+- [ ] **7.1.2027 klo 7.01: traileri syötteeseen.** Käynnistä `pages` käsin (Actions →
+      pages → Run workflow tai `gh workflow run pages --repo aikamatka/podcast`), koska
+      ajastettu ajo on ollut tunteja myöhässä. Ei ennen seitsemää. Ajon työ `verify` on
+      vihreä. Tämä on samalla 12.1. julkaisun kenraaliharjoitus.
 - [ ] **7.1.2027 klo 7.30 jälkeen: syöte hakemistoihin.** Juontajat tekevät tämän käsin
       (ei skriptiä, ei rajapintaa):
   1. Tarkista syöte: `python3 scripts/check_live.py feed` näyttää rivin `ok   trailer` eikä

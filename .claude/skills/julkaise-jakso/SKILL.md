@@ -37,7 +37,7 @@ argument-hint: <N> <delivered-folder>
      deploy fail for a dated episode with no `audio_url`. A `pages` run after 07:00 on the
      date adds the episode to the feed and then checks the live feed against the repo
      (`python3 scripts/check_live.py feed`, which a host can also run by hand). Tell the
-     hosts to start `pages` by hand right after 07:00 that morning
+     hosts to start `pages` by hand at 07:01 that morning, not before 07:00
      (`gh workflow run pages --repo aikamatka/podcast`): its scheduled runs have started
      hours late (docs/julkaisu.md, "Julkaisuaamu"). Spotify, Apple and the rest read the
      feed.
