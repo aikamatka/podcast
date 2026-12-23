@@ -10,6 +10,10 @@ name: pages
 # time check is the gate, so a run on any day is harmless. GitHub turns scheduled workflows
 # off after 60 days with no repo activity: after a long break, push something or run this
 # by hand.
+#
+# After the deploy the `verify` job fetches the public feed and compares it with the repo
+# (scripts/check_live.py feed): every episode whose publish time has come must be in it with
+# its mp3 address and size. A miss turns the run red, and GitHub notifies.
 on:
   workflow_run:
     workflows: [ci]
@@ -33,6 +37,8 @@ jobs:
   build:
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
+    outputs:
+      now: ${{ steps.clock.outputs.now }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,12 +53,22 @@ jobs:
           path: fonts
           key: fonts-${{ hashFiles('scripts/fetch-fonts.sh') }}
       - run: scripts/fetch-fonts.sh
+      # One clock for the whole run, so the site, the feed and the check after the deploy
+      # agree on which episodes are due.
+      - id: clock
+        run: echo "now=$(date -u +%Y-%m-%dT%H:%M:%S+00:00)" >> "$GITHUB_OUTPUT"
       # Episodes from julkaistu at jakso_klo (07:00 Helsinki), the same gate as the feed
-      - run: python3 scripts/build_site.py
+      - run: python3 scripts/build_site.py --now "$NOW"
+        env:
+          NOW: ${{ steps.clock.outputs.now }}
       # Skipped (exit 0, no feed.xml) until podcast.yaml syote is complete. A failed check
-      # stops the deploy, so the last good feed stays up.
+      # stops the deploy, so the last good site and feed stay up. So does an episode that is
+      # within three days of its date, or past it, with no audio_url: the feed would leave it
+      # out while the site shows it.
       - name: Feed (episodes whose publish time has come), checked like Apple fetches it
-        run: python3 scripts/build_feed.py --allow-empty --out build/site/feed.xml --check
+        run: python3 scripts/build_feed.py --now "$NOW" --allow-empty --out build/site/feed.xml --check
+        env:
+          NOW: ${{ steps.clock.outputs.now }}
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: build/site
@@ -65,3 +81,33 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  verify:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read   # reads the repo and public URLs, nothing else
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # At the clock of the build. Right after a deploy a cache may still hold the previous
+      # feed (Pages serves it with max-age=600), so the check keeps looking for that long.
+      - name: The live feed has every episode this run published
+        env:
+          NOW: ${{ needs.build.outputs.now }}
+        run: |
+          python3 scripts/check_live.py feed --now "$NOW" --wait 600 && exit 0
+          echo "::error::The live feed is not the one this run built: an episode that is due is missing, or has another mp3 address or size. The FAIL lines in this step name it."
+          exit 1
+      # At the clock now. The step above has passed, so a miss here is an episode whose
+      # publish time passed after the build read the clock (a run started just before 07:00).
+      - name: No episode became due while this run was building
+        run: |
+          python3 scripts/check_live.py feed --wait 60 && exit 0
+          echo "::error::An episode's publish time passed after this run read the clock, so that episode is not out yet. Start the pages workflow again."
+          exit 1
