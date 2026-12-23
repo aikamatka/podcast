@@ -110,8 +110,14 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
 - [x] Oma syöte: kansikuva (19.12.2026) ja jaksojen 1–3 lopulliset mp3:t (20.12.2026) R2:ssa
       (`scripts/upload_episode.py`), `audio_url`:t commitattu ja `feed.aikamatkapodcast.fi`
       ohjattu omaan syötteeseen 20.12.2026, ks. [verkkotunnus.md](verkkotunnus.md#siirto-omaan-syötteeseen).
-- [ ] **12.1.2027 klo 7.30 jälkeen:** `curl -sL https://feed.aikamatkapodcast.fi/ | grep '<title>'`
-      näyttää jaksot 3, 2 ja 1. Jos ei, aja `pages` käsin Actions-välilehdeltä.
+- [ ] Julkaisuketjun vartijat (toteutettu 23.12.2026) ovat `main`-haarassa ja niiden
+      ensimmäiset ajot ovat vihreitä: `pages`-ajon työ `verify` vertaa julkista syötettä
+      repoon jokaisen julkaisun jälkeen, `live-check` tarkistaa mp3:t ja syötteen päivittäin,
+      ja `build_feed.py` epäonnistuu, jos jaksolta puuttuu `audio_url` kolme päivää ennen
+      julkaisua tai sen jälkeen. Ks. [julkaisu.md](julkaisu.md#jakson-julkaisu-vaiheittain).
+- [ ] **12.1.2027 klo 7.00 jälkeen:** `pages`-ajon työ `verify` on vihreä. Sama omalta
+      koneelta: `python3 scripts/check_live.py feed` näyttää `ok` jaksoille 3, 2 ja 1 sekä
+      trailerille. Jos jakso puuttuu, aja `pages` käsin Actions-välilehdeltä.
 - [x] Oma verkkotunnus `aikamatkapodcast.fi` ja syötteen osoite
       `https://feed.aikamatkapodcast.fi/` (19.12.2026, ohje: [verkkotunnus.md](verkkotunnus.md)).
       Hakemistoihin annetaan syötteen osoitteeksi tämä eikä RSS.com:n osoite.
@@ -126,10 +132,11 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       Syöte näyttää sen 7.1.2027 klo 7.00 alkaen, ks. [julkaisu.md](julkaisu.md#traileri-syötteessä).
 - [ ] **7.1.2027 klo 7.30 jälkeen: syöte hakemistoihin.** Juontajat tekevät tämän käsin
       (ei skriptiä, ei rajapintaa):
-  1. Tarkista syöte: `curl -sL https://feed.aikamatkapodcast.fi/ | grep '<title>'`
-     näyttää ohjelman nimen ja trailerin otsikon "Uusi podcast tekoälystä ja Suomen
-     turvallisuudesta", ei jaksoja 1–3. Jos traileri puuttuu, aja `pages` käsin
-     Actions-välilehdeltä (Run workflow) ja tarkista uudelleen.
+  1. Tarkista syöte: `python3 scripts/check_live.py feed` näyttää rivin `ok   trailer` eikä
+     yhtään `FAIL`-riviä. Tarkistus vertaa julkista syötettä repoon: syötteessä pitää olla
+     traileri "Uusi podcast tekoälystä ja Suomen turvallisuudesta" eikä vielä jaksoja 1–3.
+     `pages` ajaa saman tarkistuksen jokaisen julkaisun lopuksi (työ `verify`). Jos traileri
+     puuttuu, aja `pages` käsin Actions-välilehdeltä (Run workflow) ja tarkista uudelleen.
   2. Lisää osoite `https://feed.aikamatkapodcast.fi/` (aina tämä, ei `feed.xml`-osoitetta
      eikä RSS.com:n osoitetta) näihin:
      - **Spotify for Creators** (creators.spotify.com → olemassa oleva ohjelma, RSS).

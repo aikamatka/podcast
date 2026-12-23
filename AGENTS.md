@@ -57,6 +57,7 @@ site, mp3s on R2 via `scripts/upload_episode.py`); it replaced RSS.com on 2026-1
 ## Commands
 
 See docs/tyokalut.md. Python 3.11+, PyYAML, Pillow; ffprobe for imports only.
+Tests: `python3 -m unittest discover -s tests` (offline, made-up episodes; CI runs them).
 
 ## Commits
 

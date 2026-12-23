@@ -32,8 +32,12 @@ argument-hint: <N> <delivered-folder>
    - Audio (own feed): `python3 scripts/upload_episode.py N <episode-folder> --dry-run`, then
      without the flag; it uploads the mp3 to R2 and records `julkaisu.audio_url`. Show
      `python3 scripts/build_feed.py --now <date>T07:00:59 --check` (episode N listed) and
-     `--now <date>T06:59` (not listed), then commit and push. The `pages` workflow adds the
-     episode to the feed at 07:00 on its date; Spotify, Apple and the rest read the feed.
+     `--now <date>T06:59` (not listed), then commit and push. Do this at least four days
+     before the date: from three days before it, `build_feed.py` and with it the `pages`
+     deploy fail for a dated episode with no `audio_url`. The `pages` workflow adds the
+     episode to the feed at 07:00 on its date and then checks the live feed against the repo
+     (`python3 scripts/check_live.py feed`, which a host can also run by hand); Spotify,
+     Apple and the rest read the feed.
      Record `julkaisu.spotify_url` / `apple_url` once they exist (site players). If the hosts
      are still on RSS.com, upload the mp3 there by hand instead (docs/julkaisu.md).
    - Clips: `python3 scripts/upload_clips.py N <clip-folder>` sets `video_url`. Show

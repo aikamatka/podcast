@@ -161,8 +161,11 @@ jälkeen tulee yksi jakso kahden viikon välein.
 | Spotify-video (valinnainen) | jakson äänen korvaaminen videolla Spotify for Creatorsissa | käsin, noin 2 min |
 | YouTube-yhteistyö | molempien juontajien kanavat kanssatekijöiksi videoon | käsin Studiossa, ks. alla |
 
-**Jakson ääni omaan syötteeseen.** Tee tämä milloin tahansa ennen julkaisupäivää, kun
-jakso on tuotu (`import_episode.py`) ja sille on päivä (`julkaistu`):
+**Jakson ääni omaan syötteeseen.** Tee tämä viimeistään neljä päivää ennen julkaisupäivää,
+kun jakso on tuotu (`import_episode.py`) ja sille on päivä (`julkaistu`). Kolme päivää ennen
+julkaisupäivää `build_feed.py` alkaa epäonnistua, jos päivätyltä jaksolta puuttuu
+`audio_url`. Silloin `pages` on punainen eikä julkaise sivua eikä syötettä, kunnes mp3 on
+ladattu tai päivää on siirretty.
 
 1. Kuivaharjoitus: `python3 scripts/upload_episode.py N <jaksokansio> --dry-run`. Se
    näyttää kohdeosoitteen ja tarkistaa, että mp3:n koko on sama kuin `episode.yaml`:ssa.
@@ -177,9 +180,35 @@ jakso on tuotu (`import_episode.py`) ja sille on päivä (`julkaistu`):
    `main`iin. Push ajastaa jakson julkaisun, joten se tarvitsee molempien juontajien
    hyväksynnän jakson julkaisulle (AGENTS.md sääntö 4), kuten YouTube-ajastuskin.
 
-Julkaisuaamuna ei tarvitse tehdä mitään: `pages` lisää jakson syötteeseen 7.00 jälkeen.
-Tarkista kello 7.30 jälkeen `curl -sL https://feed.aikamatkapodcast.fi/ | grep '<title>'`.
+Julkaisuaamuna `pages` lisää jakson syötteeseen ja sivulle, kun se ajetaan kello 7.00
+jälkeen. Syötettä ei tarvitse tarkistaa `curl`illa: jokaisen julkaisun jälkeen työ `verify`
+hakee julkisen syötteen ja vertaa sitä repoon (`scripts/check_live.py feed`). Jokaisen
+jakson, jonka julkaisuaika on mennyt, pitää olla syötteessä oikealla mp3-osoitteella ja
+koolla. Jos jokin puuttuu, ajo on punainen. Saman tarkistuksen voi ajaa omalta koneelta:
+
+```bash
+python3 scripts/check_live.py feed
+```
+
 Jos jakso puuttuu, aja `pages` käsin Actions-välilehdeltä (Run workflow).
+
+Syötteen ja mp3:ien mekaaniset tarkistukset (23.12.2026):
+
+| Milloin | Mitä tarkistetaan |
+|---|---|
+| Jokainen PR ja `main`-push (CI) | päivättyjen jaksojen ja trailerin mp3 vastaa R2:ssa kuten Apple sen hakee ja on `episode.yaml`:iin kirjatun kokoinen (`check_live.py media`); syöte rakentuu ja täyttää Applen vaatimukset; testit (`tests/`) |
+| Jokainen `pages`-ajo, ennen julkaisua (`build_feed.py`) | jaksolla, jonka päivä on tänään, mennyt tai enintään kolmen päivän päässä, on `audio_url`; muuten ajo epäonnistuu ja nimeää jakson. Syötteessä olevien jaksojen mp3:t ja kansikuva vastaavat |
+| Jokainen `pages`-ajo, julkaisun jälkeen (`verify`) | julkisessa syötteessä on jokainen jakso, jonka julkaisuaika on mennyt, oikealla mp3-osoitteella ja koolla, eikä siinä ole jaksoa, jota repo ei vielä julkaise |
+| Päivittäin (`live-check`) | samat ilman julkaisua: mp3:t R2:ssa, myös päivättyjen mutta vielä julkaisemattomien jaksojen, ja julkinen syöte |
+
+Epäonnistunut ajo näkyy punaisena Actions-välilehdellä. GitHub lähettää siitä ilmoituksen
+vain yhdelle henkilölle: ajon käynnistäjälle, ja ajastetusta ajosta sille, joka loi
+työnkulun tai muutti viimeksi sen ajastusta. Toinen juontaja ei siis saa ilmoitusta.
+Lähde: <https://docs.github.com/en/actions/monitoring-and-troubleshooting-workflows/monitoring-workflows/notifications-for-workflow-runs>
+
+Koneellisesti ei tarkisteta, että mp3:n sisältö on oikea jakso: latauksen jälkeen verrataan
+vain kokoa ja tyyppiä. OP3:n ohjaustakaan ei tarkisteta, sillä tarkistukset hakevat mp3:n
+suoraan R2:sta, jotta ne eivät näy latauksina.
 
 Kansikuva ladataan vain, kun `assets/kansikuva-3000.jpg` muuttuu:
 `python3 scripts/upload_episode.py cover --dry-run`, sitten ilman lippua ja commit. Uusi
