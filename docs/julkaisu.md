@@ -259,7 +259,8 @@ Lähde: <https://support.google.com/youtube/answer/16554898>
 - Tavallinen jakso: klipit 1, 5 ja 9 päivää jakson jälkeen, eli kaikki ennen seuraavaa
   jaksoa. Lauantaisin ei julkaista (`ei_paivina`).
 - Avaus (jaksot 1–3): yhdeksän klippiä jaetaan tasaisesti kahdelle viikolle jaksoon 4 asti.
-  Jaksot vuorottelevat, joten syötteessä aihe vaihtuu joka kerta.
+  Jaksot vuorottelevat, joten syötteessä aihe vaihtuu joka kerta. Poikkeus (Lauri,
+  27.12.2026): jakson 1 klippi 1 siirrettiin käsin julkaisupäivän iltaan 12.1.2027.
 - Sama klippi julkaistaan samana päivänä porrastettuna: TikTok klo 17.00, Instagram klo 18.30,
   YouTube Shorts klo 20.00 (`some.aikataulu.ajat`). Ajat säädetään alustojen
   analytiikan mukaan, kun dataa kertyy.

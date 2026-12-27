@@ -24,7 +24,7 @@ Rasti ruutuun, kun kohta on tehty. Kohdat, jotka vaativat omistajien päätöst�
       klippiä jaetaan ensimmäisille viikoille, jotta somessa on jatkuvasti sisältöä ennen
       jaksoa 4.
 - [x] **P** Tarkka julkaisupäivä: **tiistai 12.1.2027 klo 7.00**, ensimmäinen tiistai
-      loppiaisen jälkeen. Klipit 13.–25.1., jakso 4 26.1.2027 (ajastettu 16.12.2026,
+      loppiaisen jälkeen. Klipit 12.–25.1., jakso 4 26.1.2027 (ajastettu 16.12.2026,
       `schedule_clips.py launch 2027-01-12 1 2 3 --until 2027-01-26`).
 - [x] **P** Sisällön lisenssi (päätetty 8.12.2026): koodi MIT (`LICENSE`), tekstit ja kuvat
       CC BY 4.0 (`LICENSE-CONTENT`).
